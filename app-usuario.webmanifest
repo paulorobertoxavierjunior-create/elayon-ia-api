@@ -5,7 +5,7 @@
  "description": "Elayon · Humanidade e Tecnologia em Harmonia",
  "lang": "pt-BR",
  "start_url": "/app-usuario.html?app=1",
- "scope": "/app-usuario.html",
+ "scope": "/",
  "display": "standalone",
  "orientation": "portrait",
  "theme_color": "#2a9d8f",
