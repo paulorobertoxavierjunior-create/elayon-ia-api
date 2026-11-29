@@ -79,7 +79,7 @@ async function carregaCodigo(){
 function rmTreino(i){if(ativo===treinos[i])ativo=null;treinos.splice(i,1);salvaT();renderTreinos()}
 function escolher(ti,ei){ativo=treinos[ti];setEx(ativo.exercicios[ei]);scrollTo({top:$('bMic').offsetTop-120,behavior:'smooth'})}
 function setEx(e,t){if(rec)return;cur=e;if(t!==undefined)ativo=t;showCur()}
-function showCur(){$('cur').innerHTML=`<b>${esc(cur.nome)}</b>${ativo?` · treino ${esc(ativo.titulo)}`:''}<br>${esc(cur.instr)}`;if(!rec)$('bMic').textContent='🎙️ Gravar: '+cur.nome}
+function showCur(){$('cur').innerHTML=`<b>${esc(cur.nome)}</b>${ativo?` · treino ${esc(ativo.titulo)}`:''}<br>${esc(cur.instr)}${exParamTxt(cur.p)?`<br><small>${esc(exParamTxt(cur.p))}</small>`:''}`;if(!rec)$('bMic').textContent='🎙️ Gravar: '+cur.nome}
 $('pad').innerHTML=EX.map(e=>`<div class="ex"><div><b>${esc(e.nome)}</b><small>${esc(e.bloco)}${e.min?' · '+e.min+' s de voz':''}</small></div><button class="b sm" data-ex="${e.id}">Fazer</button></div>`).join('');
 $('pad').onclick=e=>{const id=e.target.dataset&&e.target.dataset.ex;if(id){setEx(EX.find(x=>x.id===id),null);scrollTo({top:$('bMic').offsetTop-120,behavior:'smooth'})}};
 $('bLivre').onclick=()=>setEx(EX[0],null);$('bCod').onclick=carregaCodigo;$('cod').onkeydown=e=>{if(e.key==='Enter')carregaCodigo()};
@@ -128,7 +128,7 @@ function mostraCheck(l){$('cCk').style.display='block';$('ck').innerHTML=(l.chec
 
 /* ---------- IA: conversa livre ---------- */
 function chatAdd(c,t){const d=document.createElement('div');d.className='m2 '+c;d.textContent=t;if(c==='ia'&&t!=='…'){const b=document.createElement('button');b.textContent='🔊';b.title='ouvir';b.onclick=()=>falar(t);d.appendChild(b)}$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
-function fontesSys(){if(!ativo)return'';let s=` Treino do médico em andamento: "${ativo.titulo}".`;if(ativo.orientacao)s+=' Orientação do médico: '+ativo.orientacao+'.';if(ativo.fontes)s+=' FONTES DO MÉDICO (cite pelo nome): '+ativo.fontes.slice(0,12000);return s}
+function fontesSys(){if(!ativo)return'';let s=` Treino do médico em andamento: "${ativo.titulo}".`;if(ativo.orientacao)s+=' Orientação do médico: '+ativo.orientacao+'.';if(cur&&cur.p)s+=' Parâmetros do exercício atual: '+exParamTxt(cur.p)+'. Acompanhe o paciente nessas regras, estimule a autoavaliação do desempenho e não dê diagnóstico.';if(ativo.fontes)s+=' FONTES DO MÉDICO (cite pelo nome): '+ativo.fontes.slice(0,12000);return s}
 async function iaResponde(texto,l){
   hist.push({r:'u',t:texto});hist=hist.slice(-10);
   const prompt=hist.map(h=>(h.r==='u'?'Pessoa: ':'IA: ')+h.t).join('\n')+'\nIA:',w=chatAdd('ia','…');let t='';

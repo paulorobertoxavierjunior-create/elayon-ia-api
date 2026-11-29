@@ -11,7 +11,8 @@ const EX=[
  {id:'contagem',nome:'Contagem, dias e meses',bloco:'Ritmo e fluxo',min:8,instr:'Conte de 1 a 20, depois diga os dias da semana e os meses do ano, no seu ritmo.'},
  {id:'espontanea',nome:'Fala espontânea (30 s)',bloco:'Ritmo e fluxo',min:20,instr:'Conte como foi o seu dia de ontem, por cerca de 30 segundos.'}
 ];
-const exResolve=(it,i)=>{const b=EX.find(e=>e.id===it.id);return b?Object.assign({},b,it.instr?{instr:it.instr}:{}):{id:'c'+i,nome:it.nome||'Exercício '+(i+1),bloco:'Personalizado',min:+it.min||0,instr:it.instr||''}};
+const exResolve=(it,i)=>{const b=EX.find(e=>e.id===it.id);const p=it.p?{p:it.p}:{};return b?Object.assign({},b,it.instr?{instr:it.instr}:{},p):Object.assign({id:'c'+i,nome:it.nome||'Exercício '+(i+1),bloco:'Personalizado',min:+it.min||0,instr:it.instr||''},p)};
+const exParamTxt=p=>{if(!p)return'';const a=[];if(p.dur)a.push('duração '+p.dur+(p.dur<10?' min':' s'));if(p.rep)a.push(p.rep+' repetição(ões)');if(p.intRep)a.push('intervalo de '+p.intRep+' s entre repetições');if(p.rod)a.push(p.rod+' rodada(s)');if(p.intEx)a.push('intervalo de '+p.intEx+' s entre exercícios');if(p.foco)a.push('foco: '+p.foco);return a.join(' · ')};
 const codigoNovo=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(8));for(let i=0;i<8;i++)c+=A[r[i]%A.length];return 'ESH-'+c};
 
 /* ===== laudos no aparelho: até 10 por usuário; só o laudo e o áudio ===== */
