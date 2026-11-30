@@ -28,7 +28,7 @@ details.c>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--a);l
 <section class="scr" id="s1"><div class="c"><div class="row"><h3>🩺 Identificação do médico</h3><span class="pill" id="mdTag">…</span></div>
 <p id="mdTxt"></p>
 <div><label>Nome completo</label><input id="m_nome" autocomplete="off"></div>
-<div class="g2"><div><label>Registro (CRM, CRFa)</label><input id="m_reg"></div><div><label>Especialidade</label><select id="m_esp"><option>Fonoaudiologia</option><option>Neurologia</option><option>Otorrinolaringologia</option><option>Psicologia</option><option>Psiquiatria</option><option>Outra</option></select></div></div>
+<div class="g2"><div><label>Registro (CRM, CRFa)</label><input id="m_reg"></div><div><label>Especialidade</label><select id="m_esp"><option>Fonoaudiologia</option><option>Neurologia</option><option>Otorrinolaringologia</option><option>Psicologia</option><option>Psiquiatria</option><option value="Outra">Outra (descreva abaixo)</option></select><input id="m_espO" placeholder="Descreva: qual especialidade ou modalidade?" hidden></div></div>
 <div class="g2"><div><label>Clínica ou serviço</label><input id="m_inst"></div><div><label>WhatsApp profissional</label><input id="m_tel" inputmode="tel"></div></div>
 <div id="clBox" hidden style="display:grid;gap:8px"><label>Clínica (central que certifica seus laudos)</label>
 <div id="clSt" class="stx"></div><div class="row2"><input id="m_cod" placeholder="Código da clínica (ECL-…)" autocomplete="off"><button class="b g" id="bVinc">Vincular</button></div>
@@ -151,10 +151,11 @@ async function grava(btn,fim){
   const lim=setTimeout(()=>mr.state!=='inactive'&&mr.stop(),60000);REC={parar:()=>mr.stop()};mr.start(1000);btn.textContent='⏹ Parar'}
 
 /* ---------- 1 médico ---------- */
-function prefill(){const P=PIL||{};$('m_nome').value=P.nome_completo||PROF.nome||'';$('m_reg').value=P.crm_crfa_crp||'';if(P.especialidade)$('m_esp').value=P.especialidade;$('m_inst').value=P.instituicao||'';$('m_tel').value=P.telefone||'';
+$('m_esp').onchange=()=>{$('m_espO').hidden=$('m_esp').value!=='Outra'};
+function prefill(){const P=PIL||{};$('m_nome').value=P.nome_completo||PROF.nome||'';$('m_reg').value=P.crm_crfa_crp||'';if(P.especialidade){if(/^Outra:/.test(P.especialidade)){$('m_esp').value='Outra';$('m_espO').value=P.especialidade.replace(/^Outra:\s*/,'')}else $('m_esp').value=P.especialidade}$('m_esp').onchange();$('m_inst').value=P.instituicao||'';$('m_tel').value=P.telefone||'';
   $('uq').textContent=(PROF.nome||(U.email||'').split('@')[0])+' · '+U.email}
-$('bIni').onclick=()=>{const n=$('m_nome').value.trim(),r=$('m_reg').value.trim();if(!n||!r)return msg('m1','Informe o seu nome e o registro profissional.',1);if(MODO==='real'&&!CLIN&&!$('semCl').checked)return msg('m1','Vincule uma clínica ativa ou marque "Continuar sem clínica".',1);
-  DOC={nome_completo:n,crm_crfa_crp:r,especialidade:$('m_esp').value,instituicao:$('m_inst').value.trim(),telefone:$('m_tel').value.trim()};msg('m1','');slotsRender();show(2)};
+$('bIni').onclick=()=>{const n=$('m_nome').value.trim(),r=$('m_reg').value.trim();if(!n||!r)return msg('m1','Informe o seu nome e o registro profissional.',1);if($('m_esp').value==='Outra'&&!$('m_espO').value.trim())return msg('m1','Descreva a sua especialidade ou modalidade no campo "Outra".',1);if(MODO==='real'&&!CLIN&&!$('semCl').checked)return msg('m1','Vincule uma clínica ativa ou marque "Continuar sem clínica".',1);
+  DOC={nome_completo:n,crm_crfa_crp:r,especialidade:($('m_esp').value==='Outra'?'Outra: '+$('m_espO').value.trim():$('m_esp').value),instituicao:$('m_inst').value.trim(),telefone:$('m_tel').value.trim()};msg('m1','');slotsRender();show(2)};
 
 /* ---------- 2 calibração ---------- */
 function slotsRender(){CAL=[null,null,null];$('calRes').hidden=true;$('bCal').disabled=true;msg('mC','');

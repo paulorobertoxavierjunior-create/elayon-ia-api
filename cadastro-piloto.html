@@ -4,7 +4,7 @@
 <div class="c" id="form" style="display:none"><h3>🔗 Conta vinculada</h3><p id="conta"></p>
 <div><label>Nome completo (como no registro)</label><input id="nm" autocomplete="name"></div>
 <div class="g2"><div><label>Registro (CRM / CRFa / CRP …)</label><input id="rc" placeholder="CRM 123456"></div><div><label>UF</label><input id="uf" maxlength="2" placeholder="AM" autocapitalize="characters"></div></div>
-<div><label>Especialidade</label><select id="re"><option>Neurologia</option><option>Fonoaudiologia</option><option>Psicologia</option><option>Neurofisiologia</option><option>Geriatria</option><option>Outras</option></select></div>
+<div><label>Especialidade</label><select id="re" onchange="document.getElementById('reO').hidden=this.value!=='Outras'"><option>Neurologia</option><option>Fonoaudiologia</option><option>Psicologia</option><option>Neurofisiologia</option><option>Geriatria</option><option value="Outras">Outra (descreva abaixo)</option></select><input id="reO" placeholder="Descreva: qual especialidade ou modalidade?" hidden></div>
 <div><label>Clínica / Hospital</label><input id="ins"></div><div><label>WhatsApp profissional (aparece no certificado)</label><input id="tel" inputmode="tel" placeholder="(92) 9 0000-0000"></div>
 <p><label style="display:flex;gap:8px;align-items:flex-start;text-transform:none;font-weight:600"><input type="checkbox" id="k1" style="width:auto"> Declaro que os dados são verdadeiros e que sou o profissional responsável pelos laudos que emitir.</label></p>
 <p><label style="display:flex;gap:8px;align-items:flex-start;text-transform:none;font-weight:600"><input type="checkbox" id="k2" style="width:auto"> Estou ciente de que o Elayon Health é um termômetro de sinais vocais (estimativas acústicas) e não emite diagnóstico; a interpretação clínica é minha.</label></p>
@@ -20,7 +20,7 @@ $('uf').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^A-
   U=session.user;$('form').style.display='grid';
   const [{data:p},{data:pil}]=await Promise.all([sb.from('profiles').select('nome,email').eq('id',U.id).maybeSingle(),sb.from('pilotos_perfil').select('*').eq('id',U.id).maybeSingle()]);
   $('conta').textContent=`${(p&&p.nome)||''} • ${U.email}`;$('nm').value=(pil&&pil.nome_completo)||(p&&p.nome)||'';
-  if(pil){$('rc').value=semUF(pil.crm_crfa_crp);$('uf').value=pil.uf||((String(pil.crm_crfa_crp||'').match(/\/([A-Za-z]{2})$/)||[])[1]||'').toUpperCase();$('re').value=pil.especialidade||'Neurologia';$('ins').value=pil.instituicao||'';$('tel').value=pil.telefone||'';$('ir').style.display='block';$('msg').textContent='✅ Você já é piloto. Pode atualizar seus dados.'}
+  if(pil){$('rc').value=semUF(pil.crm_crfa_crp);$('uf').value=pil.uf||((String(pil.crm_crfa_crp||'').match(/\/([A-Za-z]{2})$/)||[])[1]||'').toUpperCase();if(/^Outra:/.test(pil.especialidade||'')){$('re').value='Outras';$('reO').value=pil.especialidade.replace(/^Outra:\s*/,'')}else $('re').value=pil.especialidade||'Neurologia';$('re').onchange();$('ins').value=pil.instituicao||'';$('tel').value=pil.telefone||'';$('ir').style.display='block';$('msg').textContent='✅ Você já é piloto. Pode atualizar seus dados.'}
 })();
 function erroTxt(e){const t=(e&&e.message)||String(e);
   if(/row-level security|permission|42501/i.test(t))return 'Permissão negada no Supabase: rode o SQL das políticas da tabela pilotos_perfil.';
@@ -33,9 +33,10 @@ async function salvar(){
   if(!nm||!rc)return m.textContent='Preencha nome e registro profissional.';
   if(!/\d{3,}/.test(rc))return m.textContent='O registro precisa ter o número (ex.: CRM 123456).';
   if(uf&&uf.length!==2)return m.textContent='UF com 2 letras (ex.: AM).';
+  if($('re').value==='Outras'&&!$('reO').value.trim()){m.textContent='Descreva a sua especialidade ou modalidade no campo "Outra".';return}
   const tel=$('tel').value.trim();if(tel&&dig(tel).length<10)return m.textContent='WhatsApp incompleto (DDD + número).';
   $('bs').disabled=true;m.textContent='⏳ salvando…';
-  const base={id:U.id,nome_completo:nm,crm_crfa_crp:semUF(rc)+(uf?'/'+uf:''),especialidade:$('re').value,termo_responsabilidade_aceito:true};
+  const base={id:U.id,nome_completo:nm,crm_crfa_crp:semUF(rc)+(uf?'/'+uf:''),especialidade:($('re').value==='Outras'?'Outra: '+$('reO').value.trim():$('re').value),termo_responsabilidade_aceito:true};
   let {error}=await sb.from('pilotos_perfil').upsert({...base,uf,instituicao:$('ins').value.trim(),telefone:tel}),aviso='';
   if(error){const r2=await sb.from('pilotos_perfil').upsert(base);if(!r2.error){error=null;aviso=' Atenção: UF, clínica e WhatsApp não foram gravados (rode o SQL das colunas extras).'}else error=r2.error}   // tabela sem as colunas extras: grava o essencial
   $('bs').disabled=false;

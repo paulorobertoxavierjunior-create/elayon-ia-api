@@ -103,7 +103,7 @@
 <section class="st" id="s10"><div class="c"><h3>Etapa 7 • Métricas fixas</h3>
 <div class="how">Estas são as medidas que o piloto usa em <b>todas</b> as análises. Ficam fixas para que todo laudo seja calculado do mesmo jeito: aqui você só consulta. Os valores são provisórios e precisam ser confirmados com o método original e, depois, calibrados em amostra real.</div>
 <div id="cfgFix"></div>
-<div><label>Perfil profissional (orienta o foco da IA)</label><select id="cfP" onchange="cfgPerfil()"><option>Neurologista</option><option>Fonoaudiólogo</option><option>Psicólogo</option><option>Pedagogo / psicopedagogo</option><option>Outro</option></select></div><div class="msg" id="m10"></div></div></section>
+<div><label>Perfil profissional (orienta o foco da IA)</label><select id="cfP" onchange="cfgPerfil()"><option>Neurologista</option><option>Fonoaudiólogo</option><option>Psicólogo</option><option>Pedagogo / psicopedagogo</option><option value="Outro">Outro (descreva abaixo)</option></select><input id="cfPO" placeholder="Descreva: qual perfil ou modalidade?" hidden onchange="cfgPerfil()"></div><div class="msg" id="m10"></div></div></section>
 <section class="st" id="s11"><div class="c"><h3>⚡ Atendimento rápido</h3>
 <div class="how"><b>Como funciona:</b> preencha a ficha do paciente de cima até o diagnóstico, carregue <b>até 4 áudios</b>, informe a tarefa de cada um e toque em <b>Analisar tudo</b>. O piloto mede os áudios, monta as faixas e leva você ao <b>relatório na última etapa</b>, onde você gera o texto da IA (opcional), finaliza com a sua análise e assina. Tudo fica neste aparelho até você gerar o PDF. Para o próximo paciente, toque em <b>Novo paciente</b>.</div>
 <div class="msg" id="m11"></div></div>
@@ -410,13 +410,13 @@ async function hist(){
 const PERFIS={'Neurologista':'Público: neurologista. Foque no ritmo e nas pausas como sinal complementar à avaliação neurológica e na evolução entre sessões.','Fonoaudiólogo':'Público: fonoaudiólogo. Relacione tarefa, fluência, pausas e qualidade vocal; sugira o que confirmar por avaliação perceptivo-auditiva (por ex. GRBASI/CAPE-V-Br) e por instrumentos validados.','Psicólogo':'Público: psicólogo. Trate o ritmo como sinal contextual; NÃO infira estado emocional nem traço de personalidade a partir da voz.','Pedagogo / psicopedagogo':'Público: pedagogo/psicopedagogo. Foque fluência e ritmo na tarefa (leitura, descrição), compare tarefas iguais, sem rotular a criança nem sugerir diagnóstico.','Outro':'Público: profissional de saúde ou educação.'};
 const CFG0={limiar_db:9,min_ms:100,b1:200,b2:600,b3:1200,jan:3,perfil:'Neurologista'};
 let CFG={...CFG0},BASE=[],CH=[],NUC={};
-const perfilTxt=()=>PERFIS[CFG.perfil]||'';
+const perfilTxt=()=>PERFIS[CFG.perfil]||(/^Outro:/.test(CFG.perfil||'')?'Público: '+CFG.perfil.replace(/^Outro:\s*/,'')+'. Adapte o foco ao perfil descrito, use o ritmo e as pausas como sinal complementar e não faça diagnóstico.':'');
 function cfgAplica(){const C=CRS_CFG;C.limiar_db=+CFG.limiar_db;C.min_pausa=CFG.min_ms/1000;C.janela=+CFG.jan;C.faixas=[['micro',C.min_pausa,CFG.b1/1000],['curta',CFG.b1/1000,CFG.b2/1000],['media',CFG.b2/1000,CFG.b3/1000],['longa',CFG.b3/1000,1e9]]}
 function cfgLer(){CFG={...CFG0};try{const o=JSON.parse(localStorage.getItem('pil_cfg')||'{}');if(o.perfil)CFG.perfil=o.perfil}catch(e){}cfgAplica()}
 function cfgMostra(){const l=(a,b)=>`<div class="it"><b>${a}</b><p>${b}</p></div>`;
   $('cfgFix').innerHTML=l('Limiar de atividade da voz',CFG0.limiar_db+' dB acima do piso de ruído')+l('Resolução no tempo','50 ms por ponto (20 pontos por segundo)')+l('Pausa mínima',CFG0.min_ms+' ms. Silêncios menores não são confiáveis neste método')+l('Faixas de pausa',`micro ${CFG0.min_ms}–${CFG0.b1} ms · curta ${CFG0.b1}–${CFG0.b2} ms · média ${CFG0.b2}–${CFG0.b3} ms · longa acima de ${CFG0.b3} ms`)+l('Janela da linha do tempo',CFG0.jan+' s, comparada com o resto do mesmo áudio')+l('Qualidade do áudio','boa, atenção ou insuficiente, por ruído, duração e saturação (critérios internos, sem validação publicada)');
-  $('cfP').value=CFG.perfil}
-function cfgPerfil(){CFG.perfil=$('cfP').value;try{localStorage.setItem('pil_cfg',JSON.stringify({perfil:CFG.perfil}))}catch(e){}M(10,'✅ Perfil profissional salvo.')}
+  if(/^Outro:/.test(CFG.perfil||'')){$('cfP').value='Outro';$('cfPO').value=CFG.perfil.replace(/^Outro:\s*/,'');$('cfPO').hidden=false}else $('cfP').value=CFG.perfil}
+function cfgPerfil(){$('cfPO').hidden=$('cfP').value!=='Outro';if($('cfP').value==='Outro'){const d=$('cfPO').value.trim();if(!d)return M(10,'Descreva o seu perfil profissional no campo abaixo.');CFG.perfil='Outro: '+d}else CFG.perfil=$('cfP').value;try{localStorage.setItem('pil_cfg',JSON.stringify({perfil:CFG.perfil}))}catch(e){}M(10,'✅ Perfil profissional salvo.')}
 cfgLer();try{$('nuUrl').value=localStorage.getItem('pil_nucleo')||''}catch(e){}
 
 /* linha do tempo */
