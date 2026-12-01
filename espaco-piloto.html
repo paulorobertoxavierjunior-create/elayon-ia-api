@@ -93,9 +93,11 @@ async function envios(){
   const {data,error}=await sb.from('envios').select('*').order('criado',{ascending:false}).limit(40);
   if(error)return $('rcv').innerHTML=`<p>${/relation|schema|not exist/i.test(error.message)?'Os envios ainda não existem no servidor. Rode clinica.sql no Supabase.':esc(error.message)}</p>`;
   const L=(data||[]).filter(e=>e.resumo&&e.resumo.itens);ENV={};L.forEach(e=>ENV[e.id]=e);
+  const U=new URLSearchParams(location.search).get('u');const alvo=U&&L.find(e=>e.user_id===U&&e.status!=='alta');
   $('rcv').innerHTML=L.length?L.map(e=>`<div class="tr"><div class="row"><b style="font-size:12px">${esc(e.codigo||'sem treino')}</b><span class="tag ${e.status==='recebido'?'':'ok'}">${esc(ST_TXT[e.status]||e.status)}</span></div><small>${new Date(e.criado).toLocaleString('pt-BR')}</small>
    ${e.resumo.itens.map(x=>`<div class="row" style="gap:6px"><small>${x.ordem+1}. ${x.tipo==='calibracao'?'🎚️ ':'🏋️ '}${esc(x.exercicio)}</small><button class="b g sm" data-p="${esc(x.path)}">Estudar</button></div>`).join('')}
    <button class="b" data-an="${e.id}" style="margin-top:6px">🧠 Analisar sessão com a IA</button></div>`).join(''):'<p>Nenhum envio ainda.</p>'}
+  if(alvo&&!window._u){window._u=1;abreAn(alvo.id)}
 $('rcv').onclick=async e=>{const an=e.target.dataset&&e.target.dataset.an;if(an)return abreAn(an);const p=e.target.dataset&&e.target.dataset.p;if(!p)return;e.target.textContent='⏳';
   try{const {data,error}=await sb.storage.from('envios').download(p);if(error||!data)throw error||new Error('vazio');
     $('dE').open=true;await abrir(new File([data],p.split('/').pop(),{type:'application/json'}));$('dE').scrollIntoView({behavior:'smooth'})}
