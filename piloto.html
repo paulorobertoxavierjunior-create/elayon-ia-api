@@ -400,7 +400,7 @@ function baixar(){ULT&&dl(ULT.blob,ULT.nome)}
 async function compartilhar(){
   if(!ULT)return;const f=new File([ULT.blob],ULT.nome,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Laudo Elayon Health',text:'Seu laudo e certificado Elayon Health. Guarde junto aos seus documentos da clínica e carregue no cockpit (aba Conteúdo).'});return}catch(e){}}
-  baixar();window.open('https://wa.me/?text='+encodeURIComponent('Laudo Elayon Health: anexe o PDF baixado. No cockpit Elayon Vibes 8, use a aba Conteúdo para carregá-lo.'),'_blank')}
+  baixar();(function(t){window.elxShare?elxShare(t,'https://wa.me/?text='+encodeURIComponent(t)):window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')})('Laudo Elayon Health: anexe o PDF baixado. No cockpit Elayon Vibes 8, use a aba Conteúdo para carregá-lo.')}
 async function hist(){
   let Lh=((await tx('laudos','readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(x=>x.uid===U.id&&x.ab).sort((a,b)=>b.ts-a.ts);
   for(const o of Lh.slice(10))await tx('laudos','readwrite',st=>st.delete(o.k)).catch(()=>{});Lh=Lh.slice(0,10);window.LH=Lh;
@@ -621,4 +621,4 @@ async function nucRodar(){const L=an().filter(x=>x.a.res.nucp);if(!L.length)retu
     M(9,'✅ Leitura recebida. Ela entra no chat da IA (sessão 8).');renNuc()}catch(e){M(9,'❌ '+e.message)}}
 (async()=>{for(let i=0;i<50&&!U;i++)await new Promise(r=>setTimeout(r,200));if(U)await baseCarrega()})();
 </script><script>(function(){var h='/app-medico.html';try{var x=localStorage.getItem('elx_home');if(/^\/app-(medico|master)\.html$/.test(x))h=x}catch(e){}document.querySelectorAll('[data-home]').forEach(function(a){a.href=h})})()</script><script src="/teste-selo.js"></script>
-</body></html>
+<script src="/compartilhar.js"></script></body></html>

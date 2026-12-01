@@ -2,6 +2,7 @@
    Compartilhado por meu-espaco.html (usuário) e espaco-piloto.html (médico). Carregar depois de health-core.js e health-dsp.js. */
 const ESP_VER='2026-11-07';
 const EX=[
+ {id:'escuta',nome:'Conversa da consulta (aparelho exclusivo)',bloco:'Escuta',min:0,max:300,instr:'Deixe este aparelho perto de você, com o microfone aberto, durante a conversa com o seu médico, por até 5 minutos. Toque em Gravar quando a ligação começar e em Parar quando terminar.'},
  {id:'livre',nome:'Falar livremente',bloco:'Livre',min:0,instr:'Fale sobre o que quiser, com a voz do dia a dia. Pode comentar os gráficos ou não.'},
  {id:'vogal',nome:'Vogal sustentada "aaa"',bloco:'Pulmão e pregas vocais',min:5,voz:true,instr:'Respire fundo e sustente "aaa" em volume confortável pelo maior tempo que conseguir, sem forçar. Responda só a isso.'},
  {id:'deslize',nome:'Deslize grave-agudo',bloco:'Pregas vocais (extensão)',min:4,voz:true,instr:'Diga "uuu" começando no som mais grave confortável, suba devagar até o mais agudo e volte, sem forçar.'},
