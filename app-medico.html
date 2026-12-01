@@ -4,8 +4,9 @@ Elx.inicia({tipo:'medico',nome:'Elayon Piloto',cor:'#0b7285',titulo:'Elayon Pilo
  const A=$('app');A.innerHTML='<div class="c"><p>Carregando…</p></div>';
  let CODURL=((location.search.match(/[?&]c=([A-Za-z0-9-]+)/)||[])[1]||'').toUpperCase();try{if(CODURL)localStorage.setItem('elx_cc',CODURL);else CODURL=localStorage.getItem('elx_cc')||''}catch(e){}let vn={status:'sem_vinculo'};try{vn=await rpc('meu_vinculo_medico')}catch(e){}
  const semCl=''+(vn.status==='sem_vinculo'?'<div class="c"><h3>Ainda sem clínica</h3><p>Digite abaixo o código que a sua clínica te passou. Sem código, peça à clínica que te convidou.</p></div>':'');
- const topo=semCl+'<div class="c cen"><img class="logo" src="/icons/logo-emblema.png" alt=""><h1>Olá, doutor(a)</h1><p>Seu consultório digital. Você atende, a clínica valida, o master administra.</p></div>';
+ const topo=semCl+'<div class="c cen"><img class="logo" src="/icons/logo-emblema.png" alt=""><h1>Olá, piloto</h1><p>Seu espaço de acompanhamento. Você analisa, devolve as tarefas e dá a alta.</p></div>';
  let T={};try{T=await rpc('minha_trilha')}catch(e){}
+ if(vn.status!=='ativo'){let tent=0;try{tent=+sessionStorage.getItem('elx_pe')||0}catch(e){}if(tent<2){try{sessionStorage.setItem('elx_pe',tent+1)}catch(e){}try{await rpc('piloto_entrar');location.reload();return}catch(e){}}}
  if(vn.status!=='ativo'){
   const cad=!!T.cadastro_piloto;
   const M={convidado:['Falta pedir a validação','Você entrou pelo convite da '+esc(vn.clinica||'clínica')+'. Complete o cadastro profissional (CRM ou conselho) no Perfil e peça a validação. O pedido vai para o master da clínica.'],pendente:['Validação pedida','Seu pedido chegou ao master da '+esc(vn.clinica||'clínica')+'. Quando ele liberar a credencial da clínica, você entra no treinamento aqui.'],recusado:['Acesso não liberado','O master não liberou o seu acesso. Fale com ele para entender o motivo.'],sem_vinculo:['Falta o convite da clínica','Peça à clínica o link de convite de piloto e abra no celular. Com ele você entra ativo e pode atender na hora.']}[vn.status]||['Acesso','Fale com o seu master.'];

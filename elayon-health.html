@@ -108,13 +108,17 @@ async function gravar(){
   sairReplay();try{speechSynthesis.cancel()}catch(e){}
   R.fl=[];R.P=[];R.A=[];R.vz=[];try{R.ctx&&R.ctx.close().catch(()=>{})}catch(e){}ligarAnalise(stream.getAudioTracks()[0]);
   const chunks=[],mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data&&e.data.size&&chunks.push(e.data);mr.onstop=finalizar;
-  rec={tk:[],t0:performance.now(),stream,mr,chunks,txt:'',srOn:false};mr.start(1000);iniciarSR();
+  rec={tk:[],t0:performance.now(),stream,mr,chunks,txt:'',srOn:false};mr.start(1000);
+  /* captação aberta: sem reconhecimento paralelo nas gravações longas do Android (ele toma o microfone e corta o áudio), tela acesa e aviso se o microfone cair */
+  if(!(/Android/i.test(navigator.userAgent)&&((cur&&cur.max)||MAXS)>=120))iniciarSR();
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{rec&&(rec.wl=w)}).catch(()=>{})}catch(e){}
+  const tr=stream.getAudioTracks()[0];if(tr){tr.onended=()=>msg('mM','O microfone foi interrompido. Toque em parar para enviar o que foi captado.',1);tr.onmute=()=>msg('mM','O microfone ficou mudo. Verifique se outro app está usando.',1);tr.onunmute=()=>msg('mM','')}
   $('bMic').classList.add('on');msg('mM','');
   timer=setInterval(()=>{$('bMic').textContent='⏹ Parar e gerar laudo · '+fm((performance.now()-rec.t0)/1000)},300);
   rec.lim=setTimeout(()=>rec&&rec.mr.state!=='inactive'&&rec.mr.stop(),((cur&&cur.max)||MAXS)*1000)}
 $('bMic').onclick=gravar;
 async function finalizar(){
-  const r=rec;clearInterval(timer);r.srOn=false;try{r.sr&&r.sr.stop()}catch(e){}
+  const r=rec;clearInterval(timer);r.srOn=false;try{r.wl&&r.wl.release()}catch(e){}try{r.sr&&r.sr.stop()}catch(e){}
   r.stream.getTracks().forEach(t=>t.stop());try{R.ctx.close().catch(()=>{})}catch(e){}R.an=null;R.fl=[];R.P=[];R.A=[];rec=null;
   $('bMic').classList.remove('on');showCur();
   const tk=r.tk;if(tk.length<20)return msg('mM','Gravação curta demais. Tente de novo.',1);
