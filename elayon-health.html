@@ -29,6 +29,7 @@ body.etapa #cTri,body.etapa #cSt{display:none}</style></head><body><div class="w
 <div class="c" id="cChat"><div class="row"><h3>💬 Ad — converse comigo a qualquer momento</h3><label style="display:flex;gap:6px;align-items:center;text-transform:none;margin:0"><input type="checkbox" id="chV" style="width:auto"> ouvir respostas</label></div>
 <div class="ch" id="chat"></div>
 <div class="row2" style="grid-template-columns:1fr auto"><input id="txt" placeholder="Escreva aqui, ou use o microfone acima"><button class="b sm" id="env">Enviar</button></div>
+<details id="ctxX" style="margin-top:8px"><summary style="font-weight:800;color:var(--a);cursor:pointer">➕ Informar contexto para o Ad</summary><textarea id="ctxT" style="min-height:70px;margin-top:6px" placeholder="Ex.: dormi mal, estou resfriado, hoje estou cansado, mudei de remédio…"></textarea><div class="stx" id="ctxM"></div></details>
 <button class="b g" id="bFim" style="display:none">✅ Encerrar sessão e gerar laudo</button></div>
 
 <div class="c" id="miss" hidden style="border:1px solid #06b6d4;box-shadow:0 0 0 3px #06b6d422"><h3>🎯 Sua missão de hoje</h3><p id="missTxt"></p>
@@ -58,9 +59,9 @@ body.etapa #cTri,body.etapa #cSt{display:none}</style></head><body><div class="w
 <div class="c" id="cSt"><h3>🧭 Meu andamento</h3><p id="stTxt">Verificando…</p><button class="b g" id="bAtu">🔄 Verificar atualização</button><div class="msg" id="mSt"></div></div>
 
 <div class="c" id="cAlta"><h3>🏥 Minha alta (PDF)</h3><p id="altaTxt">O laudo e a alta do seu médico chegam aqui sozinhos, sem você carregar nada. Se preferir, também dá para carregar o PDF à mão. O Ad passa a usar a sua faixa e o contexto do laudo para acompanhar você com mais precisão. O arquivo é lido neste aparelho e não é alterado.</p>
-<label class="b g" style="cursor:pointer;margin:0">Carregar o PDF da alta<input type="file" id="fAlta" accept="application/pdf" style="display:none"></label><div class="msg" id="mAlta"></div></div>
+<label class="b g" style="cursor:pointer;margin:0">Carregar o PDF da alta<input type="file" id="fAlta" style="display:none"></label><div class="msg" id="mAlta"></div></div>
 
-<div class="c"><div class="row"><h3 id="hL">📁 Meus laudos</h3><label class="b g sm" style="cursor:pointer;margin:0">Abrir .elayon<input type="file" id="fImp" accept=".elayon,.json,application/json" style="display:none"></label></div>
+<div class="c"><div class="row"><h3 id="hL">📁 Meus laudos</h3><label class="b g sm" style="cursor:pointer;margin:0">Abrir .elayon<input type="file" id="fImp" style="display:none"></label></div>
 <p>Ficam só neste aparelho (até 10). Cada laudo guarda as medidas e o áudio; ao tocar o áudio, os gráficos se movem como na gravação.</p>
 <div id="lz" style="display:grid;gap:8px"></div><button class="b g" id="bVol">Enviar à clínica o que gravei (voluntário)</button><p class="hint" id="mVol"></p></div>
 <p style="text-align:center"><a href="termos.html" style="color:var(--a);font-weight:700;font-size:11px">Termos</a> · <a href="privacidade.html" style="color:var(--a);font-weight:700;font-size:11px">Privacidade</a></p>
@@ -141,7 +142,9 @@ function mostraCheck(l){$('cCk').style.display='block';$('ck').innerHTML=(l.chec
 
 /* ---------- IA: conversa livre ---------- */
 function chatAdd(c,t){const d=document.createElement('div');d.className='m2 '+c;d.textContent=t;if(c==='ia'&&t!=='…'){const b=document.createElement('button');b.textContent='🔊';b.title='ouvir';b.onclick=()=>falar(t);d.appendChild(b)}$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
-function fontesSys(){const AL=altaCtx();if(!ativo)return AL;let s=` Treino do médico em andamento: "${ativo.titulo}".`;if(ativo.orientacao)s+=' Orientação do médico: '+ativo.orientacao+'.';if(cur&&cur.p)s+=' Parâmetros do exercício atual: '+exParamTxt(cur.p)+'. Acompanhe o paciente nessas regras, estimule a autoavaliação do desempenho e não dê diagnóstico.';if(ativo.fontes)s+=' FONTES DO MÉDICO (cite pelo nome): '+ativo.fontes.slice(0,12000);return s+altaCtx()}
+function ctxExtra(){let v='';try{v=($('ctxT')||{}).value||localStorage.getItem('elx_ctx')||''}catch(e){}v=v.trim();return v?' CONTEXTO INFORMADO PELO USUÁRIO AGORA (leve em conta, sem diagnosticar): '+v.slice(0,1500)+'.':''}
+function fontesSys(){const AL=altaCtx();if(!ativo)return AL+ctxExtra();let s=` Treino do médico em andamento: "${ativo.titulo}".`;if(ativo.orientacao)s+=' Orientação do médico: '+ativo.orientacao+'.';if(cur&&cur.p)s+=' Parâmetros do exercício atual: '+exParamTxt(cur.p)+'. Acompanhe o paciente nessas regras, estimule a autoavaliação do desempenho e não dê diagnóstico.';if(ativo.fontes)s+=' FONTES DO MÉDICO (cite pelo nome): '+ativo.fontes.slice(0,12000);return s+altaCtx()+ctxExtra()}
+document.addEventListener('DOMContentLoaded',()=>{try{const t=$('ctxT');if(!t)return;t.value=localStorage.getItem('elx_ctx')||'';t.addEventListener('input',()=>{try{localStorage.setItem('elx_ctx',t.value)}catch(e){}$('ctxM').textContent='Guardado. O Ad usa na próxima resposta.'})}catch(e){}});
 async function iaResponde(texto,l){
   hist.push({r:'u',t:texto});hist=hist.slice(-10);
   const prompt=hist.map(h=>(h.r==='u'?'Pessoa: ':'IA: ')+h.t).join('\n')+'\nIA:',w=chatAdd('ia','…');let t='';

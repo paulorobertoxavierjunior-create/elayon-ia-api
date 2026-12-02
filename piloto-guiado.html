@@ -22,7 +22,7 @@ details.c>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--a);l
 </style></head><body><div class="w">
 
 <div class="c hero"><div class="top"><img class="lg" src="elayon-logo.png" alt="Elayon" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='elayon_logo.png'}else this.style.display='none'"><div><h1 id="hTit">Área do médico</h1><p id="hSub">Elayon Space · calibração, análise guiada e laudo assinado</p></div></div>
-<div class="stp" id="stp"><i>1 Médico</i><i>2 Calibração</i><i>3 Cadastro</i><i>4 Análise</i><i>5 Laudo</i><i>6 Entrega</i></div></div>
+<div class="stp" id="stp"><i>1 Piloto</i><i>2 Calibração</i><i>3 Cadastro</i><i>4 Análise</i><i>5 Laudo</i><i>6 Habilitar</i></div></div>
 
 <!-- 1 MÉDICO -->
 <section class="scr" id="s1"><div class="c"><div class="row"><h3>🩺 Seu cadastro de piloto</h3><span class="pill" id="mdTag">…</span></div>
@@ -46,6 +46,7 @@ details.c>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--a);l
 <!-- 3 CADASTRO -->
 <section class="scr" id="s3" hidden><div class="c"><h3>🗂️ Cadastro do usuário</h3><p>Dados do <b>usuário atendido</b> (não os seus). O e-mail precisa ser o da conta Elayon dele: só assim o laudo certificado aparece no cockpit dele. Complete o que souber; o resto a análise faz sozinha.</p>
 <div class="g2"><div><label>Nome</label><input id="c_nome"></div><div><label>E-mail da conta Elayon</label><input id="c_email" type="email"></div></div>
+<div><label>WhatsApp do usuário (para mandar o link)</label><input id="c_wa" inputmode="tel" placeholder="(92) 9…"></div>
 <div class="g2"><div><label>Idade</label><input id="c_idade" type="number" min="0" max="120"></div><div><label>Sexo</label><select id="c_sexo"><option value=""></option><option>Feminino</option><option>Masculino</option><option>Outro</option><option>Prefere não informar</option></select></div></div>
 <div class="g2"><div><label>Escolaridade (anos)</label><input id="c_esc" type="number" min="0" max="40"></div><div><label>Lateralidade</label><select id="c_lat"><option value=""></option><option>Destro</option><option>Canhoto</option><option>Ambidestro</option></select></div></div>
 <div><label>Língua(s)</label><input id="c_lingua" placeholder="Ex.: português"></div>
@@ -108,8 +109,8 @@ details.c>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--a);l
 <div class="c"><h3 id="s6t">📄 Laudo pronto</h3><div class="tl" id="tl"></div>
 <iframe id="pv" style="width:100%;height:420px;border:1px solid var(--l);border-radius:12px;margin-top:8px;background:#fff"></iframe>
 <div class="row2" style="margin-top:8px"><button class="b g" id="bDl">⬇ Baixar PDF</button><a class="b g" id="bAb" target="_blank" rel="noopener">👁 Abrir em tela cheia</a></div>
-<button class="b big" id="bEnv" style="margin-top:8px">📨 Entregar ao usuário</button><button class="b g" id="bShare">📤 Compartilhar o PDF</button><div class="msg" id="m6"></div><div id="cvBox" style="display:none;gap:8px;margin-top:8px"></div>
-<p class="stx" id="s6p">Toque em Entregar ao usuário. Ele recebe o convite no e-mail cadastrado, cria o acesso e encontra o laudo e as tarefas já prontas no app dele. Não há aprovação da clínica.</p></div>
+<button class="b big" id="bEnv" style="margin-top:8px">✅ Habilitar a ferramenta do usuário</button><button class="b g" id="bShare">📤 Compartilhar o PDF</button><div class="msg" id="m6"></div><div id="cvBox" style="display:none;gap:8px;margin-top:8px"></div>
+<p class="stx" id="s6p">Toque em Habilitar. Depois, mande o link pelo WhatsApp: ele cria a conta com o e-mail do cadastro e já encontra laudo, tarefas e a IA prontos.</p></div>
 <button class="b g big" id="bFim">Encerrar sessão e atender outro usuário</button></section>
 
 <div id="gwrap" hidden><div id="grid"></div><audio id="aud" controls style="width:100%;margin-top:6px"></audio></div>
@@ -155,7 +156,7 @@ async function grava(btn,fim){
 $('m_esp').onchange=()=>{$('m_espO').hidden=$('m_esp').value!=='Outra'};
 function prefill(){const P=PIL||{};$('m_nome').value=P.nome_completo||PROF.nome||'';$('m_reg').value=P.crm_crfa_crp||'';if(P.especialidade){if(/^Outra:/.test(P.especialidade)){$('m_esp').value='Outra';$('m_espO').value=P.especialidade.replace(/^Outra:\s*/,'')}else $('m_esp').value=P.especialidade}$('m_esp').onchange();$('m_inst').value=P.instituicao||'';$('m_tel').value=P.telefone||'';
   $('uq').textContent=(PROF.nome||(U.email||'').split('@')[0])+' · '+U.email}
-$('bIni').onclick=()=>{const n=$('m_nome').value.trim(),r=$('m_reg').value.trim();if(!n)return msg('m1','Informe o seu nome.',1);if($('m_esp').value==='Outra'&&!$('m_espO').value.trim())return msg('m1','Descreva a sua especialidade ou modalidade no campo "Outra".',1);if(MODO==='real'&&!CLIN&&!$('semCl').checked)return msg('m1','Vincule uma clínica ativa ou marque "Continuar sem clínica".',1);
+$('bIni').onclick=()=>{const n=$('m_nome').value.trim(),r=$('m_reg').value.trim();if(!n)return msg('m1','Informe o seu nome.',1);if($('m_esp').value==='Outra'&&!$('m_espO').value.trim())return msg('m1','Descreva a sua especialidade ou modalidade no campo "Outra".',1);
   DOC={nome_completo:n,crm_crfa_crp:r,especialidade:($('m_esp').value==='Outra'?'Outra: '+$('m_espO').value.trim():$('m_esp').value),instituicao:$('m_inst').value.trim(),telefone:$('m_tel').value.trim()};msg('m1','');slotsRender();show(2)};
 
 /* ---------- 2 calibração ---------- */
@@ -488,10 +489,10 @@ $('bAss').onclick=async()=>{
 /* ---------- 6 entrega ---------- */
 function entrega(){show(6);$('pv').src=ULT.urlp;$('bAb').href=ULT.urlp;
   const tr=MODO==='treino';$('s6tr').hidden=!tr;$('bEnv').hidden=tr;$('s6t').textContent=tr?'📄 PDF do treinamento':'📄 Laudo pronto';
-  $('s6p').textContent=tr?'Este PDF é só do treino: sem validade clínica e sem envio.':'Toque em Entregar ao usuário. Ele recebe o convite no e-mail cadastrado, cria o acesso e encontra o laudo e as tarefas já prontas no app dele. Não há aprovação da clínica.';
+  $('s6p').textContent=tr?'Este PDF é só do treino: sem validade clínica e sem envio.':'Toque em Habilitar. O laudo e as tarefas ficam prontos e você manda o link pelo WhatsApp. Ele abre, cria a conta com o e-mail do cadastro e já encontra a IA configurada para ligar o microfone.';
   const psi=!tr&&DOC.especialidade==='Psicologia';if(psi){$('bEnv').hidden=true;$('s6p').innerHTML='Psicologia segue pelo <b>PsyQ</b>, ferramenta própria que exige contexto semântico de texto e está em breve. Este PDF fica com você. <a href="psyq.html" style="color:var(--a);font-weight:800">Ver o PsyQ</a>'}
   if(tr)aprova();tl()}
-function tl(){const tr=MODO==='treino',i=tr?[['Você leu os gráficos com a IA',TOURS>0],['Assinou e gerou o PDF',1],['Treinamento aprovado',APR]]:[['Médico assinou o laudo',1],['PDF gerado, com certificado e integridade (SHA-256)',1],['Enviado à clínica',ULT.ok.env],['Clínica recebe o laudo assinado e libera ao usuário',ULT.ok.cert||0],['Usuário ativa o laudo no cockpit (aba Conteúdo)',0]];
+function tl(){const tr=MODO==='treino',i=tr?[['Você leu os gráficos com a IA',TOURS>0],['Assinou e gerou o PDF',1],['Treinamento aprovado',APR]]:[['Médico assinou o laudo',1],['PDF gerado, com certificado e integridade (SHA-256)',1],['Ferramenta do usuário habilitada',ULT.ok.env],['Link de acesso enviado pelo WhatsApp',ULT.ok.wa||0]];
   $('tl').innerHTML=i.map(([t,o])=>`<div class="${o?'ok':''}">${o?'✔':'○'} ${t}</div>`).join('')}
 let APR=false;
 async function aprova(){if(TOURS<1){msg('m6a','Para aprovar, leia os 8 gráficos de um áudio até o fim.',1);return}
@@ -506,13 +507,15 @@ $('bShare').onclick=async()=>{const f=new File([ULT.blob],ULT.nome,{type:'applic
 
 function cvBox(r){const b=$('cvBox');b.style.display='grid';
   if(r.ja_tem_conta){b.innerHTML='<div class="it"><b>'+esc(r.nome)+' já está vinculado a você.</b><small>O laudo e as tarefas chegam sozinhos no app dele. Peça que toque em Verificar atualização.</small></div>';return}
-  const lk=location.origin+'/app-usuario.html?c='+r.codigo+'&e='+encodeURIComponent(r.email||'')+'&n='+encodeURIComponent(r.nome||''),tx=`Olá, ${r.nome}. Aqui é ${DOC.nome_completo}. Cadastrei você no Elayon Health. Abra ${lk} e entre com o e-mail ${r.email}. Crie a sua senha. O seu laudo e as suas tarefas já estão esperando por você lá. O convite vale por 7 dias.`;
+  const lk=location.origin+'/app-usuario.html?c='+r.codigo+'&e='+encodeURIComponent(r.email||'')+'&n='+encodeURIComponent(r.nome||''),tx=`Olá, ${r.nome}. Aqui é ${DOC.nome_completo}. Preparei o seu acompanhamento no Elayon Health. Abra ${lk}, crie a conta com o e-mail ${r.email} e confirme os seus dados. Depois é só ligar o microfone: o laudo, as tarefas e a IA já estão prontos. O convite vale por 7 dias.`;
   let n=String(r.whatsapp||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;
-  b.innerHTML=`<div class="it"><b>Convite para ${esc(r.nome)}</b><div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:6px 0">${esc(r.codigo)}</div><small>Ele deve entrar com o e-mail ${esc(r.email)}.</small><a class="b" style="margin-top:8px" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(tx)}">📲 Enviar o convite (escolher WhatsApp ou Business)</a><button class="b g" id="cvCp" style="margin-top:6px">Copiar a mensagem</button></div>`;
+  ULT.ok.wa=1;tl();b.innerHTML=`<div class="it"><b>Link de acesso de ${esc(r.nome)}</b><div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:6px 0">${esc(r.codigo)}</div><small>Ele deve entrar com o e-mail ${esc(r.email)}.</small><a class="b" style="margin-top:8px" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(tx)}">📲 Enviar o link pelo WhatsApp</a><button class="b g" id="cvCp" style="margin-top:6px">Copiar a mensagem</button></div>`;
   $('cvCp').onclick=()=>{try{navigator.clipboard.writeText(tx);msg('m6','Mensagem copiada.')}catch(e){}}}
 $('bEnv').onclick=async()=>{
-  if(!CLIN)return msg('m6','Nenhuma clínica ativa vinculada. Use "Compartilhar o PDF" ou volte ao início e vincule uma clínica.',1);
-  $('bEnv').disabled=true;msg('m6','⏳ enviando à clínica…');
+  if(!cv('c_nome')||!cv('c_email'))return msg('m6','Falta o nome e o e-mail do usuário (volte ao cadastro). O e-mail é o da conta que ele vai criar.',1);
+  $('bEnv').disabled=true;msg('m6','⏳ habilitando…');
+  if(!CLIN){try{await sb.rpc('piloto_entrar')}catch(e){}await vinculos()}
+  if(!CLIN){$('bEnv').disabled=false;return msg('m6','Não achei a clínica do sistema. Entre no Advanced e abra a aba Clínica uma vez; depois toque aqui de novo.',1)}
   try{const path=`${CLIN.clinica_id}/${U.id}_${Date.now()}.pdf`;
     const up=await sb.storage.from('laudos').upload(path,ULT.blob,{contentType:'application/pdf'});if(up.error)throw up.error;
     const S=AU.filter(a=>a.res);
@@ -525,10 +528,10 @@ $('bEnv').onclick=async()=>{
     if(ins.error)throw ins.error;
     const TL=tarefasLaudo();if(TL){let er=null;for(let t=0;t<4;t++){({error:er}=await sb.from('treinos').insert({codigo:codTar(),piloto_id:U.id,titulo:TL.titulo,paciente_nome:cv('c_nome'),paciente_email:cv('c_email').toLowerCase(),orientacao:TL.orientacao,fontes:'',exercicios:TL.ids.map(id=>({id})),prazo:new Date(Date.now()+TL.dias*864e5).toISOString()}));if(!er||er.code!=='23505')break}if(er)throw new Error('O laudo foi enviado, mas as tarefas não foram criadas: '+er.message)}
     const en=await sb.rpc('piloto_entregar_laudo',{p_laudo:ins.data.id});if(en.error)throw new Error('O laudo foi guardado, mas a entrega falhou: '+en.error.message);
-    ULT.ok.env=true;tl();msg('m6','✅ Laudo entregue'+(en.data.tarefas?' e '+en.data.tarefas+' tarefa(s) liberada(s)':'')+'. '+(en.data.ja_tem_conta?'O usuário já recebe tudo no app dele.':'Falta enviar o convite abaixo para ele entrar.'));cvBox(en.data)}
-  catch(e){msg('m6','❌ Não consegui enviar: '+(e.message||e)+' Você pode compartilhar o PDF.',1)}finally{$('bEnv').disabled=false}};
+    ULT.ok.env=true;tl();msg('m6','✅ Ferramenta habilitada'+(en.data.tarefas?' com '+en.data.tarefas+' tarefa(s)':'')+'. '+(en.data.ja_tem_conta?'O usuário já recebe tudo no app dele.':'Agora mande o link abaixo para ele.'));if(!en.data.whatsapp&&cv('c_wa'))en.data.whatsapp=cv('c_wa');cvBox(en.data)}
+  catch(e){msg('m6','❌ Não consegui habilitar: '+(e.message||e)+' Me mande o texto desta mensagem.',1)}finally{$('bEnv').disabled=false}};
 $('bFim').onclick=()=>{
-  if(MODO==='real'&&ULT&&!ULT.ok.env&&!confirm('O PDF ainda não foi enviado à clínica. Encerrar mesmo assim? Os áudios e dados serão apagados deste aparelho.'))return;
+  if(MODO==='real'&&ULT&&!ULT.ok.env&&!confirm('A ferramenta do usuário ainda não foi habilitada. Encerrar mesmo assim? Os áudios e dados serão apagados deste aparelho.'))return;
   clearInterval(cdT);try{$('aud').pause()}catch(e){}[...CAL,...AU].forEach(a=>a&&a._u&&URL.revokeObjectURL(a._u));if(ULT)URL.revokeObjectURL(ULT.urlp);
   CAL=[null,null,null];AU=[];RC=[];REF=null;ULT=null;CUR=null;TOURS=0;limpaAss();$('ok').checked=false;$('c_cons').checked=false;
   document.querySelectorAll('#s3 input:not([type=file]):not([type=checkbox]),#s3 textarea,#s3 select,#s5 textarea').forEach(e=>e.value='');$('l_sev').value='5';$('l_cd').value='Fonoaudiologia 2x/semana';
@@ -612,10 +615,8 @@ document.addEventListener('input',()=>{RD.sujo=true;clearTimeout(RD.dt);RD.dt=se
   try{const {data}=await sb.from('pilotos_perfil').select('*').eq('id',U.id).maybeSingle();PIL=data||null}catch(e){PIL=null}
   APR=!!(PROF.medico_aprovado_em||localStorage.getItem('medico_ok_'+U.id));
   const pedido=new URLSearchParams(location.search).get('modo');
-  let CRED=false;try{const {data}=await sb.rpc('tenho_credencial',{p:'medico'});CRED=data===true}catch(e){CRED=false}
-  MODO=pedido==='real'&&APR&&CRED?'real':'treino';
-  if(pedido==='real'&&APR&&!CRED)window.__semCred=true;
-  try{if(!CRED){const b=$('bReal');if(b)b.hidden=true}}catch(e){}
+  MODO=pedido==='treino'?'treino':'real';
+  try{await sb.rpc('piloto_entrar')}catch(e){}
   prefill();
   /* já tem cadastro: não pede identificação de novo, vai direto ao atendimento */
   setTimeout(()=>{try{if($('m_nome').value.trim()&&!new URLSearchParams(location.search).get('editar')&&!$('s1').hidden)$('bIni').click()}catch(e){}},1800);
@@ -624,10 +625,10 @@ document.addEventListener('input',()=>{RD.sujo=true;clearTimeout(RD.dt);RD.dt=se
   if(MODO==='treino'){$('hTit').textContent='Calibração do médico';$('hSub').textContent='Treinamento · você faz o papel do usuário';$('mdTag').textContent='TREINAMENTO';$('mdTag').className='pill t';
     $('mdTxt').textContent=window.__semCred?'O cockpit real é para Pilotos Oficiais: falta ativar a credencial exclusiva. Siga a sua trilha: cadastro profissional e credencial. Enquanto isso, o treinamento está liberado.':pedido==='real'?'O cockpit real abre depois do treinamento. Faça a calibração com a sua própria voz, leia os 8 gráficos com a IA e assine o PDF de treino. Nada é enviado.':'Antes de atender, você treina o fluxo inteiro com a sua própria voz: calibra, lê os 8 gráficos com a IA, anota e assina um PDF de treino. Nada é enviado.';
     $('clBox').hidden=true;$('calTxt0').textContent='Você faz o papel do usuário: grave os 3 áudios aqui ou carregue arquivos seus.';$('bIni').textContent='Iniciar o treinamento ▶'}
-  else{$('hTit').textContent='Cockpit do piloto';$('hSub').textContent='Atendimento real · laudo certificado pela clínica';$('mdTag').textContent='REAL';
-    $('mdTxt').textContent='Preencha uma vez. Estes dados assinam o laudo. O fluxo: calibração do usuário, cadastro e áudios da consulta, leitura guiada dos gráficos, laudo assinado por você e envio à clínica.';
-    $('clBox').hidden=false;$('calTxt0').textContent='Carregue os 3 áudios de calibração do usuário, na ordem. Todo atendimento começa por eles.';$('bIni').textContent='Iniciar calibração do usuário ▶';await vinculos();
-    if(!PIL){msg('m1','Você ainda não tem o cadastro profissional. Faça no perfil, aba médico.',1)}}
+  else{$('hTit').textContent='Atendimento';$('hSub').textContent='Do cadastro à ferramenta habilitada para o usuário';$('mdTag').textContent='REAL';
+    $('mdTxt').textContent='Confira uma vez. Estes dados assinam o laudo. Fluxo: calibração do usuário, cadastro e escuta, análise gráfico a gráfico, laudo assinado e habilitação da ferramenta do usuário.';
+    $('clBox').hidden=true;$('calTxt0').textContent='Carregue os 3 áudios de calibração do usuário, na ordem. Todo atendimento começa por eles.';$('bIni').textContent='Iniciar calibração do usuário ▶';await vinculos();
+    }
   show(1);await rdRestaurar()})();
 </script><script>(function(){var h='/app-medico.html';try{var x=localStorage.getItem('elx_home');if(/^\/app-(medico|master)\.html$/.test(x))h=x}catch(e){}document.querySelectorAll('[data-home]').forEach(function(a){a.href=h})})()</script><script src="/voltar.js"></script><script src="/teste-selo.js"></script>
 <script src="/compartilhar.js"></script></body></html>
