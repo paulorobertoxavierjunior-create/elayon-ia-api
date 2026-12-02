@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elayon Health · Demonstração</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#eef6f6;--c:#fff;--t:#12303a;--m:#5b7480;--p:#1f9c8a;--p2:#3ccfc8;--l:#d5e6e6;--er:#b42318;--ok:#067647;--w:#fff3d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1b1f;--c:#15282d;--t:#e6f2f2;--m:#9db6bd;--l:#244048;--w:#3a3016}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,Arial,sans-serif;padding:0 16px 80px}
+.top{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.tag{background:var(--w);border:1px solid #e0b34a;border-radius:10px;padding:8px 12px;font-size:13px;margin:12px 0}
+h1{font-size:20px;margin:8px 0}h3{margin:0 0 6px}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{flex:0 0 auto;border:1px solid var(--l);background:var(--c);color:var(--t);border-radius:999px;padding:8px 14px;font-weight:600}
+.tabs button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.c{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px;margin:12px 0}
+.b{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-weight:700;background:var(--p);color:#fff;margin-top:8px}
+.b.g{background:transparent;color:var(--p);border:1px solid var(--p)}
+.pill{font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid var(--l)}.pill.er{color:var(--er);border-color:var(--er)}.pill.ok{color:var(--ok);border-color:var(--ok)}
+.r{display:flex;justify-content:space-between;gap:8px;align-items:center}small,.m{color:var(--m)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--l);padding:6px 4px;text-align:left}
+ol{padding-left:20px;margin:6px 0}li{margin:4px 0}.on{font-weight:700}.done{color:var(--m)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;background:var(--t);color:var(--bg);padding:12px;border-radius:12px;display:none}
+</style></head><body>
+<div class="top"><h1>Elayon Health · como funciona</h1>
+<div class="tabs" id="tb"><button data-a="u" class="on">Usuário</button><button data-a="p">Piloto</button><button data-a="l">Laudo</button><button data-a="a">Administração</button></div></div>
+<div class="tag"><b>DEMONSTRAÇÃO · dados fictícios.</b> Nada aqui é de uma pessoa real. O Elayon Health é uma ferramenta em validação: mede sinais vocais e apoia o profissional. Não faz diagnóstico.</div>
+<div id="v"></div><div id="toast"></div>
+<script>
+const PASSOS=[['Cadastro','Dados, o motivo da busca, saúde e a chave da IA, salvos tela a tela.'],['Calibração','Sete exercícios de voz, todos obrigatórios. Vai completo ao piloto.'],['Validação','O piloto confere a calibração. A consulta começa sozinha.'],['Consulta','Microfone aberto na conversa, até 5 minutos, sem interrupção.'],['Tarefas','Exercícios escolhidos pelo piloto para este caso, já no app.'],['Ok','O usuário confirma. O caso volta ao piloto.'],['Alta','Ferramenta livre. Treinar e reenviar para reavaliação quando quiser.']];
+const ETAPA=['cadastro','calibração enviada','—','consulta enviada','tarefas','tarefas feitas','alta'];
+let S=0,A='u';const $=id=>document.getElementById(id);
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)};
+function vU(){return '<div class="c"><h3>Passo '+(S+1)+' de 7: '+PASSOS[S][0]+'</h3><p>'+PASSOS[S][1]+'</p><button class="b" id="av">'+(S<6?'Concluir este passo ▶':'Recomeçar a demonstração')+'</button><small>Toque para simular o passo. Na ferramenta real, quem avança é o usuário e o piloto.</small></div>'
++'<div class="c"><h3>Seu caminho</h3><ol>'+PASSOS.map((p,i)=>'<li class="'+(i<S?'done':i==S?'on':'')+'">'+(i<S?'✅ ':i==S?'▶ ':'🔒 ')+p[0]+'</li>').join('')+'</ol></div>'
++(S>=4?'<div class="c"><h3>Minhas tarefas</h3><p>Vogal sustentada · Contagem · Fala espontânea</p><small>Escolhidas pelo piloto a partir da análise.</small></div>':'')
++(S==6?'<div class="c"><h3>Treinar e enviar para reavaliação</h3><p>Depois da alta, o usuário escolhe os exercícios que quiser e envia. O piloto responde: ok, refazer ou alta.</p></div>':'')}
+function vP(){const e=ETAPA[S];const acao={'calibração enviada':['Validar e iniciar a consulta','Ver a calibração'],'consulta enviada':['Analisar a consulta'],'tarefas feitas':['Conferir e decidir','Dar alta']}[e]||[];
+return '<div class="c"><h3>Fila do piloto</h3><small>Casos fictícios.</small></div>'
++'<div class="c"><div class="r"><b>Usuário 01 · Exemplo A</b><span class="pill '+(acao.length?'er':'')+'">'+e+'</span></div>'+acao.map(a=>'<button class="b g" onclick="toast(\''+a+' (simulado)\')">'+a+'</button>').join('')+'<small>'+(acao.length?'Precisa de você.':'Com o usuário.')+'</small></div>'
++'<div class="c"><div class="r"><b>Usuário 02 · Exemplo B</b><span class="pill ok">alta</span></div><small>Reavaliação disponível a pedido do usuário.</small></div>'
++'<div class="c"><h3>Pedidos dos usuários</h3><p>Exemplo B: "Gostaria de adiantar a próxima consulta." <small>Teleconsulta</small></p><button class="b g" onclick="toast(\'Resposta enviada (simulado)\')">Responder e concluir</button></div>'}
+function vL(){return '<div class="c"><h3>Laudo de escuta vocal (exemplo)</h3><small>Usuário: Exemplo A · contexto fictício</small><table><tr><th>Áudio</th><th>Dur.</th><th>F0</th><th>Jitter</th><th>HNR</th></tr><tr><td>1</td><td>42 s</td><td>126 Hz</td><td>1,9%</td><td>14 dB</td></tr><tr><td>2</td><td>38 s</td><td>121 Hz</td><td>1,6%</td><td>15 dB</td></tr></table>'
++'<p><b>Leitura do piloto:</b> texto escrito pelo profissional. Valores são estimativas acústicas obtidas por microfone de celular.</p><p><b>Limite:</b> áudios curtos (menos de 30 s) tornam instáveis os indicadores de pausa por minuto. A calibração completa existe para dar base de comparação.</p><small>Este exemplo é fictício e não representa nenhuma pessoa. Em caso de piora súbita da fala, fraqueza de um lado do corpo ou confusão, ligue 192.</small></div>'}
+function vA(){return '<div class="c"><h3>Consumo por piloto (fictício)</h3><div class="r"><b>Piloto Exemplo</b><span class="pill">1000 tokens</span></div><small>2 usuários · o consumo dos usuários sai do saldo do piloto. Quando acaba, a ferramenta pausa até nova carga.</small></div><div class="c"><h3>Clínica</h3><p>Cada piloto aparece com os usuários numerados e o andamento. Nome e dados do usuário ficam só com o piloto.</p></div>'}
+function R(){$('v').innerHTML={u:vU,p:vP,l:vL,a:vA}[A]();const b=$('av');if(b)b.onclick=()=>{S=S<6?S+1:0;R()}}
+$('tb').onclick=e=>{const a=e.target.dataset.a;if(!a)return;A=a;[...$('tb').children].forEach(x=>x.classList.toggle('on',x.dataset.a===a));R()};R();
+</script></body></html>

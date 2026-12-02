@@ -7,11 +7,15 @@ const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 function dl(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()}
 async function eu(){const {data:{session}}=await sb.auth.getSession();if(!session){location.href='login.html';throw new Error('sem sessão')}return session.user}
 /* fetch JSON com tempo limite e mensagem de erro legível */
+const TRANS=/high demand|overload|unavailable|temporarily|try again later|503|502|504/i;
 async function jfetch(url,opt,ms=90000){
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch(url,{...opt,signal:c.signal}),j=await r.json().catch(()=>({}));
-    if(!r.ok||j.error)throw new Error((j.error&&(j.error.message||j.error))||('Erro '+r.status));return j}
-  catch(e){throw new Error(e.name==='AbortError'?'A IA demorou demais. Tente de novo.':e.message)}finally{clearTimeout(t)}}
+  for(let tent=0;;tent++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{const r=await fetch(url,{...opt,signal:c.signal}),j=await r.json().catch(()=>({}));
+      if(!r.ok||j.error)throw new Error((j.error&&(j.error.message||j.error))||('Erro '+r.status));return j}
+    catch(e){const m=e.name==='AbortError'?'A IA demorou demais. Tente de novo.':e.message;
+      if(tent<2&&TRANS.test(m)){await new Promise(r=>setTimeout(r,tent?7000:3000));continue}
+      throw new Error(m)}finally{clearTimeout(t)}}}
 const SYS_MEDICO='Você é a IA do cockpit de um médico do Elayon Health (termômetro vocal CRS). Não emita diagnóstico: descreva achados acústicos estimados (microfone de celular), compare sessões, aponte pontos de atenção para o médico avaliar e sugira parâmetros e exercícios de autoexame. Como ler as imagens: fundo branco; espectrograma com cor de azul (pouca energia) a vermelho (muita energia); linha preta = F0; painéis XI e XII = dimensões CRS normalizadas (I–XI); faixa azul-petróleo = voz, rosa = silêncio. Use SOMENTE a base de conhecimento fornecida no pedido para afirmar algo da literatura, citando o [ID]; o que não estiver nela deve ser marcado como "sem base na literatura carregada". Separe medida, interpretação e limitação. Nunca diga que o paciente "melhorou" ou "piorou" como juízo clínico: diga que a medida "mudou em relação à referência". Não prometa tratamento nem resultado. Linguagem clara, em português do Brasil, objetiva.';
 /* ---- provedores de IA (mesma tabela do perfil.html). Modelos e limites gratuitos mudam: o campo modelo é editável no perfil. ---- */
 const PROV={gemini:{nome:'Google Gemini',modelo:'gemini-3.8-flash',vis:true},
@@ -25,10 +29,11 @@ function provLista(p){const cfg=(p&&p.ai_cfg)||{},act=(p&&p.ai_provider)||'gemin
   const add=id=>{const c=cfg[id]||{},key=id===act?(p.ai_key||c.key):c.key;if(key)L.push({p:id,key,model:c.model||'',url:c.url||'',vis:!!c.vis})};
   add(act);if(cfg._fb!==false)Object.keys(PROV).filter(k=>k!==act).forEach(add);return L}
 function aiErroAmigavel(m){m=String(m||'');
+  if(/high demand|try again later|overload|unavailable/i.test(m))return 'O serviço de IA está sobrecarregado neste momento (isso é do provedor, não do app). Tentamos de novo automaticamente. Aguarde alguns minutos ou troque o modelo no perfil.';
   if(!/quota|429|exhausted|rate.?limit/i.test(m))return m;
   const lim=(m.match(/limit:\s*(\d+)/)||[])[1],mod=(m.match(/model:\s*([\w.\-]+)/)||[])[1],re=(m.match(/retry in\s*(?:(\d+)h)?(?:(\d+)m)?/i)||[]),volta=re[1]||re[2]?` Volta em cerca de ${re[1]?re[1]+' h ':''}${re[2]?re[2]+' min':''}.`:'';
   return `Cota diária do plano gratuito esgotada${mod?' no modelo '+mod:''}${lim?' (limite de '+lim+' pedidos por dia)':''}.${volta} O limite vale por projeto do Google, então uma chave nova só ajuda se for criada em OUTRO projeto no AI Studio. Alternativas: trocar o modelo no perfil (cada modelo tem a sua contagem) ou adicionar outro provedor gratuito, como a Groq.`}
-const RUIM=/quota|429|exhausted|rate|limit|overload|503|capacity|unavailable/i;
+const RUIM=/quota|429|exhausted|rate|limit|overload|503|capacity|unavailable|high demand|try again later/i;
 async function aiCall(ME,prompt,imgs=[],sys=SYS_MEDICO){
   const L=provLista(ME);if(!L.length)throw new Error('Configure a chave de IA no seu perfil (a mesma do cockpit).');let ult=null;
   for(const c of L){try{const t=await aiUm(c,prompt,imgs,sys);aiCall.ultimo=c.p;return t}catch(e){ult=e;if(!RUIM.test(e.message))throw e}}

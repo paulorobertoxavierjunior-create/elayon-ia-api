@@ -190,7 +190,7 @@ function mescla(d){const t={codigo:d.codigo,titulo:d.titulo,orientacao:d.orienta
   const i=treinos.findIndex(x=>x.codigo===t.codigo);if(i>=0){t.feitos=treinos[i].feitos||{};t.enviado=treinos[i].enviado;treinos[i]=t}else treinos.unshift(t);return t}
 async function buscaPendentes(){try{const {data,error}=await sb.rpc('treinos_pendentes');if(error||!data)return;data.forEach(mescla);salvaT()}catch(e){}}
 function montaMissao(){const it=[];pend().forEach(t=>t.exercicios.forEach(e=>{if(!(t.feitos&&t.feitos[e.id]))it.push({t,e,tipo:'exercicio'})}));
-  if(pend().length&&!pend().every(t=>/^(Consulta|Tarefas atualizadas)$/.test(t.titulo)))CAL_ET.forEach(e=>it.push({t:null,e,tipo:'cal'}));MISSAO.itens=it;MISSAO.i=0}
+  if(pend().length&&!pend().every(t=>/^(Consulta|Tarefas atualizadas|Reavaliação|Refazer exercícios)$/.test(t.titulo)))CAL_ET.forEach(e=>it.push({t:null,e,tipo:'cal'}));MISSAO.itens=it;MISSAO.i=0}
 function missaoUI(){const P=pend(),tem=P.length>0&&!ADIOU,it=MISSAO.itens,fim=tem&&MISSAO.i>=it.length&&it.length>0||(tem&&!it.length);
   $('miss').hidden=!tem;$('cChat').hidden=P.length>0&&!ADIOU;if(!tem)return;
   $('missTxt').textContent=`${P.length===1?'Um treino':P.length+' treinos'} do seu médico: ${P.map(t=>t.titulo).join(', ')}. Primeiro os exercícios, depois a calibração. No fim, tudo vai para o seu médico e a conversa livre se abre.`;
@@ -203,7 +203,7 @@ $('bAdia').onclick=()=>{ADIOU=true;missaoUI();chatAdd('ia','Tudo bem, a missão 
 async function missaoAvanca(l){if(!MISSAO.ativa)return;const it=MISSAO.itens[MISSAO.i];if(!it||it.e.id!==l.ex.id)return;
   const ok=metrica(l);TENT[l.ex.id]=(TENT[l.ex.id]||0)+1;if(!ok&&TENT[l.ex.id]<3){await adRepete(l);return}if(!ok)chatAdd('ia','Registrei do jeito que ficou. Vamos seguir, e a gente volta nisso depois.');
   l.m={cod:it.t?it.t.codigo:'',cal:it.tipo==='cal',ordem:MISSAO.i};await laudoSalva(l);MISSAO.i++;missaoUI();
-  if(MISSAO.i>=MISSAO.itens.length){MISSAO.ativa=false;missaoUI();if(pend().some(t=>/^(Triagem inicial|Calibração completa|Consulta)/.test(t.titulo))){chatAdd('ia','Tudo gravado. O microfone está encerrado. Quando você quiser, toque em Confirmar e enviar, e o seu médico recebe o áudio e as medidas.');adTxt('Falta só você confirmar o envio ao seu médico.');$('bEnvia').textContent='✅ Confirmar e enviar ao meu médico';return}chatAdd('ia','Missão cumprida. Vou enviar os seus áudios e medidas agora.');adTxt('Enviando e aguardando o resultado do seu médico.');setTimeout(()=>{const b=$('bEnvia');if(b&&!b.hidden)b.click()},600);return}
+  if(MISSAO.i>=MISSAO.itens.length){MISSAO.ativa=false;missaoUI();if(pend().some(t=>/^(Triagem inicial|Calibração completa|Consulta|Reavaliação|Refazer exercícios)/.test(t.titulo))){chatAdd('ia','Tudo gravado. O microfone está encerrado. Quando você quiser, toque em Confirmar e enviar, e o seu médico recebe o áudio e as medidas.');adTxt('Falta só você confirmar o envio ao seu médico.');$('bEnvia').textContent='✅ Confirmar e enviar ao meu médico';return}chatAdd('ia','Missão cumprida. Vou enviar os seus áudios e medidas agora.');adTxt('Enviando e aguardando o resultado do seu médico.');setTimeout(()=>{const b=$('bEnvia');if(b&&!b.hidden)b.click()},600);return}
   const n=MISSAO.itens[MISSAO.i];chatAdd('ia',`Registrado. Próximo: ${n.e.nome}. ${n.e.instr}`);missaoProximo()}
 $('bEnvia').onclick=async()=>{
     $('bEnvia').disabled=true;msg('mMi','⏳ enviando…');
