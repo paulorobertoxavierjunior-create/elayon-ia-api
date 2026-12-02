@@ -46,6 +46,8 @@ details.c>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--a);l
 <!-- 3 CADASTRO -->
 <section class="scr" id="s3" hidden><div class="c"><h3>🗂️ Cadastro do usuário</h3><p>Dados do <b>usuário atendido</b> (não os seus). O e-mail precisa ser o da conta Elayon dele: só assim o laudo certificado aparece no cockpit dele. Complete o que souber; o resto a análise faz sozinha.</p>
 <div class="g2"><div><label>Nome</label><input id="c_nome"></div><div><label>E-mail da conta Elayon</label><input id="c_email" type="email"></div></div>
+<div><label>Sua camada neste atendimento</label><select id="c_cam"><option value="fono">1ª camada · Fono (registra e encaminha)</option><option value="neuro">2ª camada · Neuro (registra e encaminha)</option><option value="crs" selected>Camada final · CRS (síntese, alta e entrega ao usuário)</option></select></div>
+<div id="camBox" class="stx" hidden></div>
 <div><label>WhatsApp do usuário (para mandar o link)</label><input id="c_wa" inputmode="tel" placeholder="(92) 9…"></div>
 <div class="g2"><div><label>Idade</label><input id="c_idade" type="number" min="0" max="120"></div><div><label>Sexo</label><select id="c_sexo"><option value=""></option><option>Feminino</option><option>Masculino</option><option>Outro</option><option>Prefere não informar</option></select></div></div>
 <div class="g2"><div><label>Escolaridade (anos)</label><input id="c_esc" type="number" min="0" max="40"></div><div><label>Lateralidade</label><select id="c_lat"><option value=""></option><option>Destro</option><option>Canhoto</option><option>Ambidestro</option></select></div></div>
@@ -157,7 +159,7 @@ $('m_esp').onchange=()=>{$('m_espO').hidden=$('m_esp').value!=='Outra'};
 function prefill(){const P=PIL||{};$('m_nome').value=P.nome_completo||PROF.nome||'';$('m_reg').value=P.crm_crfa_crp||'';if(P.especialidade){if(/^Outra:/.test(P.especialidade)){$('m_esp').value='Outra';$('m_espO').value=P.especialidade.replace(/^Outra:\s*/,'')}else $('m_esp').value=P.especialidade}$('m_esp').onchange();$('m_inst').value=P.instituicao||'';$('m_tel').value=P.telefone||'';
   $('uq').textContent=(PROF.nome||(U.email||'').split('@')[0])+' · '+U.email}
 $('bIni').onclick=()=>{const n=$('m_nome').value.trim(),r=$('m_reg').value.trim();if(!n)return msg('m1','Informe o seu nome.',1);if($('m_esp').value==='Outra'&&!$('m_espO').value.trim())return msg('m1','Descreva a sua especialidade ou modalidade no campo "Outra".',1);
-  DOC={nome_completo:n,crm_crfa_crp:r,especialidade:($('m_esp').value==='Outra'?'Outra: '+$('m_espO').value.trim():$('m_esp').value),instituicao:$('m_inst').value.trim(),telefone:$('m_tel').value.trim()};msg('m1','');slotsRender();show(2)};
+  DOC={nome_completo:n,crm_crfa_crp:r,especialidade:($('m_esp').value==='Outra'?'Outra: '+$('m_espO').value.trim():$('m_esp').value),instituicao:$('m_inst').value.trim(),telefone:$('m_tel').value.trim()};msg('m1','');slotsRender();try{const sp=DOC.especialidade||'';$('c_cam').value=/fono/i.test(sp)?'fono':/neuro/i.test(sp)?'neuro':'crs'}catch(e){}show(2)};
 
 /* ---------- 2 calibração ---------- */
 function slotsRender(){CAL=[null,null,null];$('calRes').hidden=true;$('bCal').disabled=true;msg('mC','');
@@ -410,9 +412,14 @@ async function iaRascunho(S){
   let fim=base.fim;
   if(falhou<S.length){try{fim='PONTOS PARA O MÉDICO AVALIAR\n'+limpaTxt(await comTempo(aiCall(PROF,`Resumos por áudio desta consulta: ${partes.join(' | ').slice(0,3500)}. Observações do médico: ${S.map(a=>a.obs).filter(Boolean).join(' / ')||'nenhuma'}. Liste até 4 pontos curtos para o médico avaliar. ${REGRAS}`,[]),45000))}catch(e){}}
   if(falhou)await say(`A IA respondeu em ${S.length-falhou} de ${S.length} áudios; o restante entrou com as medidas. Você pode pedir de novo na tela do laudo.`);
-  return partes.join('\n\n')+'\n\n'+fim}
+  let sint='';
+  if(CAMS.length&&cam()==='crs'){const ant=CAMS.map(camTxt).join('\n');
+    try{sint='\n\nSÍNTESE DAS CAMADAS (Fono, Neuro e CRS)\n'+limpaTxt(await comTempo(aiCall(PROF,`Você é o último olhar, a camada CRS (ritmo e silêncio). Camadas anteriores do mesmo usuário: ${ant.slice(0,5000)}. Esta camada, resumo por áudio: ${partes.join(' | ').slice(0,2500)}. Escreva em até 160 palavras uma síntese integrada: onde os olhares convergem, onde divergem e o que observar no acompanhamento. Sem diagnóstico. ${REGRAS}`,[]),50000))}
+    catch(e){sint='\n\nCAMADAS ANTERIORES (a IA não respondeu; leitura direta)\n'+ant}}
+  return partes.join('\n\n')+'\n\n'+fim+sint}
 function fillLaudo(S,ia){
-  $('l_obs').value=S.map(a=>{const n=AU.indexOf(a)+1,g=Object.entries(a.notasG||{}).map(([k,v])=>`  - ${GNOME[k]}: ${v}`).join('\n');return (a.obs?`Áudio ${n} (${a.tarefa}): ${a.obs}`:'')+(g?`\nAnotações nos gráficos do áudio ${n}:\n${g}`:'')}).filter(x=>x.trim()).join('\n');$('l_ia').value=ia||'';
+  const _o=(CAMS.length?'Camadas anteriores deste usuário:\n'+CAMS.map(c=>'- '+camTxt(c)).join('\n')+'\n\n':'');
+  $('l_obs').value=S.map(a=>{const n=AU.indexOf(a)+1,g=Object.entries(a.notasG||{}).map(([k,v])=>`  - ${GNOME[k]}: ${v}`).join('\n');return (a.obs?`Áudio ${n} (${a.tarefa}): ${a.obs}`:'')+(g?`\nAnotações nos gráficos do áudio ${n}:\n${g}`:'')}).filter(x=>x.trim()).join('\n');$('l_ia').value=ia||'';if(_o)$('l_obs').value=_o+$('l_obs').value;
   $('l_ex').value='Vogal sustentada /a/ 5 s; contagem 1–10; frase curta';
   if(PRE){$('l_ia').value=($('l_ia').value?$('l_ia').value+'\n\n':'')+'APOIO DA SESSÃO (IA, conferido pelo médico)\n'+limpaTxt(PRE.apoio||'');if(PRE.relato.length)$('l_obs').value='Relato do usuário na sessão (ouvido pela IA, conferido pelo médico):\n- '+PRE.relato.join('\n- ')+($('l_obs').value?'\n\n'+$('l_obs').value:'');document.querySelectorAll('#t_ex .tx').forEach(i=>i.checked=(PRE.tarefas||[]).includes(i.value));$('l_ex').value=(PRE.tarefas||[]).map(i=>(TAR.find(x=>x[0]===i)||[0,i])[1]).join('; ')||$('l_ex').value}
   $('resumo').innerHTML=`<b>${esc(cv('c_nome'))}</b> · ${S.length} áudio(s) analisado(s) · ${RC.length} trecho(s) marcado(s) · calibração inicial de 3 áudios incluída.`}
@@ -490,11 +497,19 @@ $('bAss').onclick=async()=>{
 function entrega(){show(6);$('pv').src=ULT.urlp;$('bAb').href=ULT.urlp;
   const tr=MODO==='treino';$('s6tr').hidden=!tr;$('bEnv').hidden=tr;$('s6t').textContent=tr?'📄 PDF do treinamento':'📄 Laudo pronto';
   $('s6p').textContent=tr?'Este PDF é só do treino: sem validade clínica e sem envio.':'Toque em Habilitar. O laudo e as tarefas ficam prontos e você manda o link pelo WhatsApp. Ele abre, cria a conta com o e-mail do cadastro e já encontra a IA configurada para ligar o microfone.';
-  const psi=!tr&&DOC.especialidade==='Psicologia';if(psi){$('bEnv').hidden=true;$('s6p').innerHTML='Psicologia segue pelo <b>PsyQ</b>, ferramenta própria que exige contexto semântico de texto e está em breve. Este PDF fica com você. <a href="psyq.html" style="color:var(--a);font-weight:800">Ver o PsyQ</a>'}
+  const psi=!tr&&DOC.especialidade==='Psicologia';if(!tr&&cam()!=='crs'){$('bEnv').textContent='💾 Registrar a minha camada ('+CAMN[cam()]+') e encaminhar';$('s6p').textContent='Sua camada fica guardada, com o PDF assinado. O próximo olhar abre o Atender, digita o mesmo e-mail do usuário e vê o seu laudo, que entra na síntese. A entrega ao usuário é só da camada final.'}
+  if(psi){$('bEnv').hidden=true;$('s6p').innerHTML='Psicologia segue pelo <b>PsyQ</b>, ferramenta própria que exige contexto semântico de texto e está em breve. Este PDF fica com você. <a href="psyq.html" style="color:var(--a);font-weight:800">Ver o PsyQ</a>'}
   if(tr)aprova();tl()}
-function tl(){const tr=MODO==='treino',i=tr?[['Você leu os gráficos com a IA',TOURS>0],['Assinou e gerou o PDF',1],['Treinamento aprovado',APR]]:[['Médico assinou o laudo',1],['PDF gerado, com certificado e integridade (SHA-256)',1],['Ferramenta do usuário habilitada',ULT.ok.env],['Link de acesso enviado pelo WhatsApp',ULT.ok.wa||0]];
+function tl(){const tr=MODO==='treino',i=tr?[['Você leu os gráficos com a IA',TOURS>0],['Assinou e gerou o PDF',1],['Treinamento aprovado',APR]]:[['Médico assinou o laudo',1],['PDF gerado, com certificado e integridade (SHA-256)',1],[cam()==='crs'?'Ferramenta do usuário habilitada':'Camada '+CAMN[cam()]+' registrada',ULT.ok.env],...(cam()==='crs'?[['Link de acesso enviado pelo WhatsApp',ULT.ok.wa||0]]:[])];
   $('tl').innerHTML=i.map(([t,o])=>`<div class="${o?'ok':''}">${o?'✔':'○'} ${t}</div>`).join('')}
-let APR=false;
+let APR=false,CAMS=[];
+const cam=()=>($('c_cam')||{}).value||'crs',CAMN={fono:'Fono',neuro:'Neuro',crs:'CRS'};
+function camTxt(c){const ss=(c.sessoes||[]).map(x=>`${x.tarefa||'áudio'}: f0 ${x.f0||'—'} Hz, jitter ${x.jit||'—'}%, shimmer ${x.shim||'—'} dB, HNR ${x.hnr||'—'}`).join('; ');return `${CAMN[c.camada]||c.camada} (${c.piloto}${c.registro?', '+c.registro:''}): conduta ${c.conduta||'—'}. Observações: ${(c.obs||'—').slice(0,900)}${ss?'. Medidas: '+ss:''}`}
+async function camBusca(){const em=cv('c_email').toLowerCase();CAMS=[];$('camBox').hidden=true;if(!em)return;try{const {data}=await sb.rpc('piloto_camadas',{p_email:em});CAMS=data||[]}catch(e){CAMS=[]}
+  if(CAMS.length){$('camBox').hidden=false;$('camBox').innerHTML='<b>Olhares anteriores deste usuário ('+CAMS.length+'):</b><br>'+CAMS.map(c=>'• '+esc(CAMN[c.camada]||c.camada)+' · '+esc(c.piloto)+' · '+new Date(c.quando).toLocaleDateString('pt-BR')+(c.conduta?' · '+esc(c.conduta):'')).join('<br>')+'<br>Eles entram na sua análise e no laudo.'}}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='c_email')camBusca()});
+document.addEventListener('DOMContentLoaded',()=>{});
+
 async function aprova(){if(TOURS<1){msg('m6a','Para aprovar, leia os 8 gráficos de um áudio até o fim.',1);return}
   APR=true;try{localStorage.setItem('medico_ok_'+U.id,String(Date.now()))}catch(e){}
   try{await sb.from('profiles').update({medico_aprovado_em:new Date().toISOString()}).eq('id',U.id)}catch(e){}
@@ -524,14 +539,15 @@ $('bEnv').onclick=async()=>{
       calibracao:CAL.map((a,i)=>({etapa:ETN[i],f0:mv(a.res.f0),jit:mv(a.res.jit),shim:mv(a.res.shim),hnr:mv(a.res.hnr),fon:a.res.fon})),
       sessoes:S.map(a=>({n:AU.indexOf(a)+1,tarefa:a.tarefa,qual:(a.res.qual||{}).nivel||'',dur:a.res.dur,f0:mv(a.res.f0),jit:mv(a.res.jit),shim:mv(a.res.shim),hnr:mv(a.res.hnr),db:mv(a.res.db),pausas:a.res.pausas,fon:a.res.fon,obs:a.obs||''})),
       conduta:cv('l_cd'),obs:cv('l_obs').slice(0,1500)};
-    const ins=await sb.from('laudos_enviados').insert({resultados,clinica_id:CLIN.clinica_id,medico_id:U.id,medico_nome:DOC.nome_completo,medico_registro:DOC.crm_crfa_crp,paciente_nome:cv('c_nome'),paciente_email:cv('c_email').toLowerCase(),pdf_path:path,hash:ULT.hash,meta}).select('id').single();
+    const ins=await sb.from('laudos_enviados').insert({resultados,clinica_id:CLIN.clinica_id,medico_id:U.id,medico_nome:DOC.nome_completo,medico_registro:DOC.crm_crfa_crp,paciente_nome:cv('c_nome'),paciente_email:cv('c_email').toLowerCase(),pdf_path:path,hash:ULT.hash,meta:Object.assign({camada:cam()},meta),camada:cam()}).select('id').single();
     if(ins.error)throw ins.error;
+    if(cam()!=='crs'){ULT.ok.env=true;tl();msg('m6','✅ Camada '+CAMN[cam()]+' registrada. Avise o próximo piloto: ele abre o Atender e digita o e-mail '+cv('c_email').toLowerCase()+'.');return}
     const TL=tarefasLaudo();if(TL){let er=null;for(let t=0;t<4;t++){({error:er}=await sb.from('treinos').insert({codigo:codTar(),piloto_id:U.id,titulo:TL.titulo,paciente_nome:cv('c_nome'),paciente_email:cv('c_email').toLowerCase(),orientacao:TL.orientacao,fontes:'',exercicios:TL.ids.map(id=>({id})),prazo:new Date(Date.now()+TL.dias*864e5).toISOString()}));if(!er||er.code!=='23505')break}if(er)throw new Error('O laudo foi enviado, mas as tarefas não foram criadas: '+er.message)}
     const en=await sb.rpc('piloto_entregar_laudo',{p_laudo:ins.data.id});if(en.error)throw new Error('O laudo foi guardado, mas a entrega falhou: '+en.error.message);
     ULT.ok.env=true;tl();msg('m6','✅ Ferramenta habilitada'+(en.data.tarefas?' com '+en.data.tarefas+' tarefa(s)':'')+'. '+(en.data.ja_tem_conta?'O usuário já recebe tudo no app dele.':'Agora mande o link abaixo para ele.'));if(!en.data.whatsapp&&cv('c_wa'))en.data.whatsapp=cv('c_wa');cvBox(en.data)}
   catch(e){msg('m6','❌ Não consegui habilitar: '+(e.message||e)+' Me mande o texto desta mensagem.',1)}finally{$('bEnv').disabled=false}};
 $('bFim').onclick=()=>{
-  if(MODO==='real'&&ULT&&!ULT.ok.env&&!confirm('A ferramenta do usuário ainda não foi habilitada. Encerrar mesmo assim? Os áudios e dados serão apagados deste aparelho.'))return;
+  if(MODO==='real'&&ULT&&!ULT.ok.env&&!confirm('O passo final (habilitar ou registrar a camada) ainda não foi feito. Encerrar mesmo assim? Os áudios e dados serão apagados deste aparelho.'))return;
   clearInterval(cdT);try{$('aud').pause()}catch(e){}[...CAL,...AU].forEach(a=>a&&a._u&&URL.revokeObjectURL(a._u));if(ULT)URL.revokeObjectURL(ULT.urlp);
   CAL=[null,null,null];AU=[];RC=[];REF=null;ULT=null;CUR=null;TOURS=0;limpaAss();$('ok').checked=false;$('c_cons').checked=false;
   document.querySelectorAll('#s3 input:not([type=file]):not([type=checkbox]),#s3 textarea,#s3 select,#s5 textarea').forEach(e=>e.value='');$('l_sev').value='5';$('l_cd').value='Fonoaudiologia 2x/semana';
