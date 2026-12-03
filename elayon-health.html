@@ -21,11 +21,15 @@ details.c[open]>summary{margin-bottom:6px}
 [hidden]{display:none!important}
 #adBar{position:sticky;top:0;z-index:20;background:#0b3a82;color:#fff;border-radius:0 0 14px 14px;padding:9px 12px;font-size:12px;line-height:1.4;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0003}#adBar b{color:#7dd3fc}#adBar button{width:auto;padding:6px 10px;font-size:11px;margin:0;flex:none}
 .ch{height:300px}
-body.etapa #cTri,body.etapa #cSt{display:none}</style></head><body><div class="w"><div id="adBar"><span id="adTxt">Ad: olá! Vou te guiar passo a passo.</span><button class="b g" id="adFala">Falar com o Ad</button></div>
+body.etapa #cTri,body.etapa #cSt{display:none}</style></head><body><div class="w"><div id="adBar"><span id="adTxt">Ad: olá! Vou te guiar passo a passo.</span><button class="b g" id="adFala">Falar com o Ad</button><button class="b g" id="bSt">📋 Status</button></div>
+<div class="c" id="cSt2" hidden><h3>📋 Status do meu espaço</h3><div id="stB" style="display:grid;gap:8px"></div></div>
 <div class="c"><div class="top"><img class="lg" src="elayon-logo.png" alt="Elayon" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='elayon_logo.png'}else this.style.display='none'">
 <div><h1>Elayon Health</h1><p>Ad · seu Acompanhante Digital</p></div><img class="av" id="avt" alt="" src=""></div>
 <div class="hd"><span id="quem">…</span><a href="app-usuario.html">⬅ Voltar</a></div><div id="av2"></div></div>
 
+<div class="c" id="cAtv"><h3>🎯 Minha atividade</h3><p>Carregue ou escreva a atividade com que quer interagir com a IA: uma leitura, uma conversa, uma simulação, um exercício. O Ad conduz. A IA que responde é a sua, com a sua chave.</p>
+<input id="atvN" placeholder="Nome da atividade (opcional)"><textarea id="atvT" style="min-height:90px;margin-top:6px" placeholder="Escreva a atividade aqui, ou carregue um arquivo (texto ou PDF)."></textarea>
+<input type="file" id="atvF" style="margin-top:6px"><div class="row2" style="margin-top:8px"><button class="b" id="atvB">Interagir ▶</button><button class="b g" id="atvL">Limpar</button></div><div class="msg" id="atvM"></div></div>
 <div class="c" id="cChat"><div class="row"><h3>💬 Ad — converse comigo a qualquer momento</h3><label style="display:flex;gap:6px;align-items:center;text-transform:none;margin:0"><input type="checkbox" id="chV" style="width:auto"> ouvir respostas</label></div>
 <div class="ch" id="chat"></div>
 <div class="row2" style="grid-template-columns:1fr auto"><input id="txt" placeholder="Escreva aqui, ou use o microfone acima"><button class="b sm" id="env">Enviar</button></div>
@@ -142,7 +146,7 @@ function mostraCheck(l){$('cCk').style.display='block';$('ck').innerHTML=(l.chec
 
 /* ---------- IA: conversa livre ---------- */
 function chatAdd(c,t){const d=document.createElement('div');d.className='m2 '+c;d.textContent=t;if(c==='ia'&&t!=='…'){const b=document.createElement('button');b.textContent='🔊';b.title='ouvir';b.onclick=()=>falar(t);d.appendChild(b)}$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
-function ctxExtra(){let v='';try{v=($('ctxT')||{}).value||localStorage.getItem('elx_ctx')||''}catch(e){}v=v.trim();return v?' CONTEXTO INFORMADO PELO USUÁRIO AGORA (leve em conta, sem diagnosticar): '+v.slice(0,1500)+'.':''}
+function ctxExtra(){let v='';try{v=($('ctxT')||{}).value||localStorage.getItem('elx_ctx')||''}catch(e){}v=v.trim();return (v?' CONTEXTO INFORMADO PELO USUÁRIO AGORA (leve em conta, sem diagnosticar): '+v.slice(0,1500)+'.':'')+atvTxt()}
 function fontesSys(){const AL=altaCtx();if(!ativo)return AL+ctxExtra();let s=` Treino do médico em andamento: "${ativo.titulo}".`;if(ativo.orientacao)s+=' Orientação do médico: '+ativo.orientacao+'.';if(cur&&cur.p)s+=' Parâmetros do exercício atual: '+exParamTxt(cur.p)+'. Acompanhe o paciente nessas regras, estimule a autoavaliação do desempenho e não dê diagnóstico.';if(ativo.fontes)s+=' FONTES DO MÉDICO (cite pelo nome): '+ativo.fontes.slice(0,12000);return s+altaCtx()+ctxExtra()}
 document.addEventListener('DOMContentLoaded',()=>{try{const t=$('ctxT');if(!t)return;t.value=localStorage.getItem('elx_ctx')||'';t.addEventListener('input',()=>{try{localStorage.setItem('elx_ctx',t.value)}catch(e){}$('ctxM').textContent='Guardado. O Ad usa na próxima resposta.'})}catch(e){}});
 async function iaResponde(texto,l){
@@ -150,7 +154,7 @@ async function iaResponde(texto,l){
   const prompt=hist.map(h=>(h.r==='u'?'Pessoa: ':'IA: ')+h.t).join('\n')+'\nIA:',w=chatAdd('ia','…');let t='';
   try{t=limpaTxt(await aiCall(ME,prompt,[],SYS_ESPACO+` A pessoa se chama ${nome()}.`+fontesSys()));hist.push({r:'i',t})}
   catch(e){hist.pop();w.remove();chatAdd('ia',/Configure a chave/.test(e.message)?'A IA ainda não está configurada. Configure a chave no seu perfil (Calibração da IA). O laudo e os gráficos funcionam sem ela.':'Não consegui falar com a IA agora. '+aiErroAmigavel(e.message));return''}
-  w.remove();chatAdd('ia',t);if($('chV').checked)falar(t);return t}
+  w.remove();chatAdd('ia',t);try{sb.rpc('debitar_tokens',{qtd:1,motivo:'ia_conversa'}).then(()=>{},()=>{})}catch(e){}if($('chV').checked)falar(t);return t}
 const nome=()=>(ME&&ME.nome)||(U&&U.email||'').split('@')[0]||'amigo';
 async function conversa(t){chatAdd('u',t);const a=avisoEmergencia(t);if(a)av2(a);await iaResponde(t)}
 $('env').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';conversa(t)};$('txt').onkeydown=e=>{if(e.key==='Enter')$('env').click()};
@@ -300,6 +304,45 @@ $('fAlta').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
    $('altaTxt').textContent='Alta carregada: laudo de '+((o.piloto||{}).nome||'seu médico')+'. O Ad usa a sua faixa e o contexto do laudo.';M2.textContent='✅ Alta carregada.';
    const t='Alta carregada. A partir de agora eu acompanho você pela sua própria faixa e pelo contexto que o seu médico deixou. Vamos continuar os exercícios até a métrica.';chatAdd('ia',t);adTxt('Alta carregada. Seguimos pela sua faixa.')
   }catch(er){M2.style.color='#b91c1c';M2.textContent='❌ '+(er.message||er)}};
+/* ---------- status do espaço, atividade e consumo ---------- */
+const ATV_K=()=>'elx_atv_'+(U&&U.id),WA_SAIBA='5598988472009';
+function atvGet(){try{return JSON.parse(localStorage.getItem(ATV_K())||'null')}catch(e){return null}}
+function atvTxt(){const a=atvGet();return a&&a.t?' ATIVIDADE ESCOLHIDA PELA PESSOA PARA INTERAGIR (conduza a interação a partir dela, como conversa ou simulação, sem diagnosticar): '+(a.nome?'['+a.nome+'] ':'')+a.t.slice(0,6000)+'.':''}
+async function lerTexto(f){if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){if(!window.pdfjsLib){await new Promise((ok,er)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';x.onload=ok;x.onerror=()=>er(new Error('sem acesso ao leitor de PDF'));document.head.appendChild(x)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let o='';for(let i=1;i<=d.numPages&&o.length<30000;i++){const pg=await d.getPage(i),c=await pg.getTextContent();o+=c.items.map(x=>x.str).join(' ')+'\n'}return o}
+  return f.text()}
+$('atvF').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('atvM').textContent='Lendo o arquivo…';try{const t=(await lerTexto(f)).trim();if(t.length<5)throw new Error('o arquivo não tem texto legível');$('atvT').value=t.slice(0,6000);$('atvN').value=$('atvN').value||f.name.replace(/\.[^.]+$/,'');$('atvM').textContent='Arquivo lido. Toque em Interagir.'}catch(er){$('atvM').textContent='Não consegui ler: '+(er.message||er)}e.target.value=''};
+$('atvB').onclick=async()=>{const t=$('atvT').value.trim();if(t.length<5){$('atvM').textContent='Escreva ou carregue a atividade primeiro.';return}
+  try{localStorage.setItem(ATV_K(),JSON.stringify({t,nome:$('atvN').value.trim()}))}catch(e){}
+  $('atvM').textContent='Atividade salva. O Ad já está conduzindo.';$('cChat').scrollIntoView({behavior:'smooth'});
+  chatAdd('u','[Atividade carregada'+($('atvN').value.trim()?': '+$('atvN').value.trim():'')+']');
+  await iaResponde('[INÍCIO DA ATIVIDADE] Conduza a atividade que a pessoa carregou. Comece com uma instrução ou pergunta curta e espere a resposta dela.')};
+$('atvL').onclick=()=>{try{localStorage.removeItem(ATV_K())}catch(e){}$('atvT').value='';$('atvN').value='';$('atvM').textContent='Atividade removida.'};
+async function statusPainel(){const b=$('stB');b.innerHTML='<small>Verificando…</small>';const L=[],add=(ok,t,s,ac)=>L.push({ok,t,s,ac});
+  let ac=false;try{const r=await sb.from('aceites').select('id').eq('user_id',U.id).eq('tipo','usuario').eq('versao',LEGAL.versao).limit(1);ac=!!(r.data&&r.data.length)}catch(e){}
+  add(ac,'Termo de consentimento',ac?'Aceito.':'Ainda não aceito.',ac?null:['Aceitar',()=>{location.href='app-usuario.html'}]);
+  const cad=!!(ME.nome&&ME.anamnese&&ME.anamnese.motivo);add(cad,'Cadastro',cad?'Completo.':'Falta preencher.',cad?null:['Preencher',()=>{location.href='app-usuario.html'}]);
+  const lp=provLista(ME),ia=lp.length>0;add(ia,'Minha IA',ia?'Configurada ('+(PROV[lp[0].p]||{nome:lp[0].p}).nome+'). Só a sua chave é usada.':'Sem chave. O Ad não conversa até você cadastrar a sua.',['Configurar',()=>iaForm()]);
+  let mic='prompt';try{mic=(await navigator.permissions.query({name:'microphone'})).state}catch(e){}
+  add(mic==='granted','Microfone',mic==='granted'?'Liberado.':mic==='denied'?'Bloqueado no navegador. Libere nas configurações do site.':'Ainda não liberado.',mic==='prompt'?['Liberar',async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop())}catch(e){}statusPainel()}]:null);
+  add(!!ME.calibrado_em,'Calibração da voz',ME.calibrado_em?'Concluída.':'Ainda não feita. O Ad precisa dela para comparar você com você mesmo.',ME.calibrado_em?null:['Fazer',()=>{location.href='elayon-health.html?e=calibracao'}]);
+  const at=atvGet();add(!!(at&&at.t),'Atividade para interagir',at&&at.t?'Carregada'+(at.nome?': '+at.nome:'')+'.':'Nenhuma carregada.',['Abrir',()=>{$('cSt2').hidden=true;$('cAtv').scrollIntoView({behavior:'smooth'})}]);
+  const np=pend().length;add(true,'Tarefas',np?np+' tarefa(s) esperando você.':'Nenhuma pendente. Você treina quando quiser.',null);
+  let us=0;try{const {data}=await sb.rpc('usuario_consumo');us=(data||{}).usados||0}catch(e){}
+  b.innerHTML=L.map((x,i)=>'<div class="ex'+(x.ok?' ok':'')+'"><div><b>'+(x.ok?'✔ ':'○ ')+x.t+'</b><small>'+x.s+'</small></div>'+(x.ac?'<button class="b" data-i="'+i+'">'+x.ac[0]+'</button>':'')+'</div>').join('')
+   +'<div class="ex"><div><b>🪙 Consumo</b><small>'+us+' tokens usados até agora.</small></div><button class="b g" id="bSaiba">Saiba mais</button></div><div id="iaB"></div>';
+  b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>L[+x.dataset.i].ac[1]());
+  $('bSaiba').onclick=()=>{const tx='Olá! Estou testando o Elayon Health e quero saber mais sobre o projeto e o consumo de tokens.';try{window.elxShare?elxShare(tx,'https://wa.me/'+WA_SAIBA+'?text='+encodeURIComponent(tx)):window.open('https://wa.me/'+WA_SAIBA+'?text='+encodeURIComponent(tx))}catch(e){window.open('https://wa.me/'+WA_SAIBA+'?text='+encodeURIComponent(tx))}}}
+function iaForm(){const o=['gemini','groq','openai'],box=$('iaB'),act=o.includes(ME.ai_provider)?ME.ai_provider:'gemini';
+  box.innerHTML='<div class="c" style="gap:6px"><b>Minha IA</b><small>A chave fica só na sua conta. A plataforma não fornece IA e não usa nenhuma chave dela.</small><select id="iaP">'+o.map(k=>'<option value="'+k+'"'+(k===act?' selected':'')+'>'+PROV[k].nome+'</option>').join('')+'</select><input id="iaK" type="password" autocomplete="off" placeholder="Cole a chave de API aqui"><button class="b" id="iaS">Testar e salvar</button><div class="msg" id="iaM"></div></div>';
+  $('iaS').onclick=async()=>{const cur=$('iaP').value,k=$('iaK').value.trim(),m=$('iaM');if(k.length<20){m.textContent='Cole a chave completa.';return}m.textContent='Testando…';
+    const cfg=Object.assign({},ME.ai_cfg||{});cfg[cur]=Object.assign({},cfg[cur],{key:k,model:PROV[cur].modelo,url:PROV[cur].url||'',vis:PROV[cur].vis});
+    const pl={ai_provider:cur,ai_key:k,ai_cfg:Object.assign({_fb:true},cfg)},tmp=Object.assign({},ME,pl);
+    try{await aiCall(tmp,'Responda apenas: ok',[],'Responda somente a palavra ok.')}catch(e){m.textContent='A chave não respondeu: '+aiErroAmigavel(e.message);return}
+    const {error}=await sb.from('profiles').update(pl).eq('id',U.id);if(error){m.textContent='Não consegui salvar: '+error.message;return}
+    Object.assign(ME,pl);m.textContent='✅ Chave válida e salva.';statusPainel()}}
+$('bSt').onclick=()=>{const c=$('cSt2');c.hidden=!c.hidden;if(!c.hidden){statusPainel();c.scrollIntoView({behavior:'smooth'})}};
+document.addEventListener('DOMContentLoaded',()=>{});
 /* ---------- início ---------- */
 (async()=>{
   try{U=await eu()}catch(e){return}
@@ -312,7 +355,7 @@ $('fAlta').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     chatAdd('ia',`Olá, ${nome()}. Eu sou a IA do Elayon Space e vou acompanhar você. Seu médico deixou ${n===1?'1 exercício':n+' exercícios'} para você${P.length===1?' no treino "'+P[0].titulo+'"':''}. Depois deles, faremos uma calibração rápida de voz e eu envio tudo para o seu médico. Quando quiser, toque em "Começar a missão".`)}
   else{try{PROG=JSON.parse(localStorage.getItem('eh_prog_'+U.id)||'{"i":0,"ok":[]}')}catch(e){PROG={i:0,ok:[]}}chatAdd('ia',`Olá, ${nome()}. Eu sou o Ad, seu Acompanhante Digital, e fico com você em toda a ferramenta. Vou te guiar pelos exercícios básicos até a medida ficar boa. Quando conseguirmos, eu envio o resultado e você segue livre.`);adProximo()}
   try{ALTA=JSON.parse(localStorage.getItem('eh_alta_'+U.id)||'null');if(ALTA)$('altaTxt').textContent='Alta carregada: laudo de '+((ALTA.piloto||{}).nome||'seu médico')+'.'}catch(e){}
-  if(pend().length)adTxt('Seu médico deixou tarefas. Toque em "Começar a missão" e eu guio você.');await statusEh();{const E=new URLSearchParams(location.search).get('e');if(E)await autoEtapa(E)}
+  if(pend().length)adTxt('Seu médico deixou tarefas. Toque em "Começar a missão" e eu guio você.');await statusEh();{const a=atvGet();if(a){$('atvT').value=a.t||'';$('atvN').value=a.nome||''}}{const E=new URLSearchParams(location.search).get('e');if(E)await autoEtapa(E)}
 })();
 </script><script src="/voltar.js"></script><script src="/teste-selo.js"></script>
 <script src="/compartilhar.js"></script></body></html>
