@@ -22,11 +22,12 @@ details.c[open]>summary{margin-bottom:6px}
 #adBar{position:sticky;top:0;z-index:20;background:#0b3a82;color:#fff;border-radius:0 0 14px 14px;padding:9px 12px;font-size:12px;line-height:1.4;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0003}#adBar b{color:#7dd3fc}#adBar button{width:auto;padding:6px 10px;font-size:11px;margin:0;flex:none}
 .ch{height:300px}
 body.etapa #cTri,body.etapa #cSt{display:none}
-#bVol,#mVol{display:none!important}
+#cChat{display:none!important}
+body.missao #cTri,body.missao #cSt,body.missao #cAlta,body.missao #dP,body.missao #dT,body.missao #cLaud,body.missao #cAtv{display:none!important}
 body.limpo #dT,body.limpo #dP,body.limpo #cTri,body.limpo #cSt,body.limpo #cAlta,body.limpo #miss,body.limpo #cCk,body.limpo #cGraf{display:none!important}
 body.limpo.grafs #cGraf{display:block!important}
 .bar{margin:8px 0}.bar .bt{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#0a3a6b}.bar .tr{height:12px;border-radius:8px;background:#e3eeee;overflow:hidden}.bar .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a9d8f,#06b6d4);transition:width .25s}
-</style></head><body><div class="w"><div id="adBar"><span id="adTxt">Ad: olá! Vou te guiar passo a passo.</span><button class="b g" id="adFala">Falar com o Ad</button><button class="b g" id="bSt">📋 Status</button></div>
+</style></head><body><div class="w"><div id="adBar"><span id="adTxt">Ad: olá! Vou te guiar passo a passo.</span><button class="b g" id="adOu" title="ouvir">🔊</button><button class="b g" id="adFala">🎤 Falar com o Ad</button><button class="b g" id="bSt">📋 Status</button></div>
 <div class="c" id="cSt2" hidden><h3>📋 Status do meu espaço</h3><div id="stB" style="display:grid;gap:8px"></div></div>
 <div class="c"><div class="top"><img class="lg" src="elayon-logo.png" alt="Elayon" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='elayon_logo.png'}else this.style.display='none'">
 <div><h1>Elayon Health</h1><p>Ad · seu Acompanhante Digital</p></div><img class="av" id="avt" alt="" src=""></div>
@@ -71,9 +72,9 @@ body.limpo.grafs #cGraf{display:block!important}
 <div class="c" id="cAlta"><h3>🏥 Minha alta (PDF)</h3><p id="altaTxt">O laudo e a alta do seu médico chegam aqui sozinhos, sem você carregar nada. Se preferir, também dá para carregar o PDF à mão. O Ad passa a usar a sua faixa e o contexto do laudo para acompanhar você com mais precisão. O arquivo é lido neste aparelho e não é alterado.</p>
 <label class="b g" style="cursor:pointer;margin:0">Carregar o PDF da alta<input type="file" id="fAlta" style="display:none"></label><div class="msg" id="mAlta"></div></div>
 
-<div class="c"><div class="row"><h3 id="hL">📁 Meus laudos</h3><label class="b g sm" style="cursor:pointer;margin:0">Abrir .elayon<input type="file" id="fImp" style="display:none"></label></div>
+<div class="c" id="cLaud"><div class="row"><h3 id="hL">📁 Meus laudos</h3><label class="b g sm" style="cursor:pointer;margin:0">Abrir .elayon<input type="file" id="fImp" style="display:none"></label></div>
 <p>Ficam só neste aparelho (até 10). Cada laudo guarda as medidas e o áudio; ao tocar o áudio, os gráficos se movem como na gravação.</p>
-<div id="lz" style="display:grid;gap:8px"></div><button class="b g" id="bVol">Enviar à clínica o que gravei (voluntário)</button><p class="hint" id="mVol"></p></div>
+<div id="lz" style="display:grid;gap:8px"></div><button class="b g" id="bVol">📤 Enviar minhas falas</button><p class="hint" id="mVol"></p></div>
 <p style="text-align:center"><a href="termos.html" style="color:var(--a);font-weight:700;font-size:11px">Termos</a> · <a href="privacidade.html" style="color:var(--a);font-weight:700;font-size:11px">Privacidade</a></p>
 </div>
 <script src="elayon-legal.js"></script><script src="health-core.js"></script><script src="health-dsp.js"></script><script src="vibes8.js"></script><script src="espaco-comum.js"></script>
@@ -158,7 +159,7 @@ async function finalizar(){
 function mostraCheck(l){$('cCk').style.display='block';$('ck').innerHTML=(l.check||[]).map(k=>`<div class="${k.t}">${k.t==='ex'?'🔁 ':k.t==='at'?'⚠️ ':'✔ '}${esc(k.x)}</div>`).join('')+'<div style="background:#f8fbfa">Este check-up confere o método (qualidade, tempo de voz e repetibilidade). Não é avaliação clínica.</div>'}
 
 /* ---------- IA: conversa livre ---------- */
-function chatAdd(c,t){const d=document.createElement('div');d.className='m2 '+c;d.textContent=t;if(c==='ia'&&t!=='…'){const b=document.createElement('button');b.textContent='🔊';b.title='ouvir';b.onclick=()=>falar(t);d.appendChild(b)}$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
+function chatAdd(c,t){if(c==='ia'&&t&&t!=='…'){adTxt(String(t).length>260?String(t).slice(0,257)+'…':t);if($('chV')&&$('chV').checked)falar(t)}const d=document.createElement('div');d.className='m2 '+c;d.textContent=t;if(c==='ia'&&t!=='…'){const b=document.createElement('button');b.textContent='🔊';b.title='ouvir';b.onclick=()=>falar(t);d.appendChild(b)}$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
 function ctxExtra(){let v='';try{v=($('ctxT')||{}).value||localStorage.getItem('elx_ctx')||''}catch(e){}v=v.trim();return (v?' CONTEXTO INFORMADO PELO USUÁRIO AGORA (leve em conta, sem diagnosticar): '+v.slice(0,1500)+'.':'')+atvTxt()}
 function fontesSys(){const AL=altaCtx();if(!ativo)return AL+ctxExtra();let s=` Treino do médico em andamento: "${ativo.titulo}".`;if(ativo.orientacao)s+=' Orientação do médico: '+ativo.orientacao+'.';if(cur&&cur.p)s+=' Parâmetros do exercício atual: '+exParamTxt(cur.p)+'. Acompanhe o paciente nessas regras, estimule a autoavaliação do desempenho e não dê diagnóstico.';if(ativo.fontes)s+=' FONTES DO MÉDICO (cite pelo nome): '+ativo.fontes.slice(0,12000);return s+altaCtx()+ctxExtra()}
 document.addEventListener('DOMContentLoaded',()=>{try{const t=$('ctxT');if(!t)return;t.value=localStorage.getItem('elx_ctx')||'';t.addEventListener('input',()=>{try{localStorage.setItem('elx_ctx',t.value)}catch(e){}$('ctxM').textContent='Guardado. O Ad usa na próxima resposta.'})}catch(e){}});
@@ -166,10 +167,10 @@ async function iaResponde(texto,l){
   hist.push({r:'u',t:texto});hist=hist.slice(-10);
   const prompt=hist.map(h=>(h.r==='u'?'Pessoa: ':'IA: ')+h.t).join('\n')+'\nIA:',w=chatAdd('ia','…');let t='';
   try{t=limpaTxt(await aiCall(ME,prompt,[],SYS_ESPACO+` A pessoa se chama ${nome()}.`+fontesSys()));hist.push({r:'i',t})}
-  catch(e){hist.pop();w.remove();chatAdd('ia',/Configure a chave/.test(e.message)?'A IA ainda não está configurada. Configure a chave no seu perfil (Calibração da IA). O laudo e os gráficos funcionam sem ela.':'Não consegui falar com a IA agora. '+aiErroAmigavel(e.message));return''}
+  catch(e){hist.pop();w.remove();const q=/quota|429|exhausted|rate.?limit/i.test(e.message);chatAdd('ia',/Configure a chave/.test(e.message)?'A IA não está configurada. Toque em Status e cole a sua chave.':q?'Acabaram os créditos da sua IA. Toque em Status e troque a chave.':'A IA não respondeu agora. Tente de novo em instantes.');if(q||/Configure a chave/.test(e.message)){try{$('bSt').click()}catch(x){}}return''}
   w.remove();chatAdd('ia',t);try{sb.rpc('debitar_tokens',{qtd:1,motivo:'ia_conversa'}).then(()=>{},()=>{})}catch(e){}if($('chV').checked)falar(t);return t}
 const nome=()=>(ME&&ME.nome)||(U&&U.email||'').split('@')[0]||'amigo';
-async function conversa(t){chatAdd('u',t);const a=avisoEmergencia(t);if(a)av2(a);await iaResponde(t)}
+async function conversa(t){VOCE=t;chatAdd('u',t);const a=avisoEmergencia(t);if(a)av2(a);await iaResponde(t)}
 $('env').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';conversa(t)};$('txt').onkeydown=e=>{if(e.key==='Enter')$('env').click()};
 $('bFim').onclick=async()=>{
   if(!ultimo)return;$('bFim').style.display='none';
@@ -209,13 +210,13 @@ const pend=()=>treinos.filter(t=>!t.enviado);
 function mescla(d){const t={codigo:d.codigo,titulo:d.titulo,orientacao:d.orientacao||'',fontes:d.fontes||'',paciente_nome:d.paciente_nome||'',exercicios:(d.exercicios||[]).map(exResolve),feitos:{}};
   const i=treinos.findIndex(x=>x.codigo===t.codigo);if(i>=0){t.feitos=treinos[i].feitos||{};t.enviado=treinos[i].enviado;treinos[i]=t}else treinos.unshift(t);return t}
 async function buscaPendentes(){try{const {data,error}=await sb.rpc('treinos_pendentes');if(error||!data)return;data.forEach(mescla);salvaT()}catch(e){}}
-function montaMissao(){const it=[];pend().forEach(t=>t.exercicios.forEach(e=>{if(!(t.feitos&&t.feitos[e.id]))it.push({t,e,tipo:'exercicio'})}));
-  if(pend().length&&!pend().every(t=>/^(Consulta|Tarefas atualizadas|Reavaliação|Refazer exercícios)$/.test(t.titulo)))CAL_ET.forEach(e=>it.push({t:null,e,tipo:'cal'}));MISSAO.itens=it;MISSAO.i=0}
+function montaMissao(){const it=[];if(pend().length&&!pend().every(t=>/^(Consulta|Tarefas atualizadas|Reavaliação|Refazer exercícios)$/.test(t.titulo)))CAL_ET.forEach(e=>it.push({t:null,e,tipo:'cal'}));
+  pend().forEach(t=>t.exercicios.forEach(e=>{if(e.id==='contagem')return;if(!(t.feitos&&t.feitos[e.id]))it.push({t,e,tipo:'exercicio'})}));MISSAO.itens=it;MISSAO.i=0}
 function missaoUI(){const P=pend(),tem=P.length>0&&!ADIOU,it=MISSAO.itens,fim=tem&&MISSAO.i>=it.length&&it.length>0||(tem&&!it.length);
   $('miss').hidden=!tem;$('cChat').hidden=P.length>0&&!ADIOU;if(!tem)return;
-  $('missTxt').textContent=`${P.length===1?'Um treino':P.length+' treinos'} do seu médico: ${P.map(t=>t.titulo).join(', ')}. Primeiro os exercícios, depois a calibração. No fim, tudo vai para o seu médico e a conversa livre se abre.`;
-  $('missLista').innerHTML=it.map((x,k)=>`<div class="ex ${k<MISSAO.i?'ok':''}"><div><b>${k<MISSAO.i?'✔ ':k===MISSAO.i&&MISSAO.ativa?'▶ ':'☐ '}${esc(x.e.nome)}</b><small>${esc(x.e.bloco||'')}</small></div></div>`).join('');
-  $('missPb').style.width=(it.length?Math.round(MISSAO.i/it.length*100):100)+'%';
+  $('missTxt').textContent=`${P.length===1?'Um treino':P.length+' treinos'} do seu médico: ${P.map(t=>t.titulo).join(', ')}. Primeiro a calibração (3 áudios curtos), depois as tarefas. No fim a ferramenta abre só para você.`;
+  document.body.classList.toggle('missao',!!MISSAO.ativa);$('missLista').innerHTML=it.map((x,k)=>k<MISSAO.i?'':`<div class="ex ${k<MISSAO.i?'ok':''}"><div><b>${k<MISSAO.i?'✔ ':k===MISSAO.i&&MISSAO.ativa?'▶ ':'☐ '}${esc(x.e.nome)}</b><small>${esc(x.e.bloco||'')}</small></div></div>`).join('');
+  $('missTxt').textContent=MISSAO.ativa?`Falta${it.length-MISSAO.i===1?'':'m'} ${it.length-MISSAO.i} de ${it.length}. Concluídos ficam ocultos.`:$('missTxt').textContent;$('missPb').style.width=(it.length?Math.round(MISSAO.i/it.length*100):100)+'%';
   $('bMiss').hidden=fim||MISSAO.ativa;$('bEnvia').hidden=!fim}
 function missaoProximo(){const n=MISSAO.itens[MISSAO.i];if(!n)return;setEx(n.e,n.t);ativo=n.t||null;showCur();scrollTo({top:$('bMic').offsetTop-120,behavior:'smooth'})}
 $('bMiss').onclick=()=>{if(!MISSAO.itens.length)return;MISSAO.ativa=true;missaoUI();const n=MISSAO.itens[MISSAO.i];chatAdd('ia',`Vamos lá. Primeiro: ${n.e.nome}. ${n.e.instr} Toque em Gravar quando estiver pronto.`);missaoProximo()};
@@ -243,19 +244,26 @@ $('bEnvia').onclick=async()=>{
 $('bVol').onclick=async()=>{
   try{const L=(await laudosLista(U.id)).filter(l=>!l.vol&&!(l.m&&l.m.env)).sort((a,b)=>a.ts-b.ts);
     if(!L.length)return msg('mVol','Nada novo para enviar. Grave um exercício primeiro.',1);
-    if(!confirm('Enviar '+L.length+' exercício(s) à clínica? Ela confere e encaminha ao seu médico.'))return;
+    
     $('bVol').disabled=true;msg('mVol','⏳ enviando…');const ts=Date.now(),itens=[];let ord=0;
-    for(const l of L){const path=`${U.id}/${ts}_v${ord}_${l.ex.id}.elayon`;const up=await sb.storage.from('envios').upload(path,await laudoExporta(l),{contentType:'application/json'});if(up.error)throw up.error;
-      itens.push({path,exercicio:l.ex.nome,exId:l.ex.id,ts:l.ts,tipo:'voluntario',ordem:ord++,res:{f0:l.res.f0&&l.res.f0.m,jit:l.res.jit&&l.res.jit.m,shim:l.res.shim&&l.res.shim.m,hnr:l.res.hnr&&l.res.hnr.m,dur:l.res.dur}})}
-    const {error}=await sb.from('envios').insert({user_id:U.id,codigo:null,pacote_path:itens[0].path,resumo:{itens,exercicios:itens.length,calibracao:0,sequencia:'voluntário'}});if(error)throw error;
+    for(const l of L){const path=`${U.id}/${ts}_v${ord}_${l.ex.id}.elayon`;const up=await tmo(sb.storage.from('envios').upload(path,await laudoExporta(l),{contentType:'application/json'}),30000);if(up.error)throw up.error;
+      itens.push({path,exercicio:l.ex.nome,exId:l.ex.id,ts:l.ts,tipo:'voluntario',ordem:ord++,res:{f0:l.res.f0&&l.res.f0.m,jit:l.res.jit&&l.res.jit.m,shim:l.res.shim&&l.res.shim.m,hnr:l.res.hnr&&l.res.hnr.m,fon:l.res.fon,dur:l.res.dur,qual:l.q&&l.q.nivel}})}
+    const {error}=await tmo(sb.from('envios').insert({user_id:U.id,codigo:null,pacote_path:itens[0].path,resumo:{itens,exercicios:itens.length,calibracao:0,sequencia:'voluntário'}}),20000);if(error)throw error;
     for(const l of L){l.vol=ts;await laudoSalva(l)}
-    msg('mVol','✅ Enviado à clínica. Ela confere e encaminha ao seu médico.')}
+    msg('mVol','✅ Falas enviadas. Veja o relatório em Resultados e laudos.')}
   catch(e){msg('mVol','❌ '+(e.message||e),1)}finally{$('bVol').disabled=false}};
 
 /* ===================== Ad: guia, métrica, alta ===================== */
 const TENT={},BASE=['vogal','vogais','pataka','leitura','espontanea'];let ALTA=null,PROG={i:0,ok:[]};
-const adTxt=x=>{$('adTxt').innerHTML='<b>Ad:</b> '+esc(x)};
-$('adFala').onclick=()=>{$('cChat').scrollIntoView({behavior:'smooth'});$('txt').focus()};
+let VOCE='',ULT='';const adTxt=x=>{ULT=x;$('adTxt').innerHTML='<b>Ad:</b> '+esc(x)+(VOCE?'<br><small style="opacity:.8">Você: '+esc(VOCE)+'</small>':'')};
+$('adOu').onclick=()=>{if(ULT)falar(ULT)};
+let _sr=null;$('adFala').onclick=()=>{if(rec)return adTxt('Termine a gravação do exercício antes de falar comigo.');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return adTxt('Este navegador não transcreve a voz. Abra no Chrome.');
+  if(_sr){try{_sr.stop()}catch(e){}return}
+  const r=new SR();_sr=r;r.lang='pt-BR';r.continuous=false;r.interimResults=true;let fin='';$('adFala').textContent='⏹ Ouvindo… toque para enviar';
+  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;fin=t;VOCE=t;adTxt(ULT)};
+  r.onerror=e=>{adTxt(e.error==='not-allowed'?'Libere o microfone no navegador.':'Não consegui ouvir. Toque de novo e fale.')};
+  r.onend=()=>{_sr=null;$('adFala').textContent='🎤 Falar com o Ad';fin=fin.trim();if(fin)conversa(fin)};
+  try{r.start()}catch(e){_sr=null}};
 const metrica=l=>!(l.check||[]).some(k=>k.t==='ex');
 async function autoEtapa(E){document.body.classList.add('etapa');
   try{if(E==='calibracao'||E==='consulta'){const {error}=await sb.rpc('usuario_iniciar_etapa');if(error)throw error;await buscaPendentes();renderTreinos();montaMissao();missaoUI()}
@@ -369,7 +377,7 @@ document.addEventListener('DOMContentLoaded',()=>{});
     chatAdd('ia',`Olá, ${nome()}. Eu sou a IA do Elayon Space e vou acompanhar você. Seu médico deixou ${n===1?'1 exercício':n+' exercícios'} para você${P.length===1?' no treino "'+P[0].titulo+'"':''}. Depois deles, faremos uma calibração rápida de voz e eu envio tudo para o seu médico. Quando quiser, toque em "Começar a missão".`)}
   else{try{PROG=JSON.parse(localStorage.getItem('eh_prog_'+U.id)||'{"i":0,"ok":[]}')}catch(e){PROG={i:0,ok:[]}}chatAdd('ia',`Olá, ${nome()}. Eu sou o Ad, seu Acompanhante Digital, e fico com você em toda a ferramenta. Vou te guiar pelos exercícios básicos até a medida ficar boa. Quando conseguirmos, eu envio o resultado e você segue livre.`);adProximo()}
   try{ALTA=JSON.parse(localStorage.getItem('eh_alta_'+U.id)||'null');if(ALTA)$('altaTxt').textContent='Alta carregada: laudo de '+((ALTA.piloto||{}).nome||'seu médico')+'.'}catch(e){}
-  if(pend().length)adTxt('Seu médico deixou tarefas. Toque em "Começar a missão" e eu guio você.');await statusEh();{const a=atvGet();if(a){$('atvT').value=a.t||'';$('atvN').value=a.nome||''}}aplicaLimpo();{const E=new URLSearchParams(location.search).get('e');if(E)await autoEtapa(E)}
+  if(pend().length)adTxt('Seu médico deixou tarefas. Toque em "Começar a missão" e eu guio você.');await statusEh();{const a=atvGet();if(a){$('atvT').value=a.t||'';$('atvN').value=a.nome||''}}aplicaLimpo();try{if(new URLSearchParams(location.search).get('enviar')){const z=$('cLaud');z&&z.scrollIntoView({behavior:'smooth'})}}catch(e){}try{if(pend().length&&!MISSAO.itens.length){montaMissao();missaoUI()}const mb=$('bMiss');if(mb&&!mb.hidden&&!MISSAO.ativa&&MISSAO.itens.length&&!new URLSearchParams(location.search).get('e'))mb.click()}catch(e){}{const E=new URLSearchParams(location.search).get('e');if(E)await autoEtapa(E)}
 })();
 </script><script src="/voltar.js"></script><script src="/teste-selo.js"></script>
 <script src="/compartilhar.js"></script></body></html>

@@ -14,8 +14,18 @@ Elx.inicia({tipo:'usuario',nome:'Elayon',cor:'#2a9d8f',titulo:'Bem-vindo ao Elay
  let agora='';
  if(et==='cadastro'){agora='<div id="fic"></div>';}
  else if(et==='calibracao')agora=va(['/elayon-health.html?e=calibracao','Fazer a calibração ▶'],'Todas as tarefas são obrigatórias, e o Ad guia você em cada uma. Procure um lugar silencioso. Ao terminar e confirmar o envio, o seu espaço é liberado na hora.');
- else agora='<div class="c"><h3>Seu espaço está liberado</h3><p>Converse com o Ad, carregue a atividade com que quer interagir e treine quando quiser. A IA que trabalha aqui é a sua.'+(J.nota?'<br><br><i>'+esc(J.nota)+'</i>':'')+'</p><a class="b" href="/elayon-health.html">Abrir a minha ferramenta ▶</a></div>';
- A.innerHTML=topo+agora+(et==='cadastro'?'':lista);
+ else agora='<style>.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.tl{background:#1f4890;color:#fff;border:0;border-radius:18px;padding:16px 14px;min-height:92px;text-align:left;font:inherit;font-weight:800;font-size:15px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;cursor:pointer}.tl span{font-size:24px}.tl.off{background:#6b84b3;opacity:.85}.tl small{background:#7fd08a;color:#0b3d1e;border-radius:10px;padding:1px 8px;font-size:11px;width:fit-content}.bar2{height:10px;border-radius:6px;background:#e3eeee;overflow:hidden;margin:4px 0}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,#2a9d8f,#06b6d4)}</style><div class="gr">'
+  +'<a class="tl" href="/elayon-health.html"><span>🎙️</span>Minha ferramenta</a>'
+  +'<button class="tl" id="tFal"><span>📤</span>Enviar minhas falas</button>'
+  +'<button class="tl" id="tRes"><span>📄</span>Resultados e laudos</button>'
+  +'<button class="tl" id="tTar"><span>📋</span>Minhas tarefas</button>'
+  +'<button class="tl" id="tCta"><span>👤</span>Minha conta</button>'
+  +'<a class="tl" href="/tutorial-usuario.html"><span>📚</span>Aprender</a>'
+  +'<div class="tl off"><span>❤️</span>Sinais vitais<small>em breve</small></div>'
+  +'<a class="tl" href="/privacidade.html"><span>🛡️</span>Privacidade</a>'
+  +'<a class="tl" target="_blank" href="https://wa.me/5598988472009"><span>❓</span>Ajuda</a></div><div id="pnl"></div>'+(J.nota?'<div class="c"><i>'+esc(J.nota)+'</i></div>':'');
+ A.innerHTML=topo+agora+(et==='cadastro'||et==='alta'?'':lista);
+ if(et==='alta')painel(u);
  {const d=document.createElement('div');d.innerHTML=agora;const fala=(et==='alta'?'Seu espaço está liberado.':d.textContent.replace(/\s+/g,' ').trim()).replace(/Verificar agora|Abrir.*▶|Fazer.*▶|Liberar.*▶/g,'').slice(0,320);
   const fal=t=>{try{speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(t);m.lang='pt-BR';m.rate=1;speechSynthesis.speak(m)}catch(e){}};
   const b=document.createElement('button');b.className='b g';b.style.cssText='margin:0 0 10px';let on=false;try{on=localStorage.getItem('elx_voz')==='1'}catch(e){}
@@ -24,6 +34,26 @@ Elx.inicia({tipo:'usuario',nome:'Elayon',cor:'#2a9d8f',titulo:'Bem-vindo ao Elay
   A.insertBefore(b,A.firstChild.nextSibling);if(on&&fala)fal('Próximo passo. '+fala)}
  if(et==='cadastro')cadastro(u,J,A.querySelector('#fic'),lista);
 });
+/* painéis do usuário liberado */
+const DEZ=[['cal1','Calibração 1 · Olá'],['cal2','Calibração 2 · Contar até dez'],['cal3','Calibração 3 · Vogal A e data'],['vogal','Vogal sustentada'],['deslize','Deslize grave-agudo'],['vogais','Vogais a, e, i, o, u'],['pataka','Pa-ta-ka'],['leitura','Leitura em voz alta'],['espontanea','Fala espontânea'],['escuta','Escuta da entrevista']];
+function painel(u){const P=$('pnl');let R=null;
+ const carrega=async()=>{if(R)return R;try{R=await rpc('usuario_relatorio')}catch(e){R={falas:[],base:{},atualizacoes:[],versao:0,erro:msg(e)}}return R};
+ const tarefas=r=>{const m={};(r.falas||[]).forEach(f=>m[f.ex]=f);const n=DEZ.filter(d=>m[d[0]]).length;
+  return '<div class="c"><h3>Minhas 10 falas · '+n+' de 10</h3><div class="bar2"><i style="width:'+n*10+'%"></i></div>'+DEZ.map(d=>'<div class="it"><div class="r"><span>'+(m[d[0]]?'✅ ':'☐ ')+'<b>'+d[1]+'</b></span><span class="pill '+(m[d[0]]?'ok':'')+'">'+(m[d[0]]?(m[d[0]].qual||'enviada'):'falta')+'</span></div></div>').join('')+'<small>Você pode gravar e enviar qualquer uma, a qualquer momento, em Minha ferramenta.</small></div>'};
+ const num=(v,d)=>v==null?'–':Number(v).toFixed(d);
+ const delta=(a,b,d)=>(a==null||b==null)?'':(' ('+(a-b>=0?'+':'')+(a-b).toFixed(d)+')');
+ const relat=r=>{const b=r.base||{},at=r.atualizacoes||[],u1=at[at.length-1],u0=at[at.length-2];
+  if(!r.versao)return '<div class="c"><h3>Resultados e laudos</h3><p>Ainda não há falas enviadas. Grave na sua ferramenta e toque em Enviar minhas falas.</p></div>';
+  return '<div class="c"><h3>Relatório das suas parametrizações</h3><p>Atualização nº '+r.versao+' · '+(b.n||0)+' falas medidas. São medidas do método sobre a sua própria voz, sem valor diagnóstico.</p>'
+  +'<div class="it"><div class="r"><b>Altura da voz (F0)</b><span>'+num(b.f0,0)+' Hz'+(u0?delta(u1.f0,u0.f0,1):'')+'</span></div><small>Faixa vista nas suas falas: '+num(b.f0_min,0)+' a '+num(b.f0_max,0)+' Hz</small></div>'
+  +'<div class="it"><div class="r"><b>Jitter</b><span>'+num(b.jit,2)+' %'+(u0?delta(u1.jit,u0.jit,2):'')+'</span></div></div>'
+  +'<div class="it"><div class="r"><b>Shimmer</b><span>'+num(b.shim,2)+' dB'+(u0?delta(u1.shim,u0.shim,2):'')+'</span></div></div>'
+  +'<div class="it"><div class="r"><b>Clareza (HNR)</b><span>'+num(b.hnr,1)+' dB'+(u0?delta(u1.hnr,u0.hnr,1):'')+'</span></div></div>'
+  +'<small>A base pessoal se atualiza a cada envio. O Ad compara você com você mesmo.</small></div>'+tarefas(r)};
+ $('tRes').onclick=async()=>{P.innerHTML='<div class="c"><p>Carregando…</p></div>';R=null;P.innerHTML=relat(await carrega());P.scrollIntoView({behavior:'smooth'})};
+ $('tTar').onclick=async()=>{R=null;P.innerHTML=tarefas(await carrega());P.scrollIntoView({behavior:'smooth'})};
+ $('tFal').onclick=()=>{location.href='/elayon-health.html?enviar=1'};
+ $('tCta').onclick=()=>{P.innerHTML='<div id="pfx"></div>';Elx.perfil($('pfx'),{});P.scrollIntoView({behavior:'smooth'})}}
 /* cadastro: uma tela por vez, salvo a cada Continuar */
 async function cadastro(u,J,box,lista){
  const {data:p}=await sb.from('profiles').select('nome,whatsapp,anamnese,ai_provider,ai_key').eq('id',u.id).maybeSingle();const P=p||{},an=P.anamnese||{};
