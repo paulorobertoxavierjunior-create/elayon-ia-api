@@ -21,7 +21,12 @@ details.c[open]>summary{margin-bottom:6px}
 [hidden]{display:none!important}
 #adBar{position:sticky;top:0;z-index:20;background:#0b3a82;color:#fff;border-radius:0 0 14px 14px;padding:9px 12px;font-size:12px;line-height:1.4;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0003}#adBar b{color:#7dd3fc}#adBar button{width:auto;padding:6px 10px;font-size:11px;margin:0;flex:none}
 .ch{height:300px}
-body.etapa #cTri,body.etapa #cSt{display:none}</style></head><body><div class="w"><div id="adBar"><span id="adTxt">Ad: olá! Vou te guiar passo a passo.</span><button class="b g" id="adFala">Falar com o Ad</button><button class="b g" id="bSt">📋 Status</button></div>
+body.etapa #cTri,body.etapa #cSt{display:none}
+#bVol,#mVol{display:none!important}
+body.limpo #dT,body.limpo #dP,body.limpo #cTri,body.limpo #cSt,body.limpo #cAlta,body.limpo #miss,body.limpo #cCk,body.limpo #cGraf{display:none!important}
+body.limpo.grafs #cGraf{display:block!important}
+.bar{margin:8px 0}.bar .bt{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#0a3a6b}.bar .tr{height:12px;border-radius:8px;background:#e3eeee;overflow:hidden}.bar .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a9d8f,#06b6d4);transition:width .25s}
+</style></head><body><div class="w"><div id="adBar"><span id="adTxt">Ad: olá! Vou te guiar passo a passo.</span><button class="b g" id="adFala">Falar com o Ad</button><button class="b g" id="bSt">📋 Status</button></div>
 <div class="c" id="cSt2" hidden><h3>📋 Status do meu espaço</h3><div id="stB" style="display:grid;gap:8px"></div></div>
 <div class="c"><div class="top"><img class="lg" src="elayon-logo.png" alt="Elayon" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='elayon_logo.png'}else this.style.display='none'">
 <div><h1>Elayon Health</h1><p>Ad · seu Acompanhante Digital</p></div><img class="av" id="avt" alt="" src=""></div>
@@ -53,7 +58,8 @@ body.etapa #cTri,body.etapa #cSt{display:none}</style></head><body><div class="w
 <div class="row2"><button class="b g" id="bPausa">⏸ Pausar gráficos</button><button class="b g" id="bLivre">💬 Falar livremente</button></div>
 <div class="msg" id="mM"></div></div>
 
-<div class="c"><div class="row"><h3>🌌 Meus 8 gráficos</h3><span><button class="b g sm" id="bRec">▾ Recolher</button> <button class="b g sm" id="bExp">▸ Expandir</button></span></div>
+<div class="c" id="cBar" hidden><div class="row"><h3>📊 Minha voz agora</h3><span><button class="b g sm" id="bGr">Ver os 8 gráficos</button> <button class="b g sm" id="bTd">Mostrar tudo</button></span></div><div id="bars"></div><small>Medidas do método, ao vivo. Sem valor diagnóstico.</small></div>
+<div class="c" id="cGraf"><div class="row"><h3>🌌 Meus 8 gráficos</h3><span><button class="b g sm" id="bRec">▾ Recolher</button> <button class="b g sm" id="bExp">▸ Expandir</button></span></div>
 <div id="grid"></div><audio id="aud" controls style="width:100%;display:none"></audio></div>
 
 <div class="c" id="cCk" style="display:none"><h3>✅ Check-up de conformidade</h3><div class="ck" id="ck"></div></div>
@@ -101,7 +107,14 @@ $('bLivre').onclick=()=>setEx(EX[0],null);$('bCod').onclick=carregaCodigo;$('cod
 /* ---------- gravação ao vivo ---------- */
 setInterval(()=>{if(!V||modo==='replay')return;let k;try{k=R.an?analisar():V.idle()}catch(e){k=V.idle()}
   k.ct=rec?(performance.now()-rec.t0)/1000:0;k.pk=0;if(R.an){let m=0;for(let i=0;i<R.buf.length;i++){const a=Math.abs(R.buf[i]);if(a>m)m=a}k.pk=m}
-  V.push(k);if(rec)rec.tk.push(k)},50);
+  V.push(k);if(rec)rec.tk.push(k);barras(k)},50);
+const BARS=[['Tom (F0)','f0',70,400,v=>Math.round(v)+' Hz'],['Intensidade','db',-60,-10,v=>v.toFixed(0)+' dBFS'],['Oscilação do tom (jitter)','jit',0,3,v=>v.toFixed(2)+' %'],['Oscilação da força (shimmer)','shim',0,2,v=>v.toFixed(2)+' dB'],['Clareza (HNR)','hnr',-5,25,v=>v.toFixed(1)+' dB']];let _bt=0,_bs={};
+function barras(k){const c=$('cBar');if(!c||c.hidden)return;const n=performance.now();if(n-_bt<200)return;_bt=n;const B=$('bars');if(!B.children.length)B.innerHTML=BARS.map((b,i)=>'<div class="bar"><div class="bt"><span>'+b[0]+'</span><span id="bv'+i+'">–</span></div><div class="tr"><i id="bi'+i+'"></i></div></div>').join('');
+  BARS.forEach((b,i)=>{let v=+k[b[1]];if(!isFinite(v)||(b[1]==='f0'&&!k.voz)){v=_bs[i]=_bs[i]==null?0:_bs[i]*.9;$('bi'+i).style.width=Math.max(0,Math.min(100,(v-b[2])/(b[3]-b[2])*100))+'%';if(!k.voz&&b[1]==='f0')$('bv'+i).textContent='–';return}
+    v=_bs[i]=_bs[i]==null?v:_bs[i]*.6+v*.4;$('bi'+i).style.width=Math.max(0,Math.min(100,(v-b[2])/(b[3]-b[2])*100))+'%';$('bv'+i).textContent=b[4](v)})}
+function aplicaLimpo(){let on=false;try{on=!!(ME&&ME.calibrado_em)||localStorage.getItem('elx_limpo_'+U.id)==='1';if(localStorage.getItem('elx_limpo_off_'+U.id)==='1')on=false}catch(e){}
+  document.body.classList.toggle('limpo',on);$('cBar').hidden=!on}
+document.addEventListener('DOMContentLoaded',()=>{$('bGr').onclick=()=>{const g=document.body.classList.toggle('grafs');$('bGr').textContent=g?'Esconder os gráficos':'Ver os 8 gráficos'};$('bTd').onclick=()=>{try{localStorage.setItem('elx_limpo_off_'+U.id,'1')}catch(e){}aplicaLimpo()}});
 function iniciarSR(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
   const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=false;
   r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)rec.txt+=(rec.txt?' ':'')+e.results[i][0].transcript.trim()};
@@ -115,7 +128,7 @@ async function gravar(){
   const chunks=[],mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data&&e.data.size&&chunks.push(e.data);mr.onstop=finalizar;
   rec={tk:[],t0:performance.now(),stream,mr,chunks,txt:'',srOn:false};mr.start(1000);
   /* captação aberta: sem reconhecimento paralelo nas gravações longas do Android (ele toma o microfone e corta o áudio), tela acesa e aviso se o microfone cair */
-  if(!(/Android/i.test(navigator.userAgent)&&((cur&&cur.max)||MAXS)>=120))iniciarSR();
+  if(!(/Android/i.test(navigator.userAgent)&&(((cur&&cur.max)||MAXS)>=120||!(cur&&EX[0]&&cur.id===EX[0].id))))iniciarSR();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{rec&&(rec.wl=w)}).catch(()=>{})}catch(e){}
   const tr=stream.getAudioTracks()[0];if(tr){tr.onended=()=>msg('mM','O microfone foi interrompido. Toque em parar para enviar o que foi captado.',1);tr.onmute=()=>msg('mM','O microfone ficou mudo. Verifique se outro app está usando.',1);tr.onunmute=()=>msg('mM','')}
   $('bMic').classList.add('on');msg('mM','');
@@ -140,7 +153,7 @@ async function finalizar(){
   mostraCheck(l);await renderLaudos();$('bFim').style.display='block';
   if(rem)msg('mM',`Limite de ${LAUDO_MAX} laudos: o mais antigo foi removido para guardar este.`);else msg('mM','✅ Laudo guardado neste aparelho.');
   const fala=r.txt?`A pessoa disse: "${r.txt}". `:'';
-  const t=await iaResponde(`[SESSÃO CONCLUÍDA] ${fala}Dados internos: ${resumoIA(l)}. Comente em linguagem simples, sem recitar números crus, e convide a pessoa a continuar a conversa se quiser.`,l);
+  const t=MISSAO.ativa?'':await iaResponde(`[SESSÃO CONCLUÍDA] ${fala}Dados internos: ${resumoIA(l)}. Comente em linguagem simples, sem recitar números crus, e convide a pessoa a continuar a conversa se quiser.`,l);
   if(t){l.ia=t;await laudoSalva(l)}await missaoAvanca(l);await adAvalia(l)}
 function mostraCheck(l){$('cCk').style.display='block';$('ck').innerHTML=(l.check||[]).map(k=>`<div class="${k.t}">${k.t==='ex'?'🔁 ':k.t==='at'?'⚠️ ':'✔ '}${esc(k.x)}</div>`).join('')+'<div style="background:#f8fbfa">Este check-up confere o método (qualidade, tempo de voz e repetibilidade). Não é avaliação clínica.</div>'}
 
@@ -212,18 +225,19 @@ async function missaoAvanca(l){if(!MISSAO.ativa)return;const it=MISSAO.itens[MIS
   l.m={cod:it.t?it.t.codigo:'',cal:it.tipo==='cal',ordem:MISSAO.i};await laudoSalva(l);MISSAO.i++;missaoUI();
   if(MISSAO.i>=MISSAO.itens.length){MISSAO.ativa=false;missaoUI();if(pend().some(t=>/^(Triagem inicial|Calibração completa|Consulta|Reavaliação|Refazer exercícios)/.test(t.titulo))){chatAdd('ia','Tudo gravado. O microfone está encerrado. Quando você quiser, toque em Confirmar e enviar, e o seu médico recebe o áudio e as medidas.');adTxt('Falta só você confirmar o envio ao seu médico.');$('bEnvia').textContent='✅ Confirmar e enviar ao meu médico';return}chatAdd('ia','Missão cumprida. Vou enviar os seus áudios e medidas agora.');adTxt('Enviando e aguardando o resultado do seu médico.');setTimeout(()=>{const b=$('bEnvia');if(b&&!b.hidden)b.click()},600);return}
   const n=MISSAO.itens[MISSAO.i];chatAdd('ia',`Registrado. Próximo: ${n.e.nome}. ${n.e.instr}`);missaoProximo()}
+const tmo=(p,ms,m)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(m||'Sem resposta do servidor. Confira a internet e toque de novo.')),ms))]);
 $('bEnvia').onclick=async()=>{
     $('bEnvia').disabled=true;msg('mMi','⏳ enviando…');
   try{const P=pend(),cods=P.map(t=>t.codigo),L=(await laudosLista(U.id)).filter(l=>cods.includes(l.cod)||(l.m&&l.m.cal&&!l.m.env)).sort((a,b)=>a.ts-b.ts);
     if(!L.length)throw new Error('Nenhum exercício gravado para enviar.');
     const ts=Date.now(),itens=[];let ord=0;
-    for(const l of L){const path=`${U.id}/${ts}_${ord}_${l.ex.id}.elayon`;const up=await sb.storage.from('envios').upload(path,await laudoExporta(l),{contentType:'application/json'});if(up.error)throw up.error;
+    for(const l of L){const path=`${U.id}/${ts}_${ord}_${l.ex.id}.elayon`;const up=await tmo(sb.storage.from('envios').upload(path,await laudoExporta(l),{contentType:'application/json'}),30000);if(up.error)throw up.error;
       itens.push({path,exercicio:l.ex.nome,exId:l.ex.id,ts:l.ts,tipo:l.m&&l.m.cal?'calibracao':'exercicio',ordem:ord++,res:{f0:l.res.f0&&l.res.f0.m,jit:l.res.jit&&l.res.jit.m,shim:l.res.shim&&l.res.shim.m,hnr:l.res.hnr&&l.res.hnr.m,fon:l.res.fon,dur:l.res.dur,qual:l.q&&l.q.nivel,ok:(l.check||[]).filter(k=>k.t==='ok'||k.t==='y').length,total:(l.check||[]).length}})}
     const resumo={itens,exercicios:itens.filter(x=>x.tipo==='exercicio').length,calibracao:itens.filter(x=>x.tipo==='calibracao').length,sequencia:'exercícios e depois calibração'};
-    for(const t of P){const {error}=await sb.from('envios').insert({user_id:U.id,codigo:t.codigo,pacote_path:itens[0].path,resumo});if(error)throw error;t.enviado=Date.now()}
+    for(const t of P){const {error}=await tmo(sb.from('envios').insert({user_id:U.id,codigo:t.codigo,pacote_path:itens[0].path,resumo}),20000);if(error)throw error;t.enviado=Date.now()}
     for(const l of L){if(l.m&&l.m.cal&&!l.m.env){l.m.env=ts;await laudoSalva(l)}}
     salvaT();renderTreinos();MISSAO={itens:[],i:0,ativa:false};missaoUI();
-    sessoesStatus();$('bEnvia').textContent='📤 Enviar ao meu médico';if(document.body.classList.contains('etapa'))setTimeout(()=>location.href='/app-usuario.html',3500);chatAdd('ia','Enviado ao seu médico. Obrigado por esta missão. Agora o espaço é seu: pode falar livremente comigo, sobre os gráficos ou não.')}
+    try{localStorage.setItem('elx_limpo_'+U.id,'1')}catch(e){}aplicaLimpo();sessoesStatus();$('bEnvia').textContent='📤 Enviar';if(document.body.classList.contains('etapa'))setTimeout(()=>location.href='/app-usuario.html',3500);chatAdd('ia','Calibração registrada. Obrigado por esta missão. Agora o espaço é seu: pode falar livremente comigo, sobre os gráficos ou não.')}
   catch(e){msg('mMi','❌ '+(e.message||e)+' (confira se o clinica.sql foi rodado no servidor)',1)}finally{$('bEnvia').disabled=false}};
 
 $('bVol').onclick=async()=>{
@@ -255,7 +269,7 @@ function adAlta(l,ex){if(!ALTA||!ALTA.params)return;const pr=ALTA.params,r=l.res
   if(r.jit&&pr.jitmax)l.check.push({t:r.jit.m<=pr.jitmax?'ok':'at',x:`Jitter de ${r.jit.m}% (limite da sua alta: ${pr.jitmax}%).`});
   if(r.shim&&pr.shimmax)l.check.push({t:r.shim.m<=pr.shimmax?'ok':'at',x:`Shimmer de ${r.shim.m} dB (limite da sua alta: ${pr.shimmax} dB).`});
   if(l.crs&&pr.pausasmax)l.check.push({t:l.crs.pausas_min<=pr.pausasmax?'ok':'at',x:`${l.crs.pausas_min} pausas por minuto (limite da sua alta: ${pr.pausasmax}).`})}catch(e){}}
-async function adRepete(l){const f=(l.check||[]).filter(k=>k.t==='ex').map(k=>k.x).join(' ');adTxt('Vamos repetir: '+cur.nome+'. Toque em Gravar.');await iaResponde('[REPETIR] A medida deste exercício ainda não ficou boa: '+f+' Explique em linguagem simples e curta o que ajustar (postura, respiração, distância do microfone) e convide a pessoa a gravar de novo. Não dê diagnóstico.',l)}
+async function adRepete(l){const f=(l.check||[]).filter(k=>k.t==='ex').map(k=>k.x).join(' ');adTxt('Vamos repetir: '+cur.nome+'. Toque em Gravar.');if(MISSAO.ativa){chatAdd('ia','Vamos repetir este. '+(f||'')+' Chegue um pouco mais perto do microfone, respire fundo e toque em Gravar de novo.');return}await iaResponde('[REPETIR] A medida deste exercício ainda não ficou boa: '+f+' Explique em linguagem simples e curta o que ajustar (postura, respiração, distância do microfone) e convide a pessoa a gravar de novo. Não dê diagnóstico.',l)}
 function progSalva(){try{localStorage.setItem('eh_prog_'+U.id,JSON.stringify(PROG))}catch(e){}}
 function baseAtual(){return EX.find(e=>e.id===BASE[PROG.i])}
 function adProximo(){const b=baseAtual();if(!b){adTxt('Caminho básico concluído. A ferramenta é sua: grave quando quiser e converse comigo.');return}setEx(b);adTxt('Próximo: '+b.nome+'. '+b.instr);}
@@ -355,7 +369,7 @@ document.addEventListener('DOMContentLoaded',()=>{});
     chatAdd('ia',`Olá, ${nome()}. Eu sou a IA do Elayon Space e vou acompanhar você. Seu médico deixou ${n===1?'1 exercício':n+' exercícios'} para você${P.length===1?' no treino "'+P[0].titulo+'"':''}. Depois deles, faremos uma calibração rápida de voz e eu envio tudo para o seu médico. Quando quiser, toque em "Começar a missão".`)}
   else{try{PROG=JSON.parse(localStorage.getItem('eh_prog_'+U.id)||'{"i":0,"ok":[]}')}catch(e){PROG={i:0,ok:[]}}chatAdd('ia',`Olá, ${nome()}. Eu sou o Ad, seu Acompanhante Digital, e fico com você em toda a ferramenta. Vou te guiar pelos exercícios básicos até a medida ficar boa. Quando conseguirmos, eu envio o resultado e você segue livre.`);adProximo()}
   try{ALTA=JSON.parse(localStorage.getItem('eh_alta_'+U.id)||'null');if(ALTA)$('altaTxt').textContent='Alta carregada: laudo de '+((ALTA.piloto||{}).nome||'seu médico')+'.'}catch(e){}
-  if(pend().length)adTxt('Seu médico deixou tarefas. Toque em "Começar a missão" e eu guio você.');await statusEh();{const a=atvGet();if(a){$('atvT').value=a.t||'';$('atvN').value=a.nome||''}}{const E=new URLSearchParams(location.search).get('e');if(E)await autoEtapa(E)}
+  if(pend().length)adTxt('Seu médico deixou tarefas. Toque em "Começar a missão" e eu guio você.');await statusEh();{const a=atvGet();if(a){$('atvT').value=a.t||'';$('atvN').value=a.nome||''}}aplicaLimpo();{const E=new URLSearchParams(location.search).get('e');if(E)await autoEtapa(E)}
 })();
 </script><script src="/voltar.js"></script><script src="/teste-selo.js"></script>
 <script src="/compartilhar.js"></script></body></html>
