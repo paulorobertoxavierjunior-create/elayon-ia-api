@@ -168,7 +168,7 @@ async function iaResponde(texto,l){
   const prompt=hist.map(h=>(h.r==='u'?'Pessoa: ':'IA: ')+h.t).join('\n')+'\nIA:',w=chatAdd('ia','…');let t='';
   try{t=limpaTxt(await aiCall(ME,prompt,[],SYS_ESPACO+` A pessoa se chama ${nome()}.`+fontesSys()));hist.push({r:'i',t})}
   catch(e){hist.pop();w.remove();const q=/quota|429|exhausted|rate.?limit/i.test(e.message);chatAdd('ia',/Configure a chave/.test(e.message)?'A IA não está configurada. Toque em Status e cole a sua chave.':q?'Acabaram os créditos da sua IA. Toque em Status e troque a chave.':'A IA não respondeu agora. Tente de novo em instantes.');if(q||/Configure a chave/.test(e.message)){try{$('bSt').click()}catch(x){}}return''}
-  w.remove();chatAdd('ia',t);try{sb.rpc('debitar_tokens',{qtd:1,motivo:'ia_conversa'}).then(()=>{},()=>{})}catch(e){}if($('chV').checked)falar(t);return t}
+  w.remove();chatAdd('ia',t);try{sb.rpc('debitar_tokens',{qtd:Math.max(1,Math.round(aiCall.tok||1)),motivo:'ia_conversa'}).then(()=>{},()=>{})}catch(e){}if($('chV').checked)falar(t);return t}
 const nome=()=>(ME&&ME.nome)||(U&&U.email||'').split('@')[0]||'amigo';
 async function conversa(t){VOCE=t;chatAdd('u',t);const a=avisoEmergencia(t);if(a)av2(a);await iaResponde(t)}
 $('env').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';conversa(t)};$('txt').onkeydown=e=>{if(e.key==='Enter')$('env').click()};

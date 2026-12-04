@@ -35,7 +35,7 @@ function aiErroAmigavel(m){m=String(m||'');
   return `Cota diária do plano gratuito esgotada${mod?' no modelo '+mod:''}${lim?' (limite de '+lim+' pedidos por dia)':''}.${volta} O limite vale por projeto do Google, então uma chave nova só ajuda se for criada em OUTRO projeto no AI Studio. Alternativas: trocar o modelo no perfil (cada modelo tem a sua contagem) ou adicionar outro provedor gratuito, como a Groq.`}
 const RUIM=/quota|429|exhausted|rate|limit|overload|503|capacity|unavailable|high demand|try again later/i;
 async function aiCall(ME,prompt,imgs=[],sys=SYS_MEDICO){
-  const L=provLista(ME);if(!L.length)throw new Error('Configure a chave de IA no seu perfil (a mesma do cockpit).');let ult=null;
+  const L=provLista(ME);if(!L.length)throw new Error('Configure a chave de IA no seu perfil (a mesma do cockpit).');let ult=null;aiCall.tok=0;
   for(const c of L){try{const t=await aiUm(c,prompt,imgs,sys);aiCall.ultimo=c.p;return t}catch(e){ult=e;if(!RUIM.test(e.message))throw e}}
   throw new Error('Nenhum provedor respondeu ('+L.map(c=>PROV[c.p].nome).join(', ')+'). '+aiErroAmigavel(ult&&ult.message))}
 async function aiUm(c,prompt,imgs,sys){
@@ -43,11 +43,11 @@ async function aiUm(c,prompt,imgs,sys){
   if(c.p==='gemini'){
     const parts=[{text:prompt},...im.map(u=>({inline_data:{mime_type:'image/jpeg',data:u.split(',')[1]}}))];
     const j=await jfetch(`https://generativelanguage.googleapis.com/v1beta/models/${String(model).trim().toLowerCase().replace(/^models\//,'')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({generationConfig:{temperature:.2},systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}]})});
-    const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0].text;if(!t)throw new Error('A IA não devolveu texto (conteúdo bloqueado ou vazio).');return t}
+    const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0].text;if(!t)throw new Error('A IA não devolveu texto (conteúdo bloqueado ou vazio).');aiCall.tok=+(j.usageMetadata&&j.usageMetadata.totalTokenCount)||0;return t}
   const url=c.url||P.url;if(!url)throw new Error('Informe o endereço (URL) do provedor personalizado no perfil.');if(!model)throw new Error('Informe o modelo no perfil.');
   const txt=(imgs.length&&!im.length?'[As imagens não foram enviadas: o modelo escolhido não lê imagens.]\n':'')+prompt,cont=im.length?[{type:'text',text:txt},...im.map(u=>({type:'image_url',image_url:{url:u}}))]:txt;
   const j=await jfetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+c.key},body:JSON.stringify({model,temperature:.2,messages:[{role:'system',content:sys},{role:'user',content:cont}]})});
-  const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error('A IA não devolveu texto.');return t}
+  const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error('A IA não devolveu texto.');aiCall.tok=+(j.usage&&j.usage.total_tokens)||0;return t}
 
 /* Base de conhecimento do piloto: só entra o que foi conferido na fonte. Acrescentar item novo = abrir a fonte antes. */
 const KB=[

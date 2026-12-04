@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elayon · Teste de fluxo</title><meta name="robots" content="noindex">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--a:#2a9d8f;--b:#0a3a6b;--bg:#eef5f5;--ok:#0a7a43;--av:#a15c00;--er:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,Roboto,sans-serif;background:var(--bg);color:#12303a;padding:12px 12px 40px}
+h1{font-size:19px;margin:6px 0}h2{font-size:15px;margin:0 0 6px;color:var(--b)}
+.c{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 4px #0001}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 14px;background:var(--a);color:#fff;margin:4px 4px 4px 0}
+button.g{background:#e3f1ef;color:var(--a)}button:disabled{opacity:.5}
+.r{display:flex;gap:8px;padding:6px 0;border-top:1px solid #e6eeee;align-items:flex-start}.r:first-of-type{border-top:0}
+.s{flex:none;width:22px;text-align:center}.t{flex:1;min-width:0}.t small{display:block;color:#51707a;word-break:break-word}
+.ok .s{color:var(--ok)}.av .s{color:var(--av)}.er .s{color:var(--er)}
+textarea{width:100%;min-height:220px;font:12px/1.35 ui-monospace,monospace;border:1px solid #cfe0e0;border-radius:10px;padding:8px}
+.sm{font-size:12px;color:#51707a}
+</style></head><body>
+<h1>🧪 Elayon · Teste de fluxo</h1>
+<p class="sm">Página só de teste, sem cadastro nem convite. Entre no app com a conta que quer testar (no mesmo navegador) e volte aqui. Rode os testes e toque em <b>Copiar relatório</b> para colar na conversa. A chave de IA nunca entra no relatório.</p>
+<div class="c"><button id="bTudo">▶ Rodar os testes automáticos</button><button class="g" id="bMic">🎙️ Testar microfone (3 s)</button><button class="g" id="bIA">🤖 Testar a minha IA (1 chamada)</button><button class="g" id="bCons">🪙 Gerar 1 consumo de teste</button></div>
+<div id="out"></div>
+<div class="c"><h2>📋 Relatório para colar na conversa</h2><textarea id="rel" readonly placeholder="O relatório aparece aqui depois dos testes."></textarea><button id="bCop">Copiar relatório</button><button class="g" id="bCmp">Compartilhar</button><span class="sm" id="cm"></span></div>
+<script>
+const SBU='https://hjgyycxwoygkcxgtcllk.supabase.co',SBK='sb_publishable_Z3CocLvFjJVaM97y2QfeQQ_CP94PfFN';
+const sb=supabase.createClient(SBU,SBK),$=i=>document.getElementById(i);
+const G={};const ORD=['Ambiente','Arquivos publicados','Sessão e perfil','Funções do banco','Registros','Microfone','IA do usuário','Consumo'];
+const esc=x=>String(x==null?'':x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function reg(g,nome,st,det){const a=G[g]=G[g]||[];const i=a.findIndex(x=>x.nome===nome);const o={nome,st,det:det==null?'':String(det)};if(i>=0)a[i]=o;else a.push(o);draw()}
+function draw(){let h='';ORD.forEach(g=>{if(!G[g])return;h+='<div class="c"><h2>'+g+'</h2>'+G[g].map(x=>'<div class="r '+x.st+'"><div class="s">'+({ok:'✔',av:'⚠',er:'✖'}[x.st])+'</div><div class="t">'+esc(x.nome)+(x.det?'<small>'+esc(x.det)+'</small>':'')+'</div></div>').join('')+'</div>'});$('out').innerHTML=h;relat()}
+function relat(){const d=new Date();let t='ELAYON · RELATÓRIO DE TESTE DE FLUXO\n'+d.toLocaleString('pt-BR')+' · '+location.origin+'\n';let n={ok:0,av:0,er:0};ORD.forEach(g=>(G[g]||[]).forEach(x=>n[x.st]++));t+='Resumo: '+n.ok+' ok · '+n.av+' avisos · '+n.er+' erros\n';
+ ORD.forEach(g=>{if(!G[g])return;t+='\n## '+g+'\n';G[g].forEach(x=>{t+=({ok:'[OK] ',av:'[AVISO] ',er:'[ERRO] '}[x.st])+x.nome+(x.det?' — '+x.det:'')+'\n'})});$('rel').value=t}
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('sem resposta em '+ms/1000+' s')),ms))]);
+const msg=e=>(e&&(e.message||e.details||e.hint))||String(e);
+
+/* ---------- Ambiente ---------- */
+async function ambiente(){const g='Ambiente';
+ reg(g,'Navegador',/Chrome|Safari|Firefox/.test(navigator.userAgent)?'ok':'av',navigator.userAgent);
+ reg(g,'Conexão',navigator.onLine?'ok':'er',navigator.onLine?'online':'sem internet');
+ reg(g,'Gravação de áudio (MediaRecorder)',window.MediaRecorder?'ok':'er',window.MediaRecorder?'disponível':'indisponível');
+ reg(g,'Análise de áudio (AudioContext)',(window.AudioContext||window.webkitAudioContext)?'ok':'er','');
+ reg(g,'Transcrição de voz (SpeechRecognition)',(window.SpeechRecognition||window.webkitSpeechRecognition)?'ok':'av',(window.SpeechRecognition||window.webkitSpeechRecognition)?'disponível':'indisponível: o Ad não transcreve neste navegador');
+ reg(g,'Voz do Ad (speechSynthesis)',window.speechSynthesis?'ok':'av',window.speechSynthesis?'disponível':'indisponível');
+ try{localStorage.setItem('_t','1');localStorage.removeItem('_t');reg(g,'Armazenamento local','ok','')}catch(e){reg(g,'Armazenamento local','er','bloqueado')}
+ try{const p=await navigator.permissions.query({name:'microphone'});reg(g,'Permissão do microfone',p.state==='granted'?'ok':p.state==='denied'?'er':'av',p.state)}catch(e){reg(g,'Permissão do microfone','av','não foi possível consultar')}
+ try{const rs=await navigator.serviceWorker.getRegistrations();reg(g,'Service worker (cache do app)',rs.length?'ok':'av',rs.length?'ativo':'não registrado');const ks=await caches.keys();reg(g,'Caches guardados','ok',ks.join(', ')||'nenhum')}catch(e){reg(g,'Service worker','av',msg(e))}}
+
+/* ---------- Arquivos publicados ---------- */
+const ARQ=[['app-usuario.html',['tFal','usuario_relatorio','painel(']],['elayon-health.html',['id="cBar"','adOu','aplicaLimpo','bVol']],['advanced.html',['adv_convidar_pesquisador','adv_usuarios_resumo']],['app-core.js',['Elx.perfil','cadastro_so_por_convite']],['health-core.js',['aiCall.tok']],['health-dsp.js',[]],['espaco-comum.js',['escuta']],['piloto-guiado.html',[]],['tutorial-usuario.html',[]],['privacidade.html',[]],['termos.html',[]],['sw.js',['elx-v']]];
+function sintaxe(txt,html){try{const blocos=html?[...txt.matchAll(/<script(?![^>]*\bsrc\b)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]):[txt];blocos.forEach(b=>new Function(b));return null}catch(e){return e.message}}
+async function arquivos(){const g='Arquivos publicados';
+ for(const [f,marc] of ARQ){try{const r=await tmo(fetch('/'+f+'?_='+Date.now(),{cache:'no-store'}),15000);if(!r.ok){reg(g,f,'er','HTTP '+r.status);continue}const t=await r.text();const falta=marc.filter(m=>!t.includes(m));const sx=sintaxe(t,f.endsWith('.html'));
+   let det=(t.length/1024).toFixed(0)+' KB';if(f==='sw.js'){const m=t.match(/elx-v\d+/);det+=' · versão '+(m?m[0]:'?')}
+   if(sx)reg(g,f,'er','erro de sintaxe: '+sx);else if(falta.length)reg(g,f,'av',det+' · faltam marcas da versão nova: '+falta.join(', '));else reg(g,f,'ok',det+(marc.length?' · versão nova':''))}catch(e){reg(g,f,'er',msg(e))}}}
+
+/* ---------- Sessão e perfil ---------- */
+let U=null;
+async function sessao(){const g='Sessão e perfil';const {data:{session}}=await sb.auth.getSession();
+ if(!session){reg(g,'Login','er','sem sessão. Abra o app, entre com a conta e volte');return false}
+ U=session.user;reg(g,'Login','ok',U.email);
+ try{const {data,error}=await sb.from('profiles').select('nome,ai_provider,ai_key,ai_cfg,calibrado_em,tokens').eq('id',U.id).maybeSingle();if(error)throw error;
+  reg(g,'Perfil',data?'ok':'er',data?(data.nome||'(sem nome)'):'perfil não encontrado');
+  if(data){const cfg=data.ai_cfg||{};const tem=!!data.ai_key||Object.entries(cfg).some(([k,v])=>!/^_/.test(k)&&v&&v.key);
+   reg(g,'IA própria do usuário',tem?'ok':'av',tem?('chave presente · provedor '+(data.ai_provider||'—')):'sem chave: o Ad não conversa');
+   reg(g,'Calibração concluída',data.calibrado_em?'ok':'av',data.calibrado_em?new Date(data.calibrado_em).toLocaleString('pt-BR'):'ainda não');G.prof=data}}catch(e){reg(g,'Perfil','er',msg(e))}
+ try{const r=await sb.from('aceites').select('tipo,versao,criado').eq('user_id',U.id).order('criado',{ascending:false}).limit(3);if(r.error)throw r.error;reg(g,'Aceite dos termos',r.data.length?'ok':'av',r.data.length?r.data.map(a=>a.tipo+' v'+a.versao).join(', '):'nenhum aceite registrado')}catch(e){reg(g,'Aceite dos termos','av',msg(e))}
+ return true}
+
+/* ---------- Funções do banco ---------- */
+async function funcoes(){const g='Funções do banco';
+ const F=[['usuario_jornada',{},j=>j&&j.etapa?'etapa: '+j.etapa:'sem jornada'],['usuario_consumo',{},j=>(j&&j.usados!=null)?j.usados+' tokens usados · '+(j.usos||0)+' usos':JSON.stringify(j)],['usuario_saldo_ok',{},j=>String(j)],['usuario_relatorio',{},j=>'versão '+(j&&j.versao)+' · '+((j&&j.falas)||[]).length+' falas medidas'],['treinos_pendentes',{},j=>((j||[]).length)+' treino(s) pendente(s)']];
+ for(const [fn,a,fmt] of F){try{const {data,error}=await tmo(sb.rpc(fn,a),15000);if(error)throw error;reg(g,fn,'ok',fmt(data));G[fn]=data}catch(e){reg(g,fn,'er',msg(e)+(/not find|schema|does not exist/i.test(msg(e))?' · rode o SQL cumulativo no Supabase':''))}}
+ try{const {data,error}=await sb.rpc('tenho_credencial',{p_papel:'advanced'});if(error)throw error;reg(g,'tenho_credencial(advanced)','ok',data?'esta conta é Advanced':'conta comum (não Advanced)')}catch(e){reg(g,'tenho_credencial(advanced)','av',msg(e))}}
+
+/* ---------- Registros ---------- */
+async function registros(){const g='Registros';
+ try{const {data,error}=await sb.from('envios').select('id,codigo,status,criado,resumo').eq('user_id',U.id).order('criado',{ascending:false});if(error)throw error;
+  reg(g,'Envios do usuário',data.length?'ok':'av',data.length+' envio(s)');
+  data.slice(0,8).forEach((e,i)=>{const it=((e.resumo||{}).itens)||[];const ids=it.map(x=>x.exId).join(', ');reg(g,'Envio '+(i+1)+' · '+new Date(e.criado).toLocaleString('pt-BR'),it.length?'ok':'av',(e.codigo||'voluntário')+' · '+e.status+' · '+it.length+' fala(s): '+(ids||'—'))});
+  const vistos=new Set();data.forEach(e=>(((e.resumo||{}).itens)||[]).forEach(x=>vistos.add(x.exId)));
+  const DEZ=['cal1','cal2','cal3','vogal','deslize','vogais','pataka','leitura','espontanea','escuta'];const falta=DEZ.filter(x=>!vistos.has(x));
+  reg(g,'As 10 falas',falta.length?'av':'ok',(10-falta.length)+' de 10 enviadas'+(falta.length?' · faltam: '+falta.join(', '):''))}catch(e){reg(g,'Envios do usuário','er',msg(e))}
+ try{const {data,error}=await sb.from('tokens_log').select('qtd,motivo,criado').eq('user_id',U.id).order('criado',{ascending:false}).limit(200);if(error)throw error;const tot=data.reduce((s,x)=>s+(x.qtd<0?-x.qtd:0),0);const por={};data.forEach(x=>{if(x.qtd<0)por[x.motivo]=(por[x.motivo]||0)+(-x.qtd)});
+  reg(g,'Registro de consumo (tokens_log)',data.length?'ok':'av',data.length+' lançamento(s) · '+tot+' tokens · '+(Object.entries(por).map(([k,v])=>k+': '+v).join(' · ')||'nada ainda'))}catch(e){reg(g,'Registro de consumo (tokens_log)','er',msg(e))}
+ try{const {data,error}=await sb.storage.from('envios').list(U.id,{limit:100});if(error)throw error;reg(g,'Arquivos de áudio no armazenamento',data.length?'ok':'av',data.length+' arquivo(s) na pasta do usuário')}catch(e){reg(g,'Arquivos de áudio no armazenamento','av',msg(e))}
+ try{const {data,error}=await sb.from('jornada').select('etapa,desde,atualizado').eq('user_id',U.id).maybeSingle();if(error)throw error;reg(g,'Jornada',data?'ok':'av',data?data.etapa+' desde '+new Date(data.desde).toLocaleString('pt-BR'):'sem registro')}catch(e){reg(g,'Jornada','av',msg(e))}}
+
+/* ---------- Microfone ---------- */
+$('bMic').onclick=async()=>{const g='Microfone',b=$('bMic');b.disabled=true;b.textContent='🎙️ Gravando… fale "aaa"';
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),src=ac.createMediaStreamSource(st),an=ac.createAnalyser();an.fftSize=2048;src.connect(an);const buf=new Float32Array(an.fftSize);let pico=0,soma=0,n=0,ativos=0;
+  const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>ch.push(e.data);const fim=new Promise(r=>mr.onstop=r);mr.start();
+  const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);pico=Math.max(pico,rms);soma+=rms;n++;if(rms>.01)ativos++},100);
+  await new Promise(r=>setTimeout(r,3000));clearInterval(iv);mr.stop();await fim;st.getTracks().forEach(t=>t.stop());ac.close();
+  const blob=new Blob(ch,{type:mr.mimeType});const db=v=>v>0?(20*Math.log10(v)).toFixed(0)+' dBFS':'−∞';
+  reg(g,'Gravação de 3 s',blob.size>2000?'ok':'er',(blob.size/1024).toFixed(1)+' KB · '+mr.mimeType);
+  reg(g,'Nível do sinal',pico>.01?'ok':'er','pico '+db(pico)+' · média '+db(soma/n)+(pico<.01?' · sem sinal: o microfone pode estar cortando':''));
+  reg(g,'Voz detectada',ativos>=8?'ok':'av',ativos+' de '+n+' janelas de 100 ms com sinal'+(ativos<8?' · fale mais perto ou mais alto':''))}
+ catch(e){reg(g,'Acesso ao microfone','er',msg(e))}
+ b.disabled=false;b.textContent='🎙️ Testar microfone (3 s)'};
+
+/* ---------- IA do usuário ---------- */
+$('bIA').onclick=async()=>{const g='IA do usuário',b=$('bIA');b.disabled=true;
+ try{if(!U&&!(await sessao()))throw new Error('entre na conta antes');
+  const {data:p,error}=await sb.from('profiles').select('ai_provider,ai_key,ai_cfg').eq('id',U.id).maybeSingle();if(error)throw error;
+  const cfg=(p&&p.ai_cfg)||{};const prov=(p&&p.ai_provider)||'gemini';const c=cfg[prov]||{};const key=(c.key||(p&&p.ai_key)||'').trim();
+  if(!key)throw new Error('sem chave de IA no perfil');
+  if(prov!=='gemini'){reg(g,'Provedor',"av",'provedor '+prov+': teste automático só cobre Gemini; use a conversa no app');b.disabled=false;return}
+  const model=String(c.model||'gemini-3.8-flash').trim().toLowerCase().replace(/^models\//,'');const t0=performance.now();
+  const r=await tmo(fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Responda somente: ok'}]}]})}),25000);
+  const ms=Math.round(performance.now()-t0),j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=(j.error&&j.error.message)||('HTTP '+r.status);const q=r.status===429||/quota|exhaust/i.test(m);reg(g,'Chamada à IA','er',(q?'créditos/limite diário esgotado · ':'')+m.slice(0,200));}
+  else{const tk=j.usageMetadata&&j.usageMetadata.totalTokenCount;reg(g,'Chamada à IA','ok',model+' · '+ms+' ms · resposta: '+((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts[0].text)||'').slice(0,40).trim());reg(g,'Tokens informados pela IA',tk?'ok':'av',tk?(tk+' tokens nesta chamada'):'a IA não informou o total')}}
+ catch(e){reg(g,'Chamada à IA','er',msg(e))}
+ b.disabled=false};
+
+/* ---------- Consumo ---------- */
+$('bCons').onclick=async()=>{const g='Consumo',b=$('bCons');b.disabled=true;
+ try{if(!U&&!(await sessao()))throw new Error('entre na conta antes');
+  const a=await sb.rpc('usuario_consumo');if(a.error)throw a.error;const antes=+(a.data||{}).usados||0;
+  const d=await sb.rpc('debitar_tokens',{qtd:1,motivo:'teste_fluxo'});if(d.error)throw d.error;
+  const z=await sb.rpc('usuario_consumo');if(z.error)throw z.error;const dep=+(z.data||{}).usados||0;
+  reg(g,'Lançar 1 token de teste',dep===antes+1?'ok':'er','antes '+antes+' · depois '+dep+(dep===antes+1?'':' · não somou'));
+  const adv=await sb.rpc('tenho_credencial',{p_papel:'advanced'});reg(g,'Visão do Advanced','av',adv.data?'esta conta é Advanced: confira o mesmo total em Advanced → Usuários e consumo':'conta comum: o total do usuário aparece no Advanced, na linha dele')}
+ catch(e){reg(g,'Lançar 1 token de teste','er',msg(e))}
+ b.disabled=false};
+
+/* ---------- Rodar tudo ---------- */
+$('bTudo').onclick=async()=>{const b=$('bTudo');b.disabled=true;b.textContent='⏳ Testando…';
+ await ambiente();await arquivos();if(await sessao()){await funcoes();await registros()}
+ b.disabled=false;b.textContent='▶ Rodar os testes automáticos';relat()};
+$('bCop').onclick=async()=>{const t=$('rel').value;try{await navigator.clipboard.writeText(t);$('cm').textContent=' copiado ✔'}catch(e){$('rel').select();document.execCommand('copy');$('cm').textContent=' copiado ✔'}};
+$('bCmp').onclick=async()=>{try{await navigator.share({title:'Relatório de teste Elayon',text:$('rel').value})}catch(e){$('cm').textContent=' toque em Copiar'}};
+addEventListener('load',()=>{$('bTudo').click()});
+</script></body></html>
