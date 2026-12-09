@@ -23,11 +23,27 @@ details.c[open]>summary{margin-bottom:6px}
 .ch{height:300px}
 body.etapa #cTri,body.etapa #cSt{display:none}
 #cChat{display:none!important}
-body.missao #cTri,body.missao #cSt,body.missao #cAlta,body.missao #dP,body.missao #dT,body.missao #cLaud,body.missao #cAtv{display:none!important}
+body.missao #cTar,body.missao #cTri,body.missao #cSt,body.missao #cAlta,body.missao #dP,body.missao #dT,body.missao #cLaud,body.missao #cAtv{display:none!important}
 body.limpo #dT,body.limpo #dP,body.limpo #cTri,body.limpo #cSt,body.limpo #cAlta,body.limpo #miss,body.limpo #cCk,body.limpo #cGraf{display:none!important}
 body.limpo.grafs #cGraf{display:block!important}
 .bar{margin:8px 0}.bar .bt{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#0a3a6b}.bar .tr{height:12px;border-radius:8px;background:#e3eeee;overflow:hidden}.bar .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a9d8f,#06b6d4);transition:width .25s}
-</style></head><body><div class="w"><div id="adBar"><span id="adTxt">Ad: olá! Vou te guiar passo a passo.</span><button class="b g" id="adOu" title="ouvir">🔊</button><button class="b g" id="adFala">🎤 Falar com o Ad</button><button class="b g" id="bSt">📋 Status</button></div>
+#portal{position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#0f1b2d,#1d3557);color:#fff;display:none;overflow:auto;padding:22px 18px}#portal.on{display:block}#portal .pi{max-width:520px;margin:0 auto;display:grid;gap:14px}#portal h2{margin:0;font-size:24px}#portal .fr{font-size:18px;font-style:italic;opacity:.95}#portal .q{background:#ffffff14;border-radius:14px;padding:10px 12px;font-size:14px}#portal label{display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:10px;font-size:14px}#portal input[type=checkbox]{margin-top:3px;width:20px;height:20px}#portal .b{background:#fff;color:#14304f}#portal small{opacity:.8}#portal .st{display:none;gap:14px}#portal .st.on{display:grid}
+</style></head><body><div id="portal"><div class="pi">
+<div class="st on" id="p1"><h2>Bem-vindo ao Elayon Space 🌿</h2><div class="fr">“Com barulho, confusão. Com silêncio, mais precisão.”</div><p>Pensamos em você. Vamos calibrar a escuta para a máquina acompanhar você no seu ritmo. Não é uma prova: é um passeio de autoconhecimento, e você cuida do ritmo.</p>
+<div class="q"><b>O que ouvimos?</b> Sua fala, pausas, silêncio, ritmo e o ambiente.</div><div class="q"><b>Por que importa?</b> Para o acompanhamento ficar mais preciso para você.</div><div class="q"><b>Limitação:</b> o método mede e descreve. Não diagnostica. A ideia é demonstrada, ainda não validada, e o celular e o ambiente alteram a medida.</div><div class="q"><b>Próximo passo:</b> escolher o que você autoriza.</div>
+<button class="b" id="p1n">Continuar</button></div>
+<div class="st" id="p2"><h2>O que você autoriza</h2><p>Você decide cada item, pode pausar e apagar depois. O cadastro e o microfone são necessários para a calibração.</p>
+<label><input type="checkbox" data-c="cadastro" checked> <span><b>Cadastro</b><br><small>Nome, contato e o que você quiser declarar.</small></span></label>
+<label><input type="checkbox" data-c="microfone" checked> <span><b>Microfone</b><br><small>Só quando você toca para falar ou gravar.</small></span></label>
+<label><input type="checkbox" data-c="gravacao"> <span><b>Gravação</b><br><small>Guardar o áudio das tarefas para comparar com você mesmo.</small></span></label>
+<label><input type="checkbox" data-c="transcricao"> <span><b>Transcrição</b><br><small>Virar a fala em texto. No celular isso usa o reconhecimento de voz do navegador, que pode passar pelo Google.</small></span></label>
+<label><input type="checkbox" data-c="acompanhamento"> <span><b>Acompanhamento</b><br><small>Comparar suas sessões ao longo do tempo.</small></span></label>
+<label><input type="checkbox" data-c="compartilhamento"> <span><b>Compartilhamento</b><br><small>Mostrar relatórios a um profissional que você escolher.</small></span></label>
+<button class="b" id="p2n">Salvar e continuar</button><small id="p2m"></small></div>
+<div class="st" id="p3"><h2>Seu ambiente</h2><div class="q"><b>Antes de falar:</b> fique em lugar o mais silencioso que puder, com o celular a uns 20 cm da boca. Se houver barulho, tudo bem: a medida só fica menos precisa e o Ad avisa.</div><div class="q"><b>Dica:</b> toque em “Falar com o Ad” e diga “o que tenho hoje” ou “cria tarefa…” a qualquer hora.</div><div class="q"><b>Seus dados:</b> você pode ver, exportar e apagar. Quem vê é só quem você autorizar.</div><button class="b" id="p3n">Começar minha calibração</button></div>
+</div></div>
+<div id="espBox" style="display:none;position:fixed;right:8px;bottom:8px;z-index:50;width:min(94vw,380px);background:#06141a;border-radius:14px;box-shadow:0 10px 30px #0008;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;color:#7fa6ae;font-size:12px"><span>🪞 Espelho · só o outro aparelho</span><span><a href="espelho.html" style="color:#22d3ee;margin-right:10px">tela cheia</a><button id="espX" style="background:none;border:0;color:#fff;font-size:16px">✕</button></span></div><iframe id="espIf" allow="picture-in-picture" style="border:0;width:100%;height:230px;display:block"></iframe></div>
+<div class="w"><div id="adBar"><span id="adTxt">Ad: olá! Vou te guiar passo a passo.</span><button class="b g" id="adOu" title="ouvir">🔊</button><button class="b g" id="adFala">🎤 Falar com o Ad</button><button class="b g" id="bSt">📋 Status</button></div>
 <div class="c" id="cSt2" hidden><h3>📋 Status do meu espaço</h3><div id="stB" style="display:grid;gap:8px"></div></div>
 <div class="c"><div class="top"><img class="lg" src="elayon-logo.png" alt="Elayon" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='elayon_logo.png'}else this.style.display='none'">
 <div><h1>Elayon Health</h1><p>Ad · seu Acompanhante Digital</p></div><img class="av" id="avt" alt="" src=""></div>
@@ -59,6 +75,10 @@ body.limpo.grafs #cGraf{display:block!important}
 <div class="row2"><button class="b g" id="bPausa">⏸ Pausar gráficos</button><button class="b g" id="bLivre">💬 Falar livremente</button></div>
 <div class="msg" id="mM"></div></div>
 
+<div class="c" id="cTar"><div class="row"><h3>📝 Minhas tarefas</h3><span><button class="b g sm" id="tarAt">Atualizar</button> <button class="b g sm" id="tarNo">🔔 Avisos</button></span></div><div id="tarLs" style="display:grid;gap:6px"></div><small>Fale com o Ad: “cria tarefa ligar para o fornecedor amanhã às 9”, “o que tenho hoje”, “concluir tarefa 2”, “remarcar tarefa 1 para sexta”, “cancelar tarefa 3”. Os avisos tocam com o app aberto.</small>
+<details><summary style="cursor:pointer;font-weight:700">📲 Ligar ao Tasker / AutoVoice</summary><div style="display:grid;gap:8px;margin-top:8px"><small>Gera uma chave pessoal que só cria e lista as suas tarefas. Ela aparece uma vez: copie e guarde. Não cole em chats.</small><button class="b g sm" id="tkG">Gerar chave</button><textarea id="tkT" readonly rows="6" style="display:none;font-size:12px"></textarea><button class="b g sm" id="tkR">Revogar chave</button><small id="tkM"></small></div></details>
+<div style="background:#f1fafc;border-radius:12px;padding:10px"><b>🔎 Conferência com o seu padrão</b><div id="cfT" style="margin-top:4px;font-size:14px">Ligue a escuta auxiliar para comparar.</div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b g sm" href="escuta.html" style="text-decoration:none">📡 Sensor de campo</a><a class="b g sm" href="pc.html" style="text-decoration:none">🖥️ Elayon PC</a><button class="b g sm" id="espBt">🪞 Espelho do outro aparelho</button></div><button class="b g sm" id="pRev">🌿 Rever boas-vindas e autorizações</button></div>
 <div class="c" id="cBar" hidden><div class="row"><h3>📊 Minha voz agora</h3><span><button class="b g sm" id="bGr">Ver os 8 gráficos</button> <button class="b g sm" id="bTd">Mostrar tudo</button></span></div><div id="bars"></div><small>Medidas do método, ao vivo. Sem valor diagnóstico.</small></div>
 <div class="c" id="cGraf"><div class="row"><h3>🌌 Meus 8 gráficos</h3><span><button class="b g sm" id="bRec">▾ Recolher</button> <button class="b g sm" id="bExp">▸ Expandir</button></span></div>
 <div id="grid"></div><audio id="aud" controls style="width:100%;display:none"></audio></div>
@@ -170,7 +190,8 @@ async function iaResponde(texto,l){
   catch(e){hist.pop();w.remove();const q=/quota|429|exhausted|rate.?limit/i.test(e.message);chatAdd('ia',/Configure a chave/.test(e.message)?'A IA não está configurada. Toque em Status e cole a sua chave.':q?'Acabaram os créditos da sua IA. Toque em Status e troque a chave.':'A IA não respondeu agora. Tente de novo em instantes.');if(q||/Configure a chave/.test(e.message)){try{$('bSt').click()}catch(x){}}return''}
   w.remove();chatAdd('ia',t);try{sb.rpc('debitar_tokens',{qtd:Math.max(1,Math.round(aiCall.tok||1)),motivo:'ia_conversa'}).then(()=>{},()=>{})}catch(e){}if($('chV').checked)falar(t);return t}
 const nome=()=>(ME&&ME.nome)||(U&&U.email||'').split('@')[0]||'amigo';
-async function conversa(t){VOCE=t;chatAdd('u',t);const a=avisoEmergencia(t);if(a)av2(a);await iaResponde(t)}
+async function cmdVoz(t){try{const {data,error}=await sb.rpc('paulo_comando',{p_frase:t});if(error||!data||data.acao==='desconhecido'||data.acao==='vazio')return false;chatAdd('ia',data.fala);tarefas();return true}catch(e){return false}}
+async function conversa(t){VOCE=t;chatAdd('u',t);try{sb.rpc('fala_salvar',{p_texto:t,p_origem:'voz'}).then(()=>{},()=>{})}catch(e){}const a=avisoEmergencia(t);if(a)av2(a);if(await cmdVoz(t))return;await iaResponde(t)}
 $('env').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';conversa(t)};$('txt').onkeydown=e=>{if(e.key==='Enter')$('env').click()};
 $('bFim').onclick=async()=>{
   if(!ultimo)return;$('bFim').style.display='none';
@@ -366,9 +387,40 @@ function iaForm(){const o=['gemini','groq','openai'],box=$('iaB'),act=o.includes
 $('bSt').onclick=()=>{const c=$('cSt2');c.hidden=!c.hidden;if(!c.hidden){statusPainel();c.scrollIntoView({behavior:'smooth'})}};
 document.addEventListener('DOMContentLoaded',()=>{});
 /* ---------- início ---------- */
+
+/* ===== Modo Paulo: tarefas por voz, avisos, Tasker, portal ===== */
+let TAR=[];const fq=q=>{if(!q)return 'sem data';const d=new Date(q);return d.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Manaus'})};
+async function tarefas(){try{const {data,error}=await sb.rpc('paulo_tarefas');if(error)throw error;TAR=data||[]}catch(e){return}
+  const pend=TAR.filter(x=>x.status==='pendente');$('tarLs').innerHTML=pend.length?pend.map((x,i)=>`<div class="ex"><div><b>${i+1}. ${esc(x.texto)}</b><br><small>${esc(fq(x.quando))}</small></div><span><button class="b g sm" data-a="feita" data-i="${x.id}">✔</button> <button class="b g sm" data-a="cancelada" data-i="${x.id}">✖</button></span></div>`).join(''):'<small>Nenhuma tarefa pendente.</small>'}
+$('tarLs').onclick=async e=>{const b=e.target.closest('button[data-i]');if(!b)return;const a=b.dataset.a;await sb.from('tarefas_paulo').update({status:a,concluida_em:a==='feita'?new Date().toISOString():null,atualizado_em:new Date().toISOString()}).eq('id',b.dataset.i);tarefas()};
+$('tarAt').onclick=tarefas;
+$('tarNo').onclick=async()=>{try{const r=await Notification.requestPermission();$('tarNo').textContent=r==='granted'?'🔔 Ativados':'🔕 Bloqueados'}catch(e){$('tarNo').textContent='🔕 Indisponível'}};
+function lembretes(){try{const ja=JSON.parse(localStorage.getItem('elx_tar_av')||'{}'),agora=Date.now();TAR.filter(x=>x.status==='pendente'&&x.quando&&new Date(x.quando).getTime()<=agora&&!ja[x.id]).forEach(x=>{ja[x.id]=1;const m='Lembrete: '+x.texto;chatAdd('ia',m);try{if(Notification.permission==='granted')new Notification('Elayon',{body:x.texto})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}});localStorage.setItem('elx_tar_av',JSON.stringify(ja))}catch(e){}}
+setInterval(async()=>{if(!U)return;await tarefas();lembretes()},30000);
+$('tkG').onclick=async()=>{try{const {data,error}=await sb.rpc('tasker_chave_gerar');if(error)throw error;const t=$('tkT');t.style.display='block';t.value='ENDEREÇO (POST):\n'+SB_URL+'/rest/v1/rpc/tasker_comando\n\nCABEÇALHOS:\napikey: '+SB_KEY+'\nContent-Type: application/json\n\nCORPO:\n{"p_chave":"'+data+'","p_frase":"%avcomm"}';t.select();$('tkM').textContent='Copie agora. A chave não aparece de novo. Gerar outra invalida esta.'}catch(e){$('tkM').textContent='Não consegui gerar a chave. Rode o SQL secao79 no Supabase.'}};
+$('tkR').onclick=async()=>{try{await sb.rpc('tasker_chave_revogar');$('tkT').style.display='none';$('tkT').value='';$('tkM').textContent='Chave revogada.'}catch(e){$('tkM').textContent='Não consegui revogar.'}};
+
+let CFR=null,CFT=0;
+async function conferencia(){try{const {data,error}=await sb.rpc('conferencia_agora');if(error||!data)return;const el=$('cfT');if(!data.n){el.textContent='Ligue a escuta auxiliar para comparar.';CFR=null;return}
+  const ic=data.relacao==='coincide'?'🟢':data.relacao==='proximo'?'🟡':data.relacao?'⚪':'';el.textContent=(ic?ic+' ':'')+data.fala+(data.f0_agora&&data.f0_base?` (tom ${data.f0_agora} Hz; seu padrão ${data.f0_base} Hz)`:'');
+  if((data.relacao==='coincide'||data.relacao==='proximo')&&CFR!==data.relacao&&Date.now()-CFT>120000){CFT=Date.now();chatAdd('ia',data.fala)}CFR=data.relacao}catch(e){}}
+setInterval(()=>{if(U&&document.visibilityState==='visible')conferencia()},12000);
+$('espBt').onclick=()=>{const b=$('espBox');if(!$('espIf').src)$('espIf').src='espelho.html?mini=1';b.style.display=b.style.display==='none'?'block':'none'};$('espX').onclick=()=>{$('espBox').style.display='none'};
+window.PORT_ABERTO=false;
+function portalAbre(){window.PORT_ABERTO=true;['p1','p2','p3'].forEach((k,i)=>$(k).classList.toggle('on',i===0));$('portal').classList.add('on')}
+function portalFecha(){$('portal').classList.remove('on');window.PORT_ABERTO=false;try{localStorage.setItem('elx_portal_'+U.id,'1')}catch(e){}try{const mb=$('bMiss');if(mb&&!mb.hidden&&!MISSAO.ativa&&MISSAO.itens.length)mb.click()}catch(e){}}
+$('p1n').onclick=()=>{$('p1').classList.remove('on');$('p2').classList.add('on')};
+$('p2n').onclick=async()=>{const cs=[...document.querySelectorAll('#p2 input[data-c]')];if(!cs.find(c=>c.dataset.c==='cadastro').checked||!cs.find(c=>c.dataset.c==='microfone').checked){$('p2m').textContent='Para a calibração, o cadastro e o microfone precisam estar marcados.';return}
+  try{for(const c of cs){const {error}=await sb.rpc('consentir',{p_tipo:c.dataset.c,p_aceito:c.checked});if(error)throw error}}catch(e){$('p2m').textContent='Não consegui salvar agora. Você pode continuar e rever depois.'}
+  $('p2').classList.remove('on');$('p3').classList.add('on')};
+$('p3n').onclick=portalFecha;$('pRev').onclick=portalAbre;
+async function portalInicia(){try{let visto=false;try{visto=localStorage.getItem('elx_portal_'+U.id)==='1'}catch(e){}
+  const {data}=await sb.rpc('consentimentos_meus');if(data){document.querySelectorAll('#p2 input[data-c]').forEach(c=>{if(data[c.dataset.c]!==undefined)c.checked=!!data[c.dataset.c]})}
+  if(!visto&&!(data&&data.cadastro))portalAbre()}catch(e){}tarefas()}
 (async()=>{
   try{U=await eu()}catch(e){return}
   try{await legalGate(sb,U,'usuario')}catch(e){}
+  portalInicia();
   try{const {data}=await sb.from('profiles').select('*').eq('id',U.id).maybeSingle();ME=data||{}}catch(e){ME={}}
   $('quem').textContent=nome()+' · '+(U.email||'');$('avt').src=ME.avatar_url||('https://api.dicebear.com/7.x/bottts/svg?seed='+U.id);
   TK='esp_treinos_'+U.id;try{treinos=JSON.parse(localStorage.getItem(TK)||'[]')}catch(e){treinos=[]}
@@ -377,7 +429,7 @@ document.addEventListener('DOMContentLoaded',()=>{});
     chatAdd('ia',`Olá, ${nome()}. Eu sou a IA do Elayon Space e vou acompanhar você. Seu médico deixou ${n===1?'1 exercício':n+' exercícios'} para você${P.length===1?' no treino "'+P[0].titulo+'"':''}. Depois deles, faremos uma calibração rápida de voz e eu envio tudo para o seu médico. Quando quiser, toque em "Começar a missão".`)}
   else{try{PROG=JSON.parse(localStorage.getItem('eh_prog_'+U.id)||'{"i":0,"ok":[]}')}catch(e){PROG={i:0,ok:[]}}chatAdd('ia',`Olá, ${nome()}. Eu sou o Ad, seu Acompanhante Digital, e fico com você em toda a ferramenta. Vou te guiar pelos exercícios básicos até a medida ficar boa. Quando conseguirmos, eu envio o resultado e você segue livre.`);adProximo()}
   try{ALTA=JSON.parse(localStorage.getItem('eh_alta_'+U.id)||'null');if(ALTA)$('altaTxt').textContent='Alta carregada: laudo de '+((ALTA.piloto||{}).nome||'seu médico')+'.'}catch(e){}
-  if(pend().length)adTxt('Seu médico deixou tarefas. Toque em "Começar a missão" e eu guio você.');await statusEh();{const a=atvGet();if(a){$('atvT').value=a.t||'';$('atvN').value=a.nome||''}}aplicaLimpo();try{if(new URLSearchParams(location.search).get('enviar')){const z=$('cLaud');z&&z.scrollIntoView({behavior:'smooth'})}}catch(e){}try{if(pend().length&&!MISSAO.itens.length){montaMissao();missaoUI()}const mb=$('bMiss');if(mb&&!mb.hidden&&!MISSAO.ativa&&MISSAO.itens.length&&!new URLSearchParams(location.search).get('e'))mb.click()}catch(e){}{const E=new URLSearchParams(location.search).get('e');if(E)await autoEtapa(E)}
+  if(pend().length)adTxt('Seu médico deixou tarefas. Toque em "Começar a missão" e eu guio você.');await statusEh();{const a=atvGet();if(a){$('atvT').value=a.t||'';$('atvN').value=a.nome||''}}aplicaLimpo();try{if(new URLSearchParams(location.search).get('enviar')){const z=$('cLaud');z&&z.scrollIntoView({behavior:'smooth'})}}catch(e){}try{if(pend().length&&!MISSAO.itens.length){montaMissao();missaoUI()}const mb=$('bMiss');if(mb&&!mb.hidden&&!window.PORT_ABERTO&&!MISSAO.ativa&&MISSAO.itens.length&&!new URLSearchParams(location.search).get('e'))mb.click()}catch(e){}{const E=new URLSearchParams(location.search).get('e');if(E)await autoEtapa(E)}
 })();
 </script><script src="/voltar.js"></script><script src="/teste-selo.js"></script>
 <script src="/compartilhar.js"></script></body></html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elayon • Escuta simbólica</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#e6f6fa;--m:#7fa6ae;--bg:#06141a;--c:#0c222b;--a:#22d3ee;--v:#34d399}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:14px;min-height:100vh}
+.w{max-width:1100px;margin:0 auto;display:grid;gap:12px}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:20px;letter-spacing:.5px}.chip{padding:6px 14px;border-radius:20px;font-weight:700;font-size:13px;background:#12333e}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.c{background:var(--c);border:1px solid #14404d;border-radius:16px;padding:12px}
+.c h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:1px;display:flex;justify-content:space-between}.c h3 b{color:var(--ink);font-size:16px;text-transform:none;letter-spacing:0}
+canvas{width:100%;height:110px;display:block}small{color:var(--m)}button{border:0;border-radius:10px;padding:8px 12px;background:#12333e;color:var(--a);font-weight:700;cursor:pointer}
+body.mini{padding:6px}body.mini h1{font-size:14px}body.mini .g{grid-template-columns:1fr 1fr;gap:6px}body.mini .c{padding:6px;border-radius:10px}body.mini canvas{height:62px}body.mini .c h3{font-size:9px;margin:0 0 2px}body.mini .c h3 b{font-size:12px}body.mini .rod{display:none}body.mini .chip{font-size:11px;padding:3px 8px}</style></head><body><div class="w">
+<div class="top"><h1>🪞 Escuta simbólica</h1><button id="pp2" style="display:none">🪟</button><span class="chip" id="chip">⚪ aguardando o auxiliar…</span></div>
+<div class="g">
+<div class="c"><h3>Volume <b id="vDb">—</b></h3><canvas id="cDb" width="600" height="220"></canvas></div>
+<div class="c"><h3>Tom da voz <b id="vF0">—</b></h3><canvas id="cF0" width="600" height="220"></canvas></div>
+<div class="c"><h3>Voz e silêncio <b id="vVz">—</b></h3><canvas id="cVz" width="600" height="220"></canvas></div>
+<div class="c"><h3>Mini espectro <b id="vSp">—</b></h3><canvas id="cSp" width="600" height="220"></canvas></div>
+</div>
+<div class="top rod"><small>Medidas ao vivo, últimos 60 s. Mede e descreve; não diagnostica. Nenhum áudio é enviado.</small><span><button id="pp">🪟 Flutuar</button> <button id="lp">🗑️ Apagar meus eventos</button> <a href="escuta.html" style="color:var(--m);font-size:12px">escutar neste aparelho</a></span></div>
+</div>
+<script src="health-core.js"></script>
+<script>
+const DEV=(()=>{try{let d=localStorage.getItem('elx_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('elx_dev',d)}return d}catch(e){return 'x'}})();let lockId=null,lockT=0,PIP=null;
+let U=null,P=[],ultT=0,ultSp=new Array(24).fill(0),disp='';const MAXP=240;
+const cv=id=>{const c=$(id);return[c,c.getContext('2d')]};
+function limpa(c,x){x.clearRect(0,0,c.width,c.height);x.strokeStyle='#14404d';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,c.height*i/4);x.lineTo(c.width,c.height*i/4);x.stroke()}}
+const X=(c,i,n)=>c.width-(n-1-i)/(MAXP-1)*c.width;
+function linha(c,x,arr,f,col,dash,larg){x.beginPath();x.setLineDash(dash||[]);x.strokeStyle=col;x.lineWidth=larg||3;let ini=false;arr.forEach((p,i)=>{const y=f(p);if(y==null){ini=false;return}ini?x.lineTo(X(c,i,arr.length),y):x.moveTo(X(c,i,arr.length),y);ini=true});x.stroke();x.setLineDash([])}
+function desenha(){const agora=Date.now(),vivo=ultT&&agora-ultT<3000;
+  $('chip').textContent=vivo?'🟢 ouvindo ao vivo · '+disp:ultT&&agora-ultT<20000?'🟡 sinal fraco':'⚪ sem sinal do auxiliar';
+  let [c,x]=cv('cDb');limpa(c,x);const yD=v=>c.height-(Math.max(-90,Math.min(-10,v))+90)/80*c.height;linha(c,x,P,p=>yD(p.piso),'#4b6b75',[8,6],2);linha(c,x,P,p=>yD(p.db),'#22d3ee');
+  [c,x]=cv('cF0');limpa(c,x);const yF=v=>v==null?null:c.height-(Math.log(v/70)/Math.log(400/70))*c.height;x.fillStyle='#a78bfa';P.forEach((p,i)=>{const y=yF(p.f0);if(y!=null){x.beginPath();x.arc(X(c,i,P.length),y,4,0,7);x.fill()}});
+  [c,x]=cv('cVz');x.clearRect(0,0,c.width,c.height);const w=c.width/MAXP;P.forEach((p,i)=>{const h=p.v?c.height*0.85:c.height*0.18;x.fillStyle=p.v?'#34d399':'#12333e';x.fillRect(X(c,i,P.length)-w,c.height-h,w+0.5,h)});
+  [c,x]=cv('cSp');x.clearRect(0,0,c.width,c.height);const bw=c.width/24;ultSp.forEach((v,k)=>{const h=v/255*c.height;const g=x.createLinearGradient(0,c.height,0,0);g.addColorStop(0,'#0e7490');g.addColorStop(1,'#22d3ee');x.fillStyle=g;x.fillRect(k*bw+2,c.height-h,bw-4,h)});
+  const u=P[P.length-1];if(u&&vivo){$('vDb').textContent=u.db.toFixed(0)+' dB';$('vF0').textContent=u.f0?u.f0+' Hz':'—';$('vVz').textContent=u.v?'voz':'silêncio';const mx=ultSp.indexOf(Math.max(...ultSp));$('vSp').textContent=Math.round(80*Math.pow(100,(mx+0.5)/24))+' Hz'}else{['vDb','vF0','vVz','vSp'].forEach(i=>$(i).textContent='—')}
+  requestAnimationFrame(desenha)}
+function recebe(p){if(p.id===DEV)return;const n=Date.now();if(lockId&&lockId!==p.id&&n-lockT<10000)return;lockId=p.id;lockT=n;ultT=Date.now();disp=p.d||disp;ultSp=p.sp||ultSp;P.push(p);if(P.length>MAXP)P.shift()}
+function abre(priv){const ch=sb.channel('live:'+U.id,{config:{private:priv,broadcast:{self:false}}});ch.on('broadcast',{event:'t'},m=>recebe(m.payload)).subscribe(st=>{if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&priv){try{sb.removeChannel(ch)}catch(e){}abre(false)}})}
+
+function pipDesenha(cv,x){const W=cv.width,H=cv.height;x.fillStyle='#06141a';x.fillRect(0,0,W,H);const vivo=ultT&&Date.now()-ultT<3000;x.fillStyle=vivo?'#34d399':'#7fa6ae';x.font='bold 18px sans-serif';x.fillText(vivo?'● ouvindo · '+disp:'○ sem sinal',12,26);
+  const a=P.slice(-120),bx=(i)=>12+i/119*(W-24);const yD=v=>120-(Math.max(-90,Math.min(-10,v))+90)/80*70;x.strokeStyle='#22d3ee';x.lineWidth=2;x.beginPath();a.forEach((p,i)=>{const y=yD(p.db);i?x.lineTo(bx(i),y):x.moveTo(bx(i),y)});x.stroke();
+  x.fillStyle='#a78bfa';a.forEach((p,i)=>{if(p.f0){x.beginPath();x.arc(bx(i),120+60-Math.log(p.f0/70)/Math.log(400/70)*50,2.5,0,7);x.fill()}});
+  const bw=(W-24)/24;ultSp.forEach((v,k)=>{x.fillStyle='#22d3ee';x.fillRect(12+k*bw+1,H-10-v/255*60,bw-2,v/255*60)});}
+async function flutuar(){try{if(document.pictureInPictureElement){await document.exitPictureInPicture();return}
+  const cv=document.createElement('canvas');cv.width=480;cv.height=270;const x=cv.getContext('2d');const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=cv.captureStream(10);
+  pipDesenha(cv,x);const t=setInterval(()=>pipDesenha(cv,x),150);v.addEventListener('leavepictureinpicture',()=>clearInterval(t));await v.play();await v.requestPictureInPicture()}catch(e){alert('Seu navegador não permitiu a janela flutuante. Use o botão de caixa dentro do app.')}}
+$('pp').onclick=flutuar;$('pp2').onclick=flutuar;
+if(Q.get('mini')){document.body.classList.add('mini');$('pp2').style.display='inline-block'}
+$('lp').onclick=async()=>{try{await sb.rpc('escuta_limpar')}catch(e){}};
+(async()=>{try{U=await eu()}catch(e){return}abre(true);requestAnimationFrame(desenha)})();
+</script></body></html>
