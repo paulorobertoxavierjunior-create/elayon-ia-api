@@ -1,6 +1,6 @@
 /* espaco-comum.js — catálogo de exercícios, laudos (IndexedDB, até 10), arquivo .elayon, check-up, PDF e texto de apoio da IA.
    Compartilhado por meu-espaco.html (usuário) e espaco-piloto.html (médico). Carregar depois de health-core.js e health-dsp.js. */
-const ESP_VER='2026-11-07';
+const ESP_VER='2026-12-10';
 const EX=[
  {id:'escuta',nome:'Conversa da consulta (aparelho exclusivo)',bloco:'Escuta',min:0,max:300,instr:'Deixe este aparelho perto de você, com o microfone aberto, durante a conversa com o seu médico, por até 5 minutos. Toque em Gravar quando a ligação começar e em Parar quando terminar.'},
  {id:'livre',nome:'Falar livremente',bloco:'Livre',min:0,instr:'Fale sobre o que quiser, com a voz do dia a dia. Pode comentar os gráficos ou não.'},
@@ -55,10 +55,13 @@ function checkup(ex,res,crs,q,prev){
   const fala=res.dur*res.fon;
   if(ex&&ex.min){fala<ex.min?add('ex',`Foram medidos ${fala.toFixed(0)} s de voz e o exercício pede ${ex.min} s. Repita "${ex.nome}".`):add('ok',`Tempo de voz suficiente para o exercício (${fala.toFixed(0)} s).`)}
   if(ex&&ex.voz&&res.jit&&res.shim){
-    res.jit.m>1.04?add('ex',`Jitter médio de ${res.jit.m}% está acima do limiar usual de literatura (cerca de 1,04%). Pode ser da gravação: repita a vogal sustentada 3 vezes, em volume confortável, antes de qualquer conclusão.`):add('ok',`Jitter médio de ${res.jit.m}%, dentro do limiar usual de literatura (cerca de 1,04%).`);
-    res.shim.m>.35?add('ex',`Shimmer médio de ${res.shim.m} dB está acima do limiar usual de literatura (cerca de 0,35 dB). Repita a vogal sustentada para confirmar.`):add('ok',`Shimmer médio de ${res.shim.m} dB, dentro do limiar usual de literatura (cerca de 0,35 dB).`)}
+    const zero=e=>e&&e.min===0&&e.max===0,jok=res.jit_ok!==false&&!zero(res.jit),sok=res.shim_ok!==false&&!zero(res.shim);
+    if(!jok)add('at','Jitter não medido: voz sustentada curta demais ou sem tom estável (precisa de pelo menos 1,5 s de voz com tom detectado). Repita o "aaa" por 6 a 8 s, sem interromper.');
+    else res.jit.m>1.04?add('ex',`Jitter médio de ${res.jit.m}% está acima do limiar usual de literatura (cerca de 1,04%). Pode ser da gravação: repita a vogal sustentada 3 vezes, em volume confortável, antes de qualquer conclusão.`):add('ok',`Jitter médio de ${res.jit.m}%, dentro do limiar usual de literatura (cerca de 1,04%).`);
+    if(!sok)add('at','Shimmer não medido: voz curta demais ou sem tom estável. Repita o "aaa" por 6 a 8 s.');
+    else res.shim.m>.35?add('ex',`Shimmer médio de ${res.shim.m} dB está acima do limiar usual de literatura (cerca de 0,35 dB). Repita a vogal sustentada para confirmar.`):add('ok',`Shimmer médio de ${res.shim.m} dB, dentro do limiar usual de literatura (cerca de 0,35 dB).`)}
   if(ex&&ex.rit)add('ok',`Velocidade estimada: ${res.silabas_s} sílabas por segundo. Compare com os seus próximos laudos.`);
-  if(crs){add(crs.tmax>=2?'at':'ok',`Pausa mais longa: ${crs.tmax} s; ${crs.pausas} pausas (${crs.pausas_min} por minuto); fala ocupa ${Math.round(crs.ptr*100)}% do tempo.`)}
+  if(crs){add(crs.tmax>=2?'at':'ok',`Pausa mais longa: ${crs.tmax} s; ${crs.pausas} pausas (${crs.pausas_min} por minuto); som acima do ruído ocupa ${Math.round(crs.ptr*100)}% do tempo (voz com tom: ${Math.round(res.fon*100)}%).`)}
   if(prev&&prev.res&&prev.res.f0&&res.f0){const d=(res.f0.m-prev.res.f0.m)/prev.res.f0.m*100;
     Math.abs(d)>=10?add('at',`A altura média (F0) mudou ${d>0?'+':''}${d.toFixed(0)}% em relação ao seu último laudo do mesmo exercício. É uma diferença de medida, não um julgamento.`):add('ok','A altura média (F0) ficou dentro de 10% do seu último laudo do mesmo exercício.')}
   return o}
@@ -96,9 +99,9 @@ function laudoPdf(l,quem){
   tx(`Exercício: ${l.ex?l.ex.nome:'—'}${l.cod?`   Treino do médico: ${l.titulo||''} (${l.cod})`:''}`);
   try{const img=espectroide(l.tk,l.sec,l.ret,Math.max(1,r.dur));pg();if(y>520){d.addPage();y=50}d.addImage(img,'JPEG',L,y+4,Wd,Wd*.6);y+=Wd*.6+14}catch(e){}
   h('Medidas (estimativas de microfone de celular)');
-  [['F0 (altura)',f(r.f0,' Hz')],['Intensidade',f(r.db,' dBFS')],['Jitter',f(r.jit,' %')],['Shimmer',f(r.shim,' dB')],['HNR (estimativa)',f(r.hnr,' dB')],['CPP (estimativa interna)',f(r.cpp)],['Fonação',Math.round(r.fon*100)+'% do tempo'],['Pausas',String(r.pausas)],['Sílabas por segundo (est.)',String(r.silabas_s)],['GRBAS aproximado (G R B A S)',['G','R','B','A','S'].map(k=>r.grbas_est[k]).join(' / ')+'  (não substitui a escala perceptiva)']].forEach(([a,b])=>tx(`${a}: ${b}`));
-  if(c){h('Ritmo e pausas (CRS temporal)');tx(`Fala ocupa ${Math.round(c.ptr*100)}% do tempo; ${c.pausas} pausas (${c.pausas_min}/min); pausa média ${c.mu} s (desvio ${c.sd}); mais longa ${c.tmax} s; entropia de pausas ${c.H==null?'—':c.H}; continuidade ${c.cont}%.`)}
-  h('Qualidade da captação');tx(`${q.nivel} • relação sinal-ruído ~${q.snr} dB • saturação ${q.clip}%${q.motivos.length?' • '+q.motivos.join('; '):''}`);
+  [['F0 (altura)',f(r.f0,' Hz')],['Intensidade',f(r.db,' dBFS')],['Jitter',(r.jit_ok===false||(r.jit&&r.jit.min===0&&r.jit.max===0))?'não medido (voz curta ou sem tom estável)':f(r.jit,' %')],['Shimmer',(r.shim_ok===false||(r.shim&&r.shim.min===0&&r.shim.max===0))?'não medido (voz curta ou sem tom estável)':f(r.shim,' dB')],['HNR (estimativa)',r.espec_ok===false?'não medido (menos de 3 s de voz)':f(r.hnr,' dB')],['CPP (estimativa interna)',r.espec_ok===false?'não medido (menos de 3 s de voz)':f(r.cpp)],['Tempo com voz e tom (fonação)',Math.round(r.fon*100)+'% do tempo'],['Interrupções da voz (≥ 0,3 s)',String(r.pausas)],['Sílabas por segundo (est.)',String(r.silabas_s)],['GRBAS aproximado (G R B A S)',r.espec_ok===false?'não medido (menos de 3 s de voz)':['G','R','B','A','S'].map(k=>r.grbas_est[k]).join(' / ')+'  (não substitui a escala perceptiva)']].forEach(([a,b])=>tx(`${a}: ${b}`));
+  if(c){h('Ritmo e pausas (CRS temporal)');tx(`Som acima do ruído ocupa ${Math.round(c.ptr*100)}% do tempo; ${c.pausas} pausas (CRS, a partir de ${Math.round(CRS_CFG.min_pausa*1000)} ms) (${c.pausas_min}/min); pausa média ${c.mu} s (desvio ${c.sd}); mais longa ${c.tmax} s; entropia de pausas ${c.H==null?'—':c.H}; continuidade ${c.cont}%.`)}
+  h('Qualidade da captação');tx(`${q.nivel} • relação sinal-ruído ${q.snr_lim?'não confiável (acima de 60 dB)':'~'+q.snr+' dB'} • saturação ${q.clip}%${q.motivos.length?' • '+q.motivos.join('; '):''}`);
   if(l.check&&l.check.length){h('Check-up de conformidade');l.check.forEach(k=>tx('- '+k.x))}
   if(l.txt){h('O que foi dito (transcrição do navegador)');tx(l.txt)}
   if(l.ia){h('Retorno da IA (apoio, sem diagnóstico)');tx(l.ia)}

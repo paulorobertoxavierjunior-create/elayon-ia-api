@@ -14,39 +14,59 @@ button{border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:1
 </style></head><body><div class="w">
 <div style="display:grid;gap:14px;align-content:start">
 <div class="c" id="wid"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>🖥️ Elayon PC</h1><span class="chip" id="chip">📱 celular: offline</span></div>
-<button class="p" id="fal">🎙️ Falar pelo celular</button><div id="int">Toque em falar: o celular liga o microfone sozinho.</div><small id="msg"></small>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="flu">🪟 Flutuar</button><button id="tar">📝 Minhas tarefas</button></div></div>
+<button class="p" id="fal">🎙️ Falar pelo celular</button><button id="med">📊 Só medir (vogal, sem texto)</button><div id="int">Toque em falar: o celular liga o microfone sozinho.</div><small id="msg"></small>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="flu">🪟 Flutuar</button><button id="tar">📝 Minhas tarefas</button><a href="diag.html" target="_blank" style="align-self:center;color:var(--a);font-size:13px">🧪 Diagnóstico</a></div></div>
 <div class="c"><h3>Conversa</h3><div id="log"></div></div>
 </div>
 <div class="c"><h3>Sensor de campo ao vivo</h3><iframe src="espelho.html" allow="picture-in-picture"></iframe></div>
 </div>
 <script src="elx-log.js"></script><script src="health-core.js"></script><script src="espaco-comum.js"></script>
 <script>
-let DET='',U=null,ME={},LIVE=null,fone=null,foneT=0,ouvindo=false,CTX=null,CTXT=0,PEND=false;
+let PSR=null,PSRon=false,PT0=0,TU=[],PMUDO=false,PERG=false,CAL=[],SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+let MED=false,TMD=[],DET='',U=null,ME={},LIVE=null,fone=null,foneT=0,ouvindo=false,CTX=null,CTXT=0,PEND=false;
 const logAdd=(c,t,s)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;if(s){const x=document.createElement('small');x.textContent=s;d.appendChild(x)}$('log').appendChild(d);$('log').scrollTop=1e9;return d};
 const bc=(ev,p)=>{ELOG('pc>cel',ev+(p&&p.cmd?' '+p.cmd:''));try{LIVE&&LIVE.send({type:'broadcast',event:ev,payload:{...p,id:'pc',t:Date.now()}})}catch(e){}};
 function chip(){const ok=fone&&Date.now()-foneT<10000;$('chip').textContent=!ok?'📱 celular: offline':fone.estado==='conversa'?'🟢 celular: ouvindo':'🟡 celular: pronto'+(fone.bat!=null?' · '+fone.bat+'%':'');
-  $('fal').textContent=ouvindo?'⏹ Parar de ouvir':'🎙️ Falar pelo celular';$('fal').className=ouvindo?'r':'p'}
+  $('fal').textContent=ouvindo?'⏹ Parar de ouvir':'🎙️ Falar pelo celular';$('fal').className=ouvindo?'r':'p';$('med').textContent=MED?'⏹ Parar e ver a medição':'📊 Só medir (vogal, sem texto)'}
 setInterval(chip,1000);
 function abre(priv){LIVE=sb.channel('live:'+U.id,{config:{private:priv,broadcast:{self:false}}});
-  LIVE.on('broadcast',{event:'status'},m=>{if(!fone||fone.estado!==m.payload.estado)ELOG('cel>pc','status '+m.payload.estado+' bat '+m.payload.bat+' semMed '+m.payload.semMed);fone=m.payload;foneT=Date.now();if(fone.estado!=='conversa')ouvindo=false;else ouvindo=true;chip()});
+  LIVE.on('broadcast',{event:'status'},m=>{if(!fone||fone.estado!==m.payload.estado)ELOG('cel>pc','status '+m.payload.estado+' bat '+m.payload.bat+' semMed '+m.payload.semMed);fone=m.payload;foneT=Date.now();ouvindo=fone.estado==='conversa';if(PSRon&&!ouvindo&&Date.now()-PT0>5000)pararPSR('celular saiu da conversa');if(fone.estado==='medida'&&!MED){MED=true;TMD=[]}if(MED&&fone.estado!=='medida'){MED=false;resumoMed()}chip()});
+  LIVE.on('broadcast',{event:'t'},m=>{if(MED)TMD.push(m.payload);if(PSRon)TU.push(m.payload)});
   LIVE.on('broadcast',{event:'interim'},m=>{$('int').textContent=m.payload.texto+' …'});
   LIVE.on('broadcast',{event:'fala'},m=>{ELOG('cel>pc','fala "'+(m.payload.texto||'')+'" metricas '+JSON.stringify(m.payload.m));processa(m.payload)});
   LIVE.on('broadcast',{event:'erro'},m=>{ELOG('cel>pc','ERRO '+m.payload.msg);$('msg').textContent=m.payload.msg||''});
   LIVE.subscribe(st=>{ELOG('canal',(priv?'privado ':'publico ')+st);if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&priv){try{sb.removeChannel(LIVE)}catch(e){}abre(false)}})}
 $('fal').onclick=()=>{$('msg').textContent='';if(!fone||Date.now()-foneT>10000){$('msg').textContent='O celular não está pronto. Abra escuta.html nele e toque em “Deixar pronto”.';return}
-  if(ouvindo){bc('cmd',{cmd:'parar'});ouvindo=false}else{bc('cmd',{cmd:'conversa'});$('int').textContent='Ligando o microfone do celular…'}chip()};
+  if(ouvindo||PSRon){pararPSR('você parou');bc('cmd',{cmd:'parar'});ouvindo=false}else{if(SRC){bc('cmd',{cmd:'conversa',so:1});iniciaPSR();$('int').textContent='Escutando aqui no PC. O celular só mede.'}else{bc('cmd',{cmd:'conversa'});$('int').textContent='Este navegador não transcreve: o celular vai transcrever.'}}chip()};
+function iniciaPSR(){if(PSRon)return;PSRon=true;PT0=Date.now();TU=[];ELOG('pc-sr','iniciando (PC transcreve; celular só mede)');
+  const r=new SRC();PSR=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{if(PMUDO)return;for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript.trim();if(!t)continue;
+    if(x.isFinal){const a=TU;TU=[];const md=v=>v.slice().sort((p,q)=>p-q)[Math.floor(v.length/2)],f=a.map(p=>p.f0).filter(Boolean);
+      const m=a.length?{db:+(a.reduce((p,q)=>p+q.db,0)/a.length).toFixed(1),f0:f.length>3?Math.round(md(f)):null,voz:+(a.reduce((p,q)=>p+(q.v?1:0),0)/a.length).toFixed(2),piso:a[a.length-1].piso}:null;
+      ELOG('pc-sr','final "'+t+'" ('+a.length+' amostras do sensor)');processa({texto:t,m})}
+    else $('int').textContent=t+' …'}};
+  r.onerror=e=>{ELOG('pc-sr','erro '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('msg').textContent='Libere o microfone no navegador do PC para transcrever.';pararPSR('sem permissão')}else if(e.error==='audio-capture')$('msg').textContent='O PC não achou microfone. Conecte um e tente de novo.'};
+  r.onend=()=>{ELOG('pc-sr','terminou (ativo '+PSRon+')');if(PSRon){try{r.start()}catch(x){}}};try{r.start()}catch(e){}}
+function pararPSR(why){if(!PSRon&&!PSR)return;ELOG('pc-sr','parar: '+why);PSRon=false;try{if(PSR){PSR.onend=null;PSR.stop()}}catch(e){}PSR=null;ouvindo=false;chip()}
 async function contexto(){if(CTX&&Date.now()-CTXT<30000)return CTX;try{const {data,error}=await sb.rpc('consulta_contexto');if(error)ELOG('rpc','consulta_contexto ERRO '+error.message);else ELOG('rpc','consulta_contexto ok '+JSON.stringify(data||{}).length+' bytes');CTX=data;CTXT=Date.now()}catch(e){ELOG('rpc','consulta_contexto EXC '+e.message)}return CTX}
 async function responde(t){bc('cmd',{cmd:'mudo'});let ans='';
-  try{const {data,error}=await sb.rpc('paulo_comando',{p_frase:t});ELOG('rpc','paulo_comando '+(error?'ERRO '+error.message:JSON.stringify(data)));if(data&&data.acao!=='desconhecido'&&data.acao!=='vazio'){ans=data.fala;if(data.acao==='pausar'){bc('cmd',{cmd:'parar'});ouvindo=false}}}catch(e){}
+  try{const {data,error}=await sb.rpc('paulo_comando',{p_frase:t});ELOG('rpc','paulo_comando '+(error?'ERRO '+error.message:JSON.stringify(data)));if(data&&data.acao!=='desconhecido'&&data.acao!=='vazio'){ans=data.fala;if(data.acao==='pausar'){pararPSR('comando pausar');bc('cmd',{cmd:'parar'});ouvindo=false}}}catch(e){}
   return ans}
-async function processa(p){const t=(p.texto||'').trim();if(!t)return;$('int').textContent='';logAdd('u',t,p.m&&p.m.f0?`tom ${p.m.f0} Hz · volume ${p.m.db} dB · voz ${Math.round((p.m.voz||0)*100)}%`:'');
-  try{sb.rpc('fala_salvar',{p_texto:t,p_origem:'voz'}).then(()=>{},()=>{})}catch(e){}
+async function processa(p){const t=(p.texto||'').trim();if(!t)return;PMUDO=true;$('int').textContent='';logAdd('u',t,p.m?`tom ${p.m.f0?p.m.f0+' Hz':'não detectado'} · volume ${p.m.db} dB · voz ${Math.round((p.m.voz||0)*100)}%`:'');
+  try{sb.rpc('fala_salvar',{p_texto:t,p_origem:PERG?'treplica':'voz'}).then(()=>{},()=>{})}catch(e){}
   bc('cmd',{cmd:'mudo'});let ans=await responde(t),fromAI=false;
-  if(!ans){try{const ctx=await contexto();const prompt='Contexto de cuidado da pessoa (JSON, só para você): '+JSON.stringify(ctx||{}).slice(0,6000)+'\nMedidas desta fala: '+JSON.stringify(p.m||{})+'\nA pessoa disse: '+t+'\nResponda curto, sem diagnosticar. Compare apenas com o padrão dela, se for útil.\nIA:';
-    const t0=Date.now();ELOG('ia','chamando; provedor '+(ME.ai_provider||'?')+'; prompt '+prompt.length+' chars');ans=limpaTxt(await aiCall(ME,prompt,[],SYS_ESPACO));ELOG('ia','ok em '+(Date.now()-t0)+' ms; tokens '+(aiCall.tok||'?'));fromAI=true;try{sb.rpc('debitar_tokens',{qtd:Math.max(1,Math.round(aiCall.tok||1)),motivo:'ia_pc'}).then(()=>{},()=>{})}catch(e){}}
+  if(ans)PERG=false;if(!ans){try{const ctx=await contexto();const hist=CAL.slice(-3).map(x=>'Pessoa: '+x.u+'\nIA: '+x.a).join('\n');const fase=PERG?'A pessoa está respondendo (tréplica) à sua pergunta anterior. Responda calibrado no texto e no contexto, em até 2 frases curtas. Só pergunte de novo se algo ainda estiver dúbio.':'Responda em no máximo 3 frases curtas, nesta ordem: (1) "Entendi:" e a ideia da fala, com as palavras da pessoa; (2) UMA pergunta, sobre coerência com o que ela disse antes ou sobre se o que você entendeu concorda com o que ela quis dizer. Não corrija a transcrição: se duvidar de uma palavra, pergunte.';
+    const prompt='Contexto de cuidado da pessoa (JSON, só para você): '+JSON.stringify(ctx||{}).slice(0,6000)+'\nConversa recente:\n'+hist+'\nMedidas desta fala (descrevem a voz, nunca diagnosticam): '+JSON.stringify(p.m||{})+'\nA pessoa disse: '+t+'\n'+fase+' Não diagnostique. Compare só com o padrão dela, se útil.\nIA:';
+    const t0=Date.now();ELOG('ia','chamando; provedor '+(ME.ai_provider||'?')+'; prompt '+prompt.length+' chars');ans=limpaTxt(await aiCall(ME,prompt,[],SYS_ESPACO));ELOG('ia','ok em '+(Date.now()-t0)+' ms; tokens '+(aiCall.tok||'?')+'; resposta: '+ans);fromAI=true;PERG=/\?\s*$/.test(ans);CAL.push({u:t,a:ans});if(CAL.length>8)CAL.shift();try{sb.rpc('debitar_tokens',{qtd:Math.max(1,Math.round(aiCall.tok||1)),motivo:'ia_pc'}).then(()=>{},()=>{})}catch(e){}}
     catch(e){ELOG('ia','ERRO '+(e&&e.message));DET=String((e&&e.message)||e).slice(0,160);const q=/quota|429|exhausted|rate.?limit/i.test(e.message);ans=/Configure a chave/.test(e.message)?'A IA não está configurada. Configure a chave no app do celular, em Status.':q?'Acabaram os créditos da sua IA hoje.':'A IA não respondeu agora. Tente de novo.'}}
-  logAdd('a',ans,fromAI||!DET?'':'detalhe técnico: '+DET);DET='';try{await falar(ans)}catch(e){}if(ouvindo)bc('cmd',{cmd:'voz'})}
+  logAdd('a',ans,fromAI||!DET?'':'detalhe técnico: '+DET);DET='';try{await falar(ans)}catch(e){}PMUDO=false;TU=[];if(ouvindo||PSRon)bc('cmd',{cmd:'voz'})}
+
+function resumoMed(){const a=TMD;if(a.length<4){logAdd('a','Medição curta demais para resumir.');return}
+  const md=x=>x.slice().sort((p,q)=>p-q)[Math.floor(x.length/2)],mean=x=>x.reduce((p,q)=>p+q,0)/x.length,dur=(a[a.length-1].t-a[0].t)/1000,f=a.map(p=>p.f0).filter(Boolean);
+  let paus=0,run=0,viu=false;a.forEach(p=>{if(p.v){if(viu&&run>=2)paus++;run=0;viu=true}else run++});
+  const tx='Medição de '+dur.toFixed(0)+' s · volume médio '+mean(a.map(p=>p.db)).toFixed(0)+' dB · ruído de fundo '+mean(a.map(p=>p.piso)).toFixed(0)+' dB · com voz '+Math.round(mean(a.map(p=>p.v))*100)+'%'+(f.length>3?' · tom mediano '+Math.round(md(f))+' Hz (de '+Math.round(Math.min(...f))+' a '+Math.round(Math.max(...f))+')':' · tom não detectado')+' · pausas '+paus;
+  logAdd('a',tx,'Descrição das medidas, sem valor diagnóstico.');ELOG('medicao',tx)}
+$('med').onclick=()=>{if(!fone||Date.now()-foneT>10000){$('msg').textContent='O celular não está pronto. Abra escuta.html nele e toque em “Deixar pronto”.';return}if(MED){bc('cmd',{cmd:'parar'})}else bc('cmd',{cmd:'medida'});chip()};
 $('tar').onclick=async()=>{const {data}=await sb.rpc('paulo_comando',{p_frase:'o que tenho'});logAdd('a',(data&&data.fala)||'Sem tarefas.')};
 $('flu').onclick=async()=>{try{if(!window.documentPictureInPicture)throw 0;const w=await documentPictureInPicture.requestWindow({width:360,height:300});const st=document.createElement('style');st.textContent=document.querySelector('style').textContent;w.document.head.appendChild(st);w.document.body.style.cssText='margin:0;padding:8px;background:#06141a';const el=$('wid');w.document.body.appendChild(el);w.addEventListener('pagehide',()=>{document.querySelector('.w > div').prepend(el)})}catch(e){$('msg').textContent='A janela flutuante precisa do Chrome ou Edge no PC.'}};
 (async()=>{try{U=await eu()}catch(e){return}try{const {data}=await sb.from('profiles').select('*').eq('id',U.id).maybeSingle();ME=data||{}}catch(e){}abre(true);chip()})();

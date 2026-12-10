@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elayon • Diagnóstico</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#e6f6fa;--m:#7fa6ae;--bg:#06141a;--c:#0c222b;--a:#22d3ee}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:12px}
+.w{max-width:1000px;margin:0 auto;display:grid;gap:10px}h1{margin:0;font-size:20px}small{color:var(--m)}
+.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{border:0;border-radius:10px;padding:10px 12px;background:#12333e;color:var(--a);font:700 13px system-ui}
+textarea{width:100%;height:62vh;background:#03101a;color:#cfe;border:1px solid #14404d;border-radius:12px;padding:10px;font:11px/1.4 monospace}
+#res{background:var(--c);border:1px solid #14404d;border-radius:12px;padding:10px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+</style></head><body><div class="w">
+<div class="r" style="justify-content:space-between"><h1>🧪 Diagnóstico geral</h1><small id="st">—</small></div>
+<small>Reúne o log de todos os aparelhos desta conta (sensor, PC, espelho, app), em ordem de horário. Só texto técnico; chaves e senhas nunca entram. Guardado por 2 dias.</small>
+<div class="r">
+<select id="per"><option value="30">últimos 30 min</option><option value="180" selected>últimas 3 h</option><option value="1440">últimas 24 h</option></select>
+<select id="flt"><option value="tudo">Tudo</option><option value="ult">Última interação</option></select>
+<select id="dv"><option value="">Todos os aparelhos</option></select>
+<button id="at">🔄 Atualizar</button><button id="cp">📄 Copiar tudo</button><button id="lp">🗑️ Limpar</button>
+</div>
+<div id="res">Carregando…</div>
+<textarea id="ta" readonly></textarea>
+</div>
+<script src="health-core.js"></script>
+<script>
+let LN=[];
+const hh=t=>new Date(t).toLocaleTimeString('pt-BR',{timeZone:'America/Manaus'})+'.'+String(new Date(t).getMilliseconds()).padStart(3,'0');
+function resumo(a){const c=re=>a.filter(l=>re.test(l.msg)).length;
+  const falas=a.filter(l=>l.tag==='cel>pc'&&/^fala /.test(l.msg)||l.tag==='pc-sr'&&/^final /.test(l.msg));
+  const ia=a.filter(l=>l.tag==='ia');const med=a.filter(l=>l.tag==='medicao');
+  const cortes=c(/TRILHA ENCERRADA/)+c(/SINAL ZERADO/)+c(/trilha MUDA/);
+  const lns=['Linhas: '+a.length+' · aparelhos: '+[...new Set(a.map(l=>l.disp))].join(', '),
+   'Cortes do microfone (trilha encerrada/muda/sinal zerado): '+cortes+(cortes?'  ← ver linhas [mic]':''),
+   'Tela do sensor saiu de primeiro plano: '+c(/^hidden/)+' vez(es)',
+   'Reconhecimento de fala: '+falas.length+' fala(s) final(is); erros de SR: '+a.filter(l=>/erro /.test(l.msg)&&/^(sr|pc-sr)$/.test(l.tag)).length,
+   'IA: '+ia.filter(l=>/^ok/.test(l.msg)).length+' resposta(s) ok, '+ia.filter(l=>/^ERRO/.test(l.msg)).length+' erro(s)'+(ia.filter(l=>/^ERRO/.test(l.msg)).length?' ← ver linhas [ia]':''),
+   'Medições "só medir": '+med.length];
+  falas.slice(-8).forEach(l=>lns.push('  fala: '+l.msg.slice(0,160)));med.slice(-3).forEach(l=>lns.push('  medição: '+l.msg.slice(0,200)));return lns.join('\n')}
+function mostra(){let a=LN.slice();const d=$('dv').value;if(d)a=a.filter(l=>l.disp===d);
+  if($('flt').value==='ult'){let i=-1;a.forEach((l,k)=>{if(/iniciar (conversa|medida)|cmd (conversa|medida)/.test(l.msg)||/iniciando/.test(l.msg)&&l.tag==='pc-sr')i=k});
+    if(i<0)a=[];else{const t0=a[i].ts-15000;a=a.filter(l=>l.ts>=t0)}}
+  const r=resumo(a);$('res').textContent=r;
+  $('ta').value='=== DIAGNÓSTICO ELAYON ===\nGerado: '+new Date().toLocaleString('pt-BR',{timeZone:'America/Manaus'})+'\n'+r+'\n---\n'+a.map(l=>hh(l.ts)+' ['+l.disp+' '+l.pagina.replace('/','').replace('.html','')+'] '+l.tag+': '+l.msg).join('\n');$('ta').scrollTop=1e9}
+async function carrega(){try{const {data,error}=await sb.rpc('diag_listar',{p_minutos:+$('per').value,p_limite:2500});if(error)throw error;
+  LN=(data||[]).map(l=>({...l,ts:new Date(l.ts).getTime()})).sort((x,y)=>x.ts-y.ts);
+  const sel=$('dv'),cur=sel.value;sel.innerHTML='<option value="">Todos os aparelhos</option>'+[...new Set(LN.map(l=>l.disp))].map(x=>'<option>'+x.replace(/</g,'&lt;')+'</option>').join('');sel.value=cur;
+  $('st').textContent='atualizado '+hh(Date.now()).slice(0,8);mostra()}catch(e){$('res').textContent='Não consegui ler o diagnóstico: '+(e.message||e)+'\n(Rode o SQL da seção 82 no Supabase, se ainda não rodou.)'}}
+$('at').onclick=carrega;$('per').onchange=carrega;$('flt').onchange=mostra;$('dv').onchange=mostra;
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('ta').value)}catch(e){$('ta').select();document.execCommand('copy')}$('cp').textContent='✔ Copiado';setTimeout(()=>$('cp').textContent='📄 Copiar tudo',1500)};
+$('lp').onclick=async()=>{if(!confirm('Apagar todo o diagnóstico guardado desta conta?'))return;await sb.rpc('diag_limpar');carrega()};
+(async()=>{try{await eu()}catch(e){return}carrega();setInterval(carrega,10000)})();
+</script></body></html>

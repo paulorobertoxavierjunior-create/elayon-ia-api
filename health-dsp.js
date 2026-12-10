@@ -59,6 +59,7 @@ function analisarSessao(tk){
     f0:est(V.map(k=>k.f0)),db:est(V.map(k=>k.db)),jit:est(V.map(k=>k.jit)),shim:est(V.map(k=>k.shim)),hnr:est(V.map(k=>k.hnr)),cpp:est(V.map(k=>k.cpp)),cent:est(V.map(k=>k.cent)),
     grbas_est:{G:m('G'),R:m('Rr'),B:m('B'),A:m('As'),S:m('S')},fluxo_proxy:m('flow'),contato_proxy:m('cq'),piso_ruido_dbfs:r(med(tk.map(k=>k.floor)),0),
     retomadas:ret.slice(0,12),por_s:{f0:sec.map(s=>Math.round(s.f0)),db:sec.map(s=>r(s.db)),hnr:sec.map(s=>r(s.hnr)),jit:sec.map(s=>r(s.jit,2))},d_db_por_s:sec.map((s,i)=>i?r(s.db-sec[i-1].db):0)};
+  const vozS=V.length/20,zero=e=>!e||(e.min===0&&e.max===0);res.voz_s=r(vozS,1);res.jit_ok=vozS>=1.5&&!zero(res.jit);res.shim_ok=vozS>=1.5&&!zero(res.shim);res.espec_ok=vozS>=3;
   return{res,sec,ret}
 }
 function espectroide(tk,sec,ret,dur){
@@ -119,7 +120,8 @@ function qualidade(tk){
   if(sn<10)up(2,`relação sinal-ruído baixa (~${sn.toFixed(0)} dB)`);else if(sn<15)up(1,`ruído moderado (SNR~ ${sn.toFixed(0)} dB)`);
   if(clip>.02)up(1,`saturação do microfone em ${(clip*100).toFixed(0)}% do tempo`);
   if(n&&at.length/n<.2)up(2,'pouca fala detectada');
-  return{nivel:['boa','atenção','insuficiente'][nv],snr:+sn.toFixed(1),clip:+(clip*100).toFixed(1),motivos:mot,criterio:'critérios internos do Elayon, ainda sem validação publicada'}
+  if(sn>60)up(1,'relação sinal-ruído acima do que um microfone de celular costuma medir: estimativa limitada');
+  return{nivel:['boa','atenção','insuficiente'][nv],snr:+sn.toFixed(1),snr_lim:sn>60,clip:+(clip*100).toFixed(1),motivos:mot,criterio:'critérios internos do Elayon, ainda sem validação publicada'}
 }
 
 /* Linha do tempo: janelas de w s, comparadas com o PRÓPRIO áudio (mediana e MAD). Sinalizações são hipóteses de observação, não achados. */

@@ -26,7 +26,7 @@ small{color:var(--m)}#esc{position:fixed;inset:0;background:#000;display:none;z-
 <script src="elx-log.js"></script><script src="health-core.js"></script>
 <script>
 const DEV=(()=>{try{let d=localStorage.getItem('elx_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('elx_dev',d)}return d}catch(e){return 'x'+Math.random().toString(36).slice(2,8)}})();
-let U=null,AC,ST=null,AN,TM=0,WL=null,T0=0,disp='aux',fila=[],hadVoz=false,LIVE=null,lastDb=-120,lastF0=null,lastVoz=0,lastPiso=-120,FQ=null,HB=0,ESTADO='off',SRo=null,mutado=false,semMed=false,UT={db:[],f0:[],v:0,n:0};
+let U=null,AC,ST=null,SAUDE=null,zer=0,AN,TM=0,WL=null,T0=0,disp='aux',fila=[],hadVoz=false,LIVE=null,lastDb=-120,lastF0=null,lastVoz=0,lastPiso=-120,FQ=null,HB=0,ESTADO='off',SRo=null,mutado=false,semMed=false,UT={db:[],f0:[],v:0,n:0};
 const BUF=new Float32Array(2048);let hist=[],jan=null,sil=0,vozAntes=false;
 const novaJan=()=>({n:0,v:0,db:0,f0:[],paus:[],piso:0});
 function f0de(buf,sr){const n=buf.length,mn=Math.floor(sr/400),mx=Math.floor(sr/70);let e0=0;for(let i=0;i<n-mx;i++)e0+=buf[i]*buf[i];if(e0<1e-9)return null;
@@ -54,24 +54,28 @@ function envLive(){if(!ST||!AN)return;envBc('t',{db:+lastDb.toFixed(1),piso:+las
 async function hb(){let bat=null;try{const b=await navigator.getBattery();bat=Math.round(b.level*100)}catch(e){}envBc('status',{estado:ESTADO,bat,semMed})}
 function ui(){const r=ESTADO==='pronto';$('ti').textContent=ESTADO==='pronto'?'PRONTO · microfone desligado':ESTADO==='conversa'?'OUVINDO PARA O PC':ESTADO==='medida'?'ESCUTANDO':'';$('dt').className='dot'+(r?' v':'')}
 async function wl(){try{WL=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ESTADO!=='off')wl()});
+document.addEventListener('visibilitychange',()=>{ELOG('tela',document.visibilityState+' (estado '+ESTADO+')');if(document.visibilityState==='visible'&&ESTADO!=='off')wl();if(document.visibilityState==='hidden'&&(ESTADO==='conversa'||ESTADO==='medida'))envBc('erro',{msg:'A tela do sensor saiu de primeiro plano. O Android pausa o microfone: deixe a página do sensor aberta, em outro aparelho ou outra janela.'})});
 /* ---- microfone ---- */
 async function ligaMic(){if(ST)return true;try{ST=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});ELOG('mic','ligado')}catch(e){ELOG('mic','ERRO '+e.name+' '+e.message);$('er').textContent='Libere o microfone no navegador e tente de novo.';return false}
   AC=new (window.AudioContext||window.webkitAudioContext)();try{await AC.resume()}catch(e){}AN=AC.createAnalyser();AN.fftSize=2048;AC.createMediaStreamSource(ST).connect(AN);
+  const tr=ST.getAudioTracks()[0];if(tr){tr.onended=()=>ELOG('mic','TRILHA ENCERRADA pelo sistema (estado '+ESTADO+')');tr.onmute=()=>ELOG('mic','trilha MUDA (mute)');tr.onunmute=()=>ELOG('mic','trilha voltou (unmute)')}
+  AC.onstatechange=()=>ELOG('mic','AudioContext '+AC.state);zer=0;clearInterval(SAUDE);
+  SAUDE=setInterval(()=>{const t=ST&&ST.getAudioTracks()[0];zer=lastDb<=-150?zer+1:0;ELOG('mic','saude trilha='+(t?t.readyState:'?')+' muda='+(t?t.muted:'?')+' ctx='+(AC?AC.state:'?')+' db='+lastDb.toFixed(0)+(zer>=2?' SINAL ZERADO (possivel corte)':''));if(zer===2)envBc('erro',{msg:'O microfone do sensor parou de entregar som (sinal zerado). Possível corte do Android.'})},5000);
   hist=[];jan=novaJan();sil=0;hadVoz=false;UT={db:[],f0:[],v:0,n:0};T0=Date.now();TM=setInterval(tick,100);FQ=setInterval(envLive,250);return true}
-function desligaMic(){clearInterval(TM);clearInterval(FQ);try{ST&&ST.getTracks().forEach(t=>t.stop())}catch(e){}ST=null;try{AC&&AC.close()}catch(e){}AN=null;$('bar').firstElementChild.style.width='0'}
+function desligaMic(){clearInterval(SAUDE);clearInterval(TM);clearInterval(FQ);try{ST&&ST.getTracks().forEach(t=>t.stop())}catch(e){}ST=null;try{AC&&AC.state!=='closed'&&AC.close().catch(()=>{})}catch(e){}AN=null;$('bar').firstElementChild.style.width='0'}
 /* ---- reconhecimento de fala para o PC ---- */
 function srIni(){ELOG('sr','iniciando');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){envBc('erro',{msg:'Este navegador não transcreve a voz. Abra no Chrome.'});return}
   const r=new SR();SRo=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;
-  r.onresult=e=>{if(mutado)return;for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript.trim();if(!t)continue;
+  r.onresult=e=>{if(!r._i){r._i=1;clearTimeout(r._w);ELOG('sr','primeiro resultado parcial')}if(mutado)return;for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript.trim();if(!t)continue;
     if(x.isFinal){ELOG('sr','final "'+t+'"');$('tx').textContent=t;const m={db:UT.db.length?+(UT.db.reduce((a,b)=>a+b,0)/UT.db.length).toFixed(1):null,f0:UT.f0.length>3?Math.round(med(UT.f0)):null,voz:UT.n?+(UT.v/UT.n).toFixed(2):null,piso:+lastPiso.toFixed(1)};UT={db:[],f0:[],v:0,n:0};envBc('fala',{texto:t,m:semMed?null:m})}
     else{$('tx').textContent=t+' …';envBc('interim',{texto:t})}}};
   r.onerror=e=>{ELOG('sr','erro '+e.error);if(e.error==='audio-capture'&&ST){desligaMic();semMed=true;try{r.stop()}catch(x){}return}if(e.error==='not-allowed')envBc('erro',{msg:'Libere o microfone no navegador do celular.'})};
+  r._w=setTimeout(()=>{if(!r._i&&ESTADO==='conversa'){ELOG('sr','sem resultado em 12 s');envBc('erro',{msg:'Nada transcrito em 12 s. Vogais e sons sem palavras não viram texto. Para medir sem texto, use “Só medir”.'})}},12000);
   r.onend=()=>{ELOG('sr','terminou (estado '+ESTADO+')');if(ESTADO==='conversa'){try{r.start()}catch(e){}}};try{r.start()}catch(e){}}
-async function iniciaConversa(){ELOG('estado','iniciar conversa');if(ESTADO==='conversa')return;semMed=false;mutado=false;const ok=await ligaMic();ESTADO='conversa';ui();srIni();hb()}
-async function iniciaMedida(){const ok=await ligaMic();if(!ok)return;ESTADO='medida';ui()}
+async function iniciaConversa(so){ELOG('estado','iniciar conversa'+(so?' (só mede; o PC transcreve)':' (celular transcreve)'));if(ESTADO==='conversa')return;semMed=false;mutado=false;const ok=await ligaMic();if(!ok){envBc('erro',{msg:'O celular não liberou o microfone.'});return}ESTADO='conversa';ui();if(!so)srIni();else $('tx').textContent='Medindo para o PC (o PC transcreve)…';hb()}
+async function iniciaMedida(){ELOG('estado','iniciar medida');const ok=await ligaMic();if(!ok){envBc('erro',{msg:'O celular não liberou o microfone.'});return}ESTADO='medida';ui();hb()}
 function paraTudo(volta){ELOG('estado','parar (volta '+volta+')');try{if(SRo){SRo.onend=null;SRo.stop()}}catch(e){}SRo=null;desligaMic();ESTADO=volta?'pronto':'off';ui();hb()}
-function cmd(c){ELOG('pc>cel','cmd '+c.cmd+' (estado '+ESTADO+')');if(ESTADO==='off')return;if(c.cmd==='conversa')iniciaConversa();else if(c.cmd==='medida')iniciaMedida();else if(c.cmd==='parar')paraTudo(true);else if(c.cmd==='mudo')mutado=true;else if(c.cmd==='voz')mutado=false}
+function cmd(c){ELOG('pc>cel','cmd '+c.cmd+' (estado '+ESTADO+')');if(ESTADO==='off')return;if(c.cmd==='conversa')iniciaConversa(!!c.so);else if(c.cmd==='medida')iniciaMedida();else if(c.cmd==='parar')paraTudo(true);else if(c.cmd==='mudo')mutado=true;else if(c.cmd==='voz')mutado=false}
 async function arma(){$('er').textContent='';disp=($('nm').value.trim()||(/Mobi|Android/i.test(navigator.userAgent)?'celular':'pc')).slice(0,30);try{localStorage.setItem('elx_aux_nome',disp)}catch(e){}
   if(!LIVE)abreLive(true);wl();clearInterval(HB);HB=setInterval(hb,3000);$('ini').style.display='none';$('on').style.display='grid'}
 $('pr').onclick=async()=>{await arma();ESTADO='pronto';ui();$('tx').textContent='Pronto. Aguardando o PC…';hb();
