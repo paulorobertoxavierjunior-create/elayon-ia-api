@@ -20,7 +20,7 @@ body.mini{padding:6px}body.mini h1{font-size:14px}body.mini .g{grid-template-col
 </div>
 <div class="top rod"><small>Medidas ao vivo, últimos 60 s. Mede e descreve; não diagnostica. Nenhum áudio é enviado.</small><span><button id="pp">🪟 Flutuar</button> <button id="lp">🗑️ Apagar meus eventos</button> <a href="escuta.html" style="color:var(--m);font-size:12px">escutar neste aparelho</a></span></div>
 </div>
-<script src="health-core.js"></script>
+<script src="elx-log.js"></script><script src="health-core.js"></script>
 <script>
 const DEV=(()=>{try{let d=localStorage.getItem('elx_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('elx_dev',d)}return d}catch(e){return 'x'}})();let lockId=null,lockT=0,PIP=null;
 let U=null,P=[],ultT=0,ultSp=new Array(24).fill(0),disp='';const MAXP=240;

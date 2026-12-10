@@ -97,7 +97,7 @@ body.limpo.grafs #cGraf{display:block!important}
 <div id="lz" style="display:grid;gap:8px"></div><button class="b g" id="bVol">📤 Enviar minhas falas</button><p class="hint" id="mVol"></p></div>
 <p style="text-align:center"><a href="termos.html" style="color:var(--a);font-weight:700;font-size:11px">Termos</a> · <a href="privacidade.html" style="color:var(--a);font-weight:700;font-size:11px">Privacidade</a></p>
 </div>
-<script src="elayon-legal.js"></script><script src="health-core.js"></script><script src="health-dsp.js"></script><script src="vibes8.js"></script><script src="espaco-comum.js"></script>
+<script src="elayon-legal.js"></script><script src="elx-log.js"></script><script src="health-core.js"></script><script src="health-dsp.js"></script><script src="vibes8.js"></script><script src="espaco-comum.js"></script>
 <script>
 let U=null,ME={},V=null,rec=null,cur=EX[0],treinos=[],ativo=null,modo='live',ultimo=null,hist=[],timer=0,TK='';
 const MAXS=90,fm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -190,7 +190,7 @@ async function iaResponde(texto,l){
   catch(e){hist.pop();w.remove();const q=/quota|429|exhausted|rate.?limit/i.test(e.message);chatAdd('ia',/Configure a chave/.test(e.message)?'A IA não está configurada. Toque em Status e cole a sua chave.':q?'Acabaram os créditos da sua IA. Toque em Status e troque a chave.':'A IA não respondeu agora. Tente de novo em instantes.');if(q||/Configure a chave/.test(e.message)){try{$('bSt').click()}catch(x){}}return''}
   w.remove();chatAdd('ia',t);try{sb.rpc('debitar_tokens',{qtd:Math.max(1,Math.round(aiCall.tok||1)),motivo:'ia_conversa'}).then(()=>{},()=>{})}catch(e){}if($('chV').checked)falar(t);return t}
 const nome=()=>(ME&&ME.nome)||(U&&U.email||'').split('@')[0]||'amigo';
-async function cmdVoz(t){try{const {data,error}=await sb.rpc('paulo_comando',{p_frase:t});if(error||!data||data.acao==='desconhecido'||data.acao==='vazio')return false;chatAdd('ia',data.fala);tarefas();return true}catch(e){return false}}
+async function cmdVoz(t){try{const {data,error}=await sb.rpc('paulo_comando',{p_frase:t});ELOG('rpc','paulo_comando '+(error?'ERRO '+error.message:JSON.stringify(data)));if(error||!data||data.acao==='desconhecido'||data.acao==='vazio')return false;chatAdd('ia',data.fala);tarefas();return true}catch(e){return false}}
 async function conversa(t){VOCE=t;chatAdd('u',t);try{sb.rpc('fala_salvar',{p_texto:t,p_origem:'voz'}).then(()=>{},()=>{})}catch(e){}const a=avisoEmergencia(t);if(a)av2(a);if(await cmdVoz(t))return;await iaResponde(t)}
 $('env').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';conversa(t)};$('txt').onkeydown=e=>{if(e.key==='Enter')$('env').click()};
 $('bFim').onclick=async()=>{
@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded',()=>{});
 
 /* ===== Modo Paulo: tarefas por voz, avisos, Tasker, portal ===== */
 let TAR=[];const fq=q=>{if(!q)return 'sem data';const d=new Date(q);return d.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Manaus'})};
-async function tarefas(){try{const {data,error}=await sb.rpc('paulo_tarefas');if(error)throw error;TAR=data||[]}catch(e){return}
+async function tarefas(){try{const {data,error}=await sb.rpc('paulo_tarefas');if(error){ELOG('rpc','paulo_tarefas ERRO '+error.message);throw error}TAR=data||[]}catch(e){return}
   const pend=TAR.filter(x=>x.status==='pendente');$('tarLs').innerHTML=pend.length?pend.map((x,i)=>`<div class="ex"><div><b>${i+1}. ${esc(x.texto)}</b><br><small>${esc(fq(x.quando))}</small></div><span><button class="b g sm" data-a="feita" data-i="${x.id}">✔</button> <button class="b g sm" data-a="cancelada" data-i="${x.id}">✖</button></span></div>`).join(''):'<small>Nenhuma tarefa pendente.</small>'}
 $('tarLs').onclick=async e=>{const b=e.target.closest('button[data-i]');if(!b)return;const a=b.dataset.a;await sb.from('tarefas_paulo').update({status:a,concluida_em:a==='feita'?new Date().toISOString():null,atualizado_em:new Date().toISOString()}).eq('id',b.dataset.i);tarefas()};
 $('tarAt').onclick=tarefas;
@@ -401,7 +401,7 @@ $('tkG').onclick=async()=>{try{const {data,error}=await sb.rpc('tasker_chave_ger
 $('tkR').onclick=async()=>{try{await sb.rpc('tasker_chave_revogar');$('tkT').style.display='none';$('tkT').value='';$('tkM').textContent='Chave revogada.'}catch(e){$('tkM').textContent='Não consegui revogar.'}};
 
 let CFR=null,CFT=0;
-async function conferencia(){try{const {data,error}=await sb.rpc('conferencia_agora');if(error||!data)return;const el=$('cfT');if(!data.n){el.textContent='Ligue a escuta auxiliar para comparar.';CFR=null;return}
+async function conferencia(){try{const {data,error}=await sb.rpc('conferencia_agora');if(error){ELOG('rpc','conferencia_agora ERRO '+error.message);return}if(!data)return;const el=$('cfT');if(!data.n){el.textContent='Ligue a escuta auxiliar para comparar.';CFR=null;return}
   const ic=data.relacao==='coincide'?'🟢':data.relacao==='proximo'?'🟡':data.relacao?'⚪':'';el.textContent=(ic?ic+' ':'')+data.fala+(data.f0_agora&&data.f0_base?` (tom ${data.f0_agora} Hz; seu padrão ${data.f0_base} Hz)`:'');
   if((data.relacao==='coincide'||data.relacao==='proximo')&&CFR!==data.relacao&&Date.now()-CFT>120000){CFT=Date.now();chatAdd('ia',data.fala)}CFR=data.relacao}catch(e){}}
 setInterval(()=>{if(U&&document.visibilityState==='visible')conferencia()},12000);

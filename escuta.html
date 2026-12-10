@@ -23,7 +23,7 @@ small{color:var(--m)}#esc{position:fixed;inset:0;background:#000;display:none;z-
 <button class="b g" id="dk">🌑 Tela escura (economiza bateria)</button><button class="b" id="stop">⏹ Parar e desligar o microfone</button>
 <small>Mantenha na tomada e com esta tela aberta. Se o Android suspender a página, o PC mostra “celular offline”.</small></div>
 <div id="esc">🔴 sensor ativo · toque para voltar</div>
-<script src="health-core.js"></script>
+<script src="elx-log.js"></script><script src="health-core.js"></script>
 <script>
 const DEV=(()=>{try{let d=localStorage.getItem('elx_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('elx_dev',d)}return d}catch(e){return 'x'+Math.random().toString(36).slice(2,8)}})();
 let U=null,AC,ST=null,AN,TM=0,WL=null,T0=0,disp='aux',fila=[],hadVoz=false,LIVE=null,lastDb=-120,lastF0=null,lastVoz=0,lastPiso=-120,FQ=null,HB=0,ESTADO='off',SRo=null,mutado=false,semMed=false,UT={db:[],f0:[],v:0,n:0};
@@ -43,12 +43,12 @@ async function envia(){const j=jan;jan=novaJan();
   const d={db:+(j.db/j.n).toFixed(1),piso:+(j.piso/j.n).toFixed(1),voz:+(j.v/j.n).toFixed(2),sil:+(1-j.v/j.n).toFixed(2),f0:j.f0.length>3?Math.round(med(j.f0)):null,pausas:j.paus.length,pausa_med:j.paus.length?+(j.paus.reduce((a,b)=>a+b,0)/j.paus.length).toFixed(1):0,pausa_max:j.paus.length?Math.max(...j.paus):0,dur:5};
   $('st').textContent=`ruído de fundo ${d.piso} dB · voz ${Math.round(d.voz*100)}% · pausas ${d.pausas}`;
   fila.push(d);if(fila.length>6)fila.shift();await vaza()}
-async function vaza(){while(fila.length){const d=fila[0];try{const {error}=await sb.rpc('escuta_evento',{p_disp:disp,p_tipo:'janela',p_dados:d});if(error)throw error;fila.shift()}catch(e){const m=String(e.message||e);if(/consentimento/.test(m))$('st').textContent='Falta o consentimento do microfone: abra o Elayon Health e aceite no portal.';else $('st').textContent='Sem conexão. Tentando de novo…';return}}}
+async function vaza(){while(fila.length){const d=fila[0];try{const {error}=await sb.rpc('escuta_evento',{p_disp:disp,p_tipo:'janela',p_dados:d});if(error)throw error;fila.shift()}catch(e){const m=String(e.message||e);ELOG('rpc','escuta_evento ERRO '+m);if(/consentimento/.test(m))$('st').textContent='Falta o consentimento do microfone: abra o Elayon Health e aceite no portal.';else $('st').textContent='Sem conexão. Tentando de novo…';return}}}
 /* ---- canal ao vivo (bidirecional com o PC) ---- */
 function envBc(ev,payload){try{LIVE&&LIVE.send({type:'broadcast',event:ev,payload:{...payload,id:DEV,d:disp,t:Date.now()}})}catch(e){}}
 function abreLive(priv){try{LIVE=sb.channel('live:'+U.id,{config:{private:priv,broadcast:{self:false}}});
   LIVE.on('broadcast',{event:'cmd'},m=>cmd(m.payload||{}));
-  LIVE.subscribe(st=>{if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&priv){try{sb.removeChannel(LIVE)}catch(e){}abreLive(false)}})}catch(e){}}
+  LIVE.subscribe(st=>{ELOG('canal',(priv?'privado ':'publico ')+st);if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&priv){try{sb.removeChannel(LIVE)}catch(e){}abreLive(false)}})}catch(e){}}
 function bandas(){const b=new Uint8Array(AN.frequencyBinCount);AN.getByteFrequencyData(b);const sr=AC.sampleRate,N=24,out=[];const lo=80,hi=Math.min(8000,sr/2);for(let k=0;k<N;k++){const f1=lo*Math.pow(hi/lo,k/N),f2=lo*Math.pow(hi/lo,(k+1)/N);let i1=Math.floor(f1/(sr/2)*b.length),i2=Math.max(i1+1,Math.ceil(f2/(sr/2)*b.length)),m=0;for(let i=i1;i<i2&&i<b.length;i++)m=Math.max(m,b[i]);out.push(m)}return out}
 function envLive(){if(!ST||!AN)return;envBc('t',{db:+lastDb.toFixed(1),piso:+lastPiso.toFixed(1),f0:lastF0?Math.round(lastF0):null,v:lastVoz,sp:bandas()})}
 async function hb(){let bat=null;try{const b=await navigator.getBattery();bat=Math.round(b.level*100)}catch(e){}envBc('status',{estado:ESTADO,bat,semMed})}
@@ -56,22 +56,22 @@ function ui(){const r=ESTADO==='pronto';$('ti').textContent=ESTADO==='pronto'?'P
 async function wl(){try{WL=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ESTADO!=='off')wl()});
 /* ---- microfone ---- */
-async function ligaMic(){if(ST)return true;try{ST=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){$('er').textContent='Libere o microfone no navegador e tente de novo.';return false}
+async function ligaMic(){if(ST)return true;try{ST=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});ELOG('mic','ligado')}catch(e){ELOG('mic','ERRO '+e.name+' '+e.message);$('er').textContent='Libere o microfone no navegador e tente de novo.';return false}
   AC=new (window.AudioContext||window.webkitAudioContext)();try{await AC.resume()}catch(e){}AN=AC.createAnalyser();AN.fftSize=2048;AC.createMediaStreamSource(ST).connect(AN);
   hist=[];jan=novaJan();sil=0;hadVoz=false;UT={db:[],f0:[],v:0,n:0};T0=Date.now();TM=setInterval(tick,100);FQ=setInterval(envLive,250);return true}
 function desligaMic(){clearInterval(TM);clearInterval(FQ);try{ST&&ST.getTracks().forEach(t=>t.stop())}catch(e){}ST=null;try{AC&&AC.close()}catch(e){}AN=null;$('bar').firstElementChild.style.width='0'}
 /* ---- reconhecimento de fala para o PC ---- */
-function srIni(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){envBc('erro',{msg:'Este navegador não transcreve a voz. Abra no Chrome.'});return}
+function srIni(){ELOG('sr','iniciando');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){envBc('erro',{msg:'Este navegador não transcreve a voz. Abra no Chrome.'});return}
   const r=new SR();SRo=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;
   r.onresult=e=>{if(mutado)return;for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript.trim();if(!t)continue;
-    if(x.isFinal){$('tx').textContent=t;const m={db:UT.db.length?+(UT.db.reduce((a,b)=>a+b,0)/UT.db.length).toFixed(1):null,f0:UT.f0.length>3?Math.round(med(UT.f0)):null,voz:UT.n?+(UT.v/UT.n).toFixed(2):null,piso:+lastPiso.toFixed(1)};UT={db:[],f0:[],v:0,n:0};envBc('fala',{texto:t,m:semMed?null:m})}
+    if(x.isFinal){ELOG('sr','final "'+t+'"');$('tx').textContent=t;const m={db:UT.db.length?+(UT.db.reduce((a,b)=>a+b,0)/UT.db.length).toFixed(1):null,f0:UT.f0.length>3?Math.round(med(UT.f0)):null,voz:UT.n?+(UT.v/UT.n).toFixed(2):null,piso:+lastPiso.toFixed(1)};UT={db:[],f0:[],v:0,n:0};envBc('fala',{texto:t,m:semMed?null:m})}
     else{$('tx').textContent=t+' …';envBc('interim',{texto:t})}}};
-  r.onerror=e=>{if(e.error==='audio-capture'&&ST){desligaMic();semMed=true;try{r.stop()}catch(x){}return}if(e.error==='not-allowed')envBc('erro',{msg:'Libere o microfone no navegador do celular.'})};
-  r.onend=()=>{if(ESTADO==='conversa'){try{r.start()}catch(e){}}};try{r.start()}catch(e){}}
-async function iniciaConversa(){if(ESTADO==='conversa')return;semMed=false;mutado=false;const ok=await ligaMic();ESTADO='conversa';ui();srIni();hb()}
+  r.onerror=e=>{ELOG('sr','erro '+e.error);if(e.error==='audio-capture'&&ST){desligaMic();semMed=true;try{r.stop()}catch(x){}return}if(e.error==='not-allowed')envBc('erro',{msg:'Libere o microfone no navegador do celular.'})};
+  r.onend=()=>{ELOG('sr','terminou (estado '+ESTADO+')');if(ESTADO==='conversa'){try{r.start()}catch(e){}}};try{r.start()}catch(e){}}
+async function iniciaConversa(){ELOG('estado','iniciar conversa');if(ESTADO==='conversa')return;semMed=false;mutado=false;const ok=await ligaMic();ESTADO='conversa';ui();srIni();hb()}
 async function iniciaMedida(){const ok=await ligaMic();if(!ok)return;ESTADO='medida';ui()}
-function paraTudo(volta){try{if(SRo){SRo.onend=null;SRo.stop()}}catch(e){}SRo=null;desligaMic();ESTADO=volta?'pronto':'off';ui();hb()}
-function cmd(c){if(ESTADO==='off')return;if(c.cmd==='conversa')iniciaConversa();else if(c.cmd==='medida')iniciaMedida();else if(c.cmd==='parar')paraTudo(true);else if(c.cmd==='mudo')mutado=true;else if(c.cmd==='voz')mutado=false}
+function paraTudo(volta){ELOG('estado','parar (volta '+volta+')');try{if(SRo){SRo.onend=null;SRo.stop()}}catch(e){}SRo=null;desligaMic();ESTADO=volta?'pronto':'off';ui();hb()}
+function cmd(c){ELOG('pc>cel','cmd '+c.cmd+' (estado '+ESTADO+')');if(ESTADO==='off')return;if(c.cmd==='conversa')iniciaConversa();else if(c.cmd==='medida')iniciaMedida();else if(c.cmd==='parar')paraTudo(true);else if(c.cmd==='mudo')mutado=true;else if(c.cmd==='voz')mutado=false}
 async function arma(){$('er').textContent='';disp=($('nm').value.trim()||(/Mobi|Android/i.test(navigator.userAgent)?'celular':'pc')).slice(0,30);try{localStorage.setItem('elx_aux_nome',disp)}catch(e){}
   if(!LIVE)abreLive(true);wl();clearInterval(HB);HB=setInterval(hb,3000);$('ini').style.display='none';$('on').style.display='grid'}
 $('pr').onclick=async()=>{await arma();ESTADO='pronto';ui();$('tx').textContent='Pronto. Aguardando o PC…';hb();
