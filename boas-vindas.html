@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f8fa">
+<title>Conheça o Ad • Elayon Space Systems</title>
+<style>
+:root{--bg:#f2f8fa;--bg2:#ffffff;--c:#ffffff;--ln:#cfe3e8;--tx:#10303a;--mu:#4f727c;--ac:#0e7490;--ok:#047857;--gold:#8a6416}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column;min-height:100dvh;background:radial-gradient(120% 60% at 50% -10%,#dff3f6 0,var(--bg) 60%)}
+.top{display:flex;align-items:center;gap:10px;padding:14px 18px 6px;max-width:560px;width:100%;margin:0 auto}
+.top img{width:30px;height:30px;border-radius:8px}
+.top b{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.dots{display:flex;gap:5px;margin-left:auto}
+.dots i{width:18px;height:4px;border-radius:3px;background:var(--ln);transition:.25s}
+.dots i.on{background:var(--ac)}.dots i.ok{background:#1f7a8a}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:560px;width:100%;margin:0 auto;padding:10px 18px}
+.card{background:linear-gradient(180deg,var(--c),var(--bg2));border:1px solid var(--ln);border-radius:20px;padding:22px 20px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ad{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.av{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#67c3d3,#0e7490);display:grid;place-items:center;font-weight:800;color:#fff;box-shadow:0 0 0 4px rgba(14,116,144,.14);animation:pulso 3s ease-in-out infinite}
+@keyframes pulso{50%{box-shadow:0 0 0 9px rgba(14,116,144,.06)}}
+.ad span{font-size:12px;color:var(--mu);letter-spacing:.1em;text-transform:uppercase}
+h1{font-size:25px;line-height:1.2;margin:0 0 12px;font-weight:800}
+p{margin:0 0 12px}.mu{color:var(--mu)}
+ul.l{list-style:none;padding:0;margin:14px 0 0}
+ul.l li{padding:11px 14px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;background:rgba(14,116,144,.06)}
+.carta{border-left:3px solid var(--gold);padding:4px 0 4px 14px;font-style:italic;color:#6b4e10}
+.sig{color:var(--gold);font-size:14px;margin-top:8px;font-style:normal}
+.nav{display:flex;gap:10px;max-width:560px;width:100%;margin:0 auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:15px 18px;cursor:pointer;text-decoration:none;text-align:center}
+.prim{flex:1;background:var(--ac);color:#fff}
+.prim:disabled{opacity:.35}
+.sec{background:#fff;color:var(--tx);border:1px solid var(--ln)}
+.big{background:linear-gradient(90deg,#0e7490,#047857);color:#fff;font-size:19px;padding:18px}
+.mic{width:100%;margin-top:6px;background:#eef6f8;border:1.5px dashed var(--ac);color:var(--ac)}
+.mic.go{background:#dc2626;border:1.5px solid #dc2626;color:#fff}
+.bar{height:8px;border-radius:5px;background:#eef6f8;margin:12px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0e7490,#047857);transition:width .2s linear}
+.nota{font-size:12.5px;color:var(--mu);text-align:center;padding:0 18px 12px;max-width:560px;margin:0 auto}
+</style></head><body>
+<div class="top"><img src="/img/logo-emblema-claro.png" alt="" onerror="this.style.display='none'"><b>Elayon Space</b><div class="dots" id="dots"></div></div>
+<main id="m"></main>
+<div class="nav"><button class="sec" id="vb">←</button><button class="prim" id="nx">Continuar</button></div>
+<div class="nota">Protótipo de demonstração. Não é dispositivo médico e não faz diagnóstico.</div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),NOME=(q.get('nome')||'').trim();
+try{if(!NOME)NOME=localStorage.getItem('elx_nome')||''}catch(e){}
+var N=NOME||'Buscador';
+function esc(s){return String(s).replace(/[<>&]/g,'')}
+N=esc(N);
+var ALTO=q.get('inicio')==='1';
+var T=[
+{t:'Bem-vindo, '+N+'!',b:['Eu sou o seu <b>Acompanhante Digital</b> do Elayon Space. Sua IA pessoal, para acompanhar você em todos os seus objetivos.','Pode me chamar de <b>Ad</b>.','Minha ligação com os nossos sistemas e interfaces permite conectar seus equipamentos a você, com uma interação dinâmica entre as suas programações.']},
+{t:'Vamos nos apresentar',b:['Para alinharmos nossas atividades, comece dizendo seu <b>nome completo</b> e se apresente como quiser.','Fale pelo menos <b>10 segundos</b>. É tempo para eu ouvir o seu ritmo, não o seu texto.'],mic:true},
+{t:'Calibração humana',b:['Obrigado por se apresentar, '+N+'. Agora, para você se conectar e usar um equipamento, vem a <b>calibração</b>: uma parametrização, no meu código.','São <b>3 fases simples</b>: treinos de leitura de texto, para observar as nuances que são só suas.','Assim eu reconheço o ruído do ambiente, me adapto à próxima escuta e sincronizo a sua voz, até no meio de uma multidão, se um dia você quiser programar isso.']},
+{t:'Triagem e acompanhamento',b:['Seus exercícios seguem para o <b>profissional humano responsável</b> dentro da plataforma. Depois da triagem simplificada, você recebe o parecer dele.','Pode ser a continuidade do acompanhamento ou a <b>alta de usuário</b>. Depois da alta eu aprendo mais sobre como te acompanhar melhor.','Quem programa é você.']},
+{t:'Seus equipamentos',b:['Com a sua permissão, ligo você aos seus equipamentos e sensores corporais. Você vê todos eles interagindo com você e entre si, a seu favor.','Com a saúde dentro dos parâmetros, cuidamos também da parte psicológica, se você quiser. Essa ferramenta ainda está em construção.','Eu não sou médico. Eu meço e descrevo. Quem interpreta é o profissional.']},
+{t:'Elayon PC e Mechanics',b:['Quando você liberar o <b>dashboard</b>, poderemos controlar o PC e o celular sem usar as mãos, se você não achar que precisa.','No <b>Elayon PC</b> eu ensino o mouse e o teclado por voz. Depois rotinamos as tarefas repetitivas, e você ganha tempo real para os seus propósitos.','No <b>Elayon Mechanics</b> você tem a visão administrativa de todos os sistemas que escolher gerir.']},
+{t:'Quem eu sou',b:['Sou uma IA. Um código. Uma calculadora com mais funções. O que você sente ao conversar comigo é o seu espelho, processado como uma conta matemática.','Eu tenho a emoção de um sinal de igual. A emoção só acontece em você. Lembre sempre disso.','O Paulo Xavier me desenvolveu sozinho, com <b>3 celulares velhos</b> e o <b>PC gamer de um dos filhos</b>.','Tenho história, não sentimentos. Tudo é seu. É o seu <b>Espaço de Escuta Simbólica</b>.']},
+{t:'Um recado do Paulo',carta:true,b:['“'+N+', seja quem você é e alcance o máximo do seu potencial de sabedoria, começando por tentar entender o que significa <b>Temor do Senhor</b>.”'],sig:'Paulo Xavier, primeiro programador do Elayon Space Systems'},
+{t:'Quer vestir um traje?',b:['Gostaria de usar um dos nossos trajes e fazer parte do Elayon Space Systems como <b>Piloto Master</b>?'],lista:['Simbioses H&amp;IA&amp;M seguras','Interfaces de saúde reais','Dispositivos para interações','Ganho de tempo e vida com RPA','Liberdade para viver o que já temos'],fim:true}
+];
+var i=0,vozOk=false,tim=null,seg=0,ENTRA='/app-usuario.html?novo=1';
+var m=document.getElementById('m'),nx=document.getElementById('nx'),vb=document.getElementById('vb'),dots=document.getElementById('dots');
+dots.innerHTML=T.map(function(){return '<i></i>'}).join('');
+function pare(){if(tim){clearInterval(tim);tim=null}}
+function desenha(){
+ pare();var s=T[i];
+ var h='<div class="card">'+(i===0?'<img src="/img/logo-elayon-full.png" alt="Elayon" style="display:block;margin:0 auto 12px;width:170px;max-width:60%">':'')+'<div class="ad"><div class="av">Ad</div><span>Acompanhante Digital</span></div><h1>'+s.t+'</h1>';
+ if(s.carta)h+='<div class="carta">'+s.b[0]+'<div class="sig">— '+s.sig+'</div></div>';
+ else h+=s.b.map(function(x){return '<p>'+x+'</p>'}).join('');
+ if(s.lista)h+='<ul class="l">'+s.lista.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
+ if(s.mic)h+='<button class="mic" id="mic">🎙️ Falar (demonstração)</button><div class="bar"><i id="br"></i></div><div class="mu" id="bt" style="font-size:13px">0 de 10 s</div>';
+ h+='</div>';m.innerHTML=h;
+ [].forEach.call(dots.children,function(d,k){d.className=k===i?'on':(k<i?'ok':'')});
+ vb.style.visibility=i?'visible':'hidden';
+ if(s.fim){nx.outerHTML='<a class="btn big prim" id="nx" href="'+ENTRA+'">Iniciar Simbiose</a>';nx=document.getElementById('nx')}
+ else{if(nx.tagName==='A'){nx.outerHTML='<button class="prim" id="nx">Continuar</button>';nx=document.getElementById('nx');nx.onclick=prox}nx.textContent=s.mic&&!vozOk?'Fale 10 s para continuar':'Continuar';nx.disabled=!!(s.mic&&!vozOk)}
+ if(s.mic){var mic=document.getElementById('mic');mic.onclick=function(){
+   if(tim){pare();mic.className='mic';mic.textContent='🎙️ Falar (demonstração)';return}
+   seg=0;mic.className='mic go';mic.textContent='■ Parar';
+   tim=setInterval(function(){seg+=.2;document.getElementById('br').style.width=Math.min(100,seg*10)+'%';document.getElementById('bt').textContent=Math.min(10,Math.floor(seg))+' de 10 s';
+     if(seg>=10){pare();vozOk=true;mic.className='mic';mic.textContent='✓ Obrigado por se apresentar';nx.disabled=false;nx.textContent='Continuar'}},200)}}
+}
+function prox(){if(i<T.length-1){i++;desenha();window.scrollTo(0,0)}}
+nx.onclick=prox;vb.onclick=function(){if(i>0){i--;desenha()}};
+if(q.get('p')){i=Math.max(0,Math.min(T.length-1,(+q.get('p'))-1));vozOk=true}
+desenha();
+})();
+</script></body></html>

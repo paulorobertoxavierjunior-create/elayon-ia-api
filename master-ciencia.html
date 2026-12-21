@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f8fa"><title>A ciência por trás do Elayon • Master</title>
+<style>
+:root{--bg:#f2f8fa;--c:#fff;--ln:#cfe3e8;--tx:#10303a;--mu:#4f727c;--ac:#0e7490;--ok:#047857;--am:#8a6416}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 14px 50px}
+.w{max-width:620px;margin:0 auto}.hd{text-align:center;padding:22px 0 6px}.hd img{width:150px;max-width:50%}
+h1{font-size:23px;margin:8px 0 4px}h2{font-size:18px;margin:26px 0 8px;color:var(--ac)}h3{font-size:15px;margin:14px 0 4px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 12px;text-align:center}p{margin:0 0 10px}
+.c{background:var(--c);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:7px 6px;text-align:left;vertical-align:top}th{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.f{background:#eef6f8;border-radius:12px;padding:12px;text-align:center;font-family:Cambria,Georgia,serif;font-size:17px;margin:8px 0;overflow-x:auto}
+.p{display:inline-block;padding:2px 9px;border-radius:20px;font-weight:700;font-size:12px}.p.ok{background:#d1fae5;color:var(--ok)}.p.am{background:#fef3c7;color:#a16207}.p.co{background:#e5e7eb;color:#6b7280}
+.no{border-left:3px solid var(--am);padding:4px 0 4px 12px;color:#6b4e10;font-size:14.5px}
+.bt{display:block;text-align:center;padding:13px;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;text-decoration:none;margin:8px 0}
+small{color:var(--mu)}
+</style></head><body><div class="w">
+<div class="hd"><img src="/img/logo-elayon-full.png" alt="Elayon"><h1>A ciência por trás do Elayon</h1></div>
+<p class="sub">Para Masters. Sem código. Nível do artigo apresentado no Brain Connection Europa 2026. O núcleo proprietário segue em sigilo até o registro da patente.</p>
+
+<h2>1. A ideia em uma frase</h2>
+<div class="c"><p>O <b>tempo</b> das ações humanas é um sinal. Não só <i>o que</i> a pessoa diz ou faz, mas <i>quando</i> e <i>com que ritmo</i>. O Elayon mede esse ritmo e o entrega a quem sabe interpretá-lo. Ele não diagnostica, não decide e não lê emoção.</p></div>
+
+<h2>2. Fala, pausa, silêncio e ausência de sinal</h2>
+<div class="c"><table><tr><th>Conceito</th><th>O que é</th></tr>
+<tr><td><b>Fala</b></td><td>O som da voz organizado em palavras e sons.</td></tr>
+<tr><td><b>Pausa</b></td><td>Intervalo curto dentro da fala: respirar, procurar a palavra. Pertence à fala.</td></tr>
+<tr><td><b>Silêncio</b></td><td>Estado próprio: a pessoa está presente, o canal está aberto e ela não fala.</td></tr>
+<tr><td><b>Ausência de sinal</b></td><td>Microfone mudo, falha ou desconexão. Não é silêncio e não informa nada sobre a pessoa.</td></tr></table>
+<p style="margin-top:10px"><small>Regra de rigor: tratar uma falha de captação como silêncio seria atribuir à pessoa algo que ela não disse. O sistema separa as duas coisas.</small></p></div>
+
+<h2>3. Sinais temporais cognitivos</h2>
+<div class="c"><p>Cada ação observável vira um par: o instante e o tipo de ação.</p>
+<div class="f">e<sub>i</sub> = ( t<sub>i</sub> , a<sub>i</sub> )</div>
+<p>Dele saem grandezas simples: o <b>tempo de reação</b> (resposta menos estímulo), o <b>intervalo entre ações consecutivas</b> (Δt<sub>i</sub> = t<sub>i+1</sub> − t<sub>i</sub>), a <b>densidade de eventos</b> por janela e a <b>variância e entropia</b> dos intervalos.</p>
+<p>Essas grandezas formam um vetor de características temporais:</p>
+<div class="f">x = [ μ<sub>Δt</sub> , σ<sub>Δt</sub> , H<sub>Δt</sub> , D<sub>e</sub> , τ<sub>max</sub> , τ<sub>min</sub> , … ]</div>
+<p><small>média dos intervalos, desvio padrão, entropia temporal, densidade de eventos e extremos temporais.</small></p>
+<p>O vetor <b>não carrega o conteúdo</b> do que foi dito, só a estrutura de temporização. Por isso funciona em qualquer idioma e reduz a exposição de conteúdo sensível.</p></div>
+
+<h2>4. A camada CRS</h2>
+<div class="c"><p>A CRS (Camada de Ritmo e Sinais) é a camada que recebe eventos no tempo e entrega vetores. Formalmente, uma função dos eventos observáveis para um espaço de características:</p>
+<div class="f">CRS : E → ℝ<sup>n</sup></div>
+<p>E ela se encaixa ao lado do que já existe, ampliando o que o sistema "sente":</p>
+<div class="f">S = f ( X<sub>físico</sub> , X<sub>processo</sub> , X<sub>temporal_humano</sub> )</div>
+<p>Propriedades: observável (só precisa de carimbos de tempo), reprodutível, escalável, independente de idioma, leve o bastante para tempo real e auditável.</p></div>
+
+<h2>5. As cinco camadas, e onde cada uma mora na plataforma</h2>
+<div class="c"><table><tr><th>Camada (artigo)</th><th>No Elayon</th></tr>
+<tr><td>1. Aquisição</td><td>Celular 1 (sensor): microfone ligado direto, sem cortes. A vogal sustentada passa inteira.</td></tr>
+<tr><td>2. Pré-processamento</td><td>Piso de ruído medido no início da sessão e atualizado só quando não há voz; janelas de captura; selo de qualidade (medindo, ruidoso, ok).</td></tr>
+<tr><td>3. CRS</td><td>Medidas de ritmo e silêncio por trecho contínuo de voz. A análise completa só roda em áudios de pelo menos 10 segundos.</td></tr>
+<tr><td>4. Integração inteligente</td><td>A IA de conversação recebe o relatório da rotina e responde levando-o em conta. Chave de IA do próprio usuário.</td></tr>
+<tr><td>5. Aplicação e controle</td><td>Celular 2 (cockpit), Celular 3 (tela) e PC: dashboard, Mechanics e módulos da Área de trabalho.</td></tr></table>
+<p style="margin-top:10px"><small>Ordem, quando e quanto: o sistema pondera pelo tempo, não pelo texto.</small></p></div>
+
+<h2>6. Por que acreditamos que isso é ciência, e não adivinhação</h2>
+<div class="c"><p>O tempo como janela da mente tem mais de um século de literatura. As referências do artigo:</p>
+<table><tr><td><b>Donders (1868)</b></td><td>o tempo de resposta cresce com a complexidade da tarefa mental.</td></tr>
+<tr><td><b>Hick (1952)</b></td><td>o tempo de decisão cresce com o número de alternativas.</td></tr>
+<tr><td><b>Kelso (1995), Freeman (2000)</b></td><td>padrões cerebrais como processos contínuos no tempo; pequenas variações refletem atenção, fadiga e estresse.</td></tr>
+<tr><td><b>Ratcliff e McKoon (2008)</b></td><td>modelos de difusão: a latência como variável central do esforço e da incerteza.</td></tr>
+<tr><td><b>Insel (2017)</b></td><td>biomarcadores digitais: ritmo de uso, atrasos e pausas como indicadores objetivos.</td></tr>
+<tr><td><b>Cummins (2012), Low et al. (2020)</b></td><td>cadência e latência da fala correlacionam com carga cognitiva e estresse, sem ler o sentido das palavras.</td></tr>
+<tr><td><b>Hoffman (2019)</b></td><td>o tempo de resposta da máquina altera a confiança do operador.</td></tr>
+<tr><td><b>Longo et al. (2017)</b></td><td>human-in-the-loop: a decisão humana segue crítica no controle.</td></tr></table></div>
+
+<h2>7. O que existe e o que ainda é hipótese</h2>
+<div class="c"><table>
+<tr><td><span class="p ok">existe</span></td><td>Captação contínua, medidas de voz e silêncio, análise por trecho, treino em simuladores, Mechanics, Área de trabalho com 3 celulares e PC.</td></tr>
+<tr><td><span class="p am">em teste</span></td><td>Plataforma com os quatro papéis (administração, clínica, médico, paciente), em fase de demonstração.</td></tr>
+<tr><td><span class="p co">hipótese</span></td><td>O significado de cada símbolo. Precisa de validação científica, comitê de ética e profissionais. Até lá, símbolos são hipóteses de leitura.</td></tr></table></div>
+
+<h2>8. Limites que não negociamos</h2>
+<div class="no"><p>O Elayon <b>nunca</b> diagnostica, decide conduta, sugere medicamento ou trata sintoma. <b>Nunca</b> reconhece rostos nem infere emoção pelo rosto. <b>Nunca</b> coleta dados de pacientes reais antes da aprovação de comitê de ética. <b>Nunca</b> substitui o profissional humano.</p><p>Dados sensíveis seguem a LGPD, e os dados de cada clínica ficam com a clínica.</p></div>
+
+<h2>9. O papel do Master</h2>
+<div class="c"><p>O Master usa <b>só as ferramentas dentro da plataforma</b>, a serviço dos desafios e propósitos do Elayon Space Systems: Elayon PC, Mechanics e Área de trabalho, treino, percurso e esta ciência. A função de cada Master é definida conforme o que o buscador orienta ao suporte.</p>
+<p>O núcleo proprietário (base do pedido de patente) não é descrito aqui e segue sob sigilo e NDA. Esta página é de leitura interna.</p></div>
+<a class="bt" href="/pc-curso.html">Abrir o Elayon PC</a><a class="bt" href="/percurso.html" style="background:#e3f0f3;color:var(--ac)">Ver o percurso</a>
+<p class="sub" style="margin-top:20px">Protótipo de demonstração. Não é dispositivo médico e não faz diagnóstico.</p>
+</div></body></html>

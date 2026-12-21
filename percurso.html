@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f8fa">
+<title>Percurso do buscador • Elayon</title>
+<style>
+:root{--bg:#f2f8fa;--c:#fff;--ln:#cfe3e8;--tx:#10303a;--mu:#4f727c;--ac:#0e7490;--ok:#047857;--am:#a16207;--co:#6b7280}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 14px 40px}
+.w{max-width:520px;margin:0 auto}
+.hd{text-align:center;padding:22px 0 10px}.hd img{width:150px;max-width:50%}
+h1{font-size:23px;margin:8px 0 4px}.sub{color:var(--mu);font-size:14px;margin:0 0 14px}
+.leg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12.5px;margin-bottom:14px}
+.p{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:700;font-size:12px}
+.p.ok{background:#d1fae5;color:var(--ok)}.p.am{background:#fef3c7;color:var(--am)}.p.co{background:#e5e7eb;color:var(--co)}
+.st{position:relative;margin:0 0 14px 22px}.st:before{content:"";position:absolute;left:-14px;top:30px;bottom:-16px;width:2px;background:var(--ln)}.st:last-child:before{display:none}
+.n{position:absolute;left:-26px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;z-index:1}
+.sc{background:var(--c);border:1px solid var(--ln);border-radius:18px;overflow:hidden;box-shadow:0 2px 8px rgba(16,48,58,.06)}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#e8f3f6;border-bottom:1px solid var(--ln)}
+.bar b{font-size:15px}.bd{padding:12px 14px}.bd p{margin:0 0 10px;font-size:14.5px}
+.mk{display:grid;gap:6px;margin:0 0 10px}.mk i{display:block;height:9px;border-radius:5px;background:#e3f0f3}.mk i:nth-child(2){width:80%}.mk i:nth-child(3){width:55%}
+.bt{display:block;text-align:center;padding:11px;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;text-decoration:none;font-size:14.5px}
+.bt.o{background:#e3f0f3;color:var(--ac)}.bt.d{background:#e5e7eb;color:var(--co);pointer-events:none}
+.ft{text-align:center;color:var(--mu);font-size:12.5px;margin-top:18px}
+</style></head><body><div class="w">
+<div class="hd"><img src="/img/logo-elayon-full.png" alt="Elayon"><h1>O percurso do buscador</h1><p class="sub">Uma ordem só. Cada etapa libera a próxima. A decisão final é sempre humana.</p></div>
+<div class="leg"><span class="p ok">pronto</span><span class="p am">parcial</span><span class="p co">em construção</span></div>
+<div id="L"></div>
+<div class="ft">Protótipo de demonstração. Não é dispositivo médico e não faz diagnóstico.</div>
+</div>
+<script>
+var S=[
+['Informar','Conheça a tecnologia com o Ad: o que ela é, o que mede e o que não faz.','ok','/boas-vindas.html','Abrir as telas do Ad'],
+['Entrar','Cadastro por convite. Um login por pessoa, uma conta só.','ok','/app-usuario.html?novo=1','Entrar ou criar conta'],
+['Calibrar','Três fases de leitura de texto. O Ad aprende o seu ritmo e o ruído do seu ambiente.','ok','/app-usuario.html','Ir ao meu caminho'],
+['Treinar','Treinos guiados de voz, um de cada vez, com retorno na tela.','ok','/app-usuario.html','Ir ao meu caminho'],
+['Consultar','Triagem simplificada com o profissional humano responsável.','ok','/app-usuario.html','Ir ao meu caminho'],
+['Apto','Parecer do profissional sobre a continuidade do acompanhamento.','ok','/app-usuario.html','Ver meu parecer'],
+['Certificado','Certificado interno do protótipo ao concluir o treino. Não é documento oficial.','am','/vibes.html','Ver o treino e o certificado'],
+['Alta','Alta de usuário ou continuidade do acompanhamento. Libera o aplicativo do usuário.','ok','/app-usuario.html','Ir ao meu caminho'],
+['Métricas','Acompanhamento ao longo do tempo. A adaptação por pessoa ainda está em construção.','am','/meu-espaco.html','Abrir meu espaço'],
+['Treino de programação','Importar módulos próprios por manifesto e programar rotinas. Os módulos já existem; o treino guiado vem depois.','co','/desktop.html','Ver a área de trabalho'],
+['Treino de PC','Elayon PC: 12 exercícios em simuladores, na ordem, com certificado do protótipo.','ok','/pc-curso.html','Abrir o curso do PC'],
+['Mechanics','Dashboard, chat global e simulador de dispositivos. Os 3 celulares e o PC alinhados.','ok','/pc.html','Abrir o Elayon PC'],
+['Master','Credencial Master: só ferramentas dentro da plataforma. A função vem conforme o suporte orienta cada buscador.','ok','/master-ciencia.html','Ver a ciência do Elayon'],
+['Twin','Com os 4 aparelhos alinhados, o botão abre o WhatsApp para pedir a credencial.','ok','/pc.html','Abrir o Mechanics']
+];
+var T={ok:'pronto',am:'parcial',co:'em construção'};
+document.getElementById('L').innerHTML=S.map(function(s,i){
+ return '<div class="st"><div class="n">'+(i+1)+'</div><div class="sc"><div class="bar"><b>'+s[0]+'</b><span class="p '+s[2]+'">'+T[s[2]]+'</span></div><div class="bd"><div class="mk"><i></i><i></i><i></i></div><p>'+s[1]+'</p><a class="bt'+(s[2]==='co'?' o':'')+'" href="'+s[3]+'">'+s[4]+'</a></div></div></div>'}).join('');
+</script></body></html>

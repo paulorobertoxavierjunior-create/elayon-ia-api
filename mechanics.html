@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elayon Mechanics · ponte</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#10303a;--m:#4f727c;--bg:#f2f8fa;--c:#ffffff;--a:#0e7490;--v:#047857}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:14px}.w{max-width:620px;margin:0 auto;display:grid;gap:12px}
+.c{background:var(--c);border:1px solid #cfe3e8;border-radius:16px;padding:14px;display:grid;gap:10px}h1{margin:0;font-size:20px}h3{margin:0;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1px}
+button{border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;background:#e3f0f3;color:var(--a);cursor:pointer}button.p{background:var(--a);color:#ffffff}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.d{background:#e3f0f3;border-radius:12px;padding:10px;display:grid;gap:4px}.d b{font-size:15px}.on{color:var(--v)}small{color:var(--m)}pre{margin:0;max-height:220px;overflow:auto;font-size:12px;white-space:pre-wrap}
+</style></head><body><div class="w">
+<div class="c"><h1><img src="/img/logo-emblema-claro.png" alt="" style="height:28px;vertical-align:middle;margin-right:8px">🔌 Elayon Mechanics · ponte</h1><small>Abra esta página no PC (Chrome ou Edge, para ligar a placa por USB) ou no terceiro celular (só simulador). Ela recebe os comandos do Elayon PC e executa um de cada vez.</small>
+<div id="st"><span id="stT">conectando…</span></div>
+<div class="g"><button class="p" id="bSer">🔌 Ligar placa (USB)</button><button id="bSim">Só simulador</button></div><small id="serMsg">Placa: nenhuma. Sem placa, os comandos mudam só o painel abaixo.</small></div>
+<div class="c"><h3>Dispositivos</h3><div class="g" id="dv"></div></div>
+<div class="c"><h3>Registro</h3><pre id="lg">—</pre></div>
+</div>
+<script>
+const SB=supabase.createClient('https://hjgyycxwoygkcxgtcllk.supabase.co','sb_publishable_Z3CocLvFjJVaM97y2QfeQQ_CP94PfFN');
+const $=id=>document.getElementById(id),DEV=[['luz_sala','Luz sala','💡'],['luz_quarto','Luz quarto','💡'],['luz_cozinha','Luz cozinha','💡'],['ventilador','Ventilador','🌀'],['portao','Portão','🚪']];
+const EST={luz_sala:0,luz_quarto:0,luz_cozinha:0,ventilador:0,portao:0};let CH=null,SER=null,W=null,visto={},LG=[];
+const log=m=>{LG.push(new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Manaus'})+' '+m);if(LG.length>80)LG.shift();$('lg').textContent=LG.slice(-30).join('\n');$('lg').scrollTop=1e9};
+function render(){$('dv').innerHTML=DEV.map(d=>{const on=EST[d[0]],p=d[0]==='portao';return '<div class="d"><b>'+d[2]+' '+d[1]+'</b><span class="'+(on?'on':'')+'">'+(p?(on?'aberto':'fechado'):(on?'ligado':'desligado'))+'</span></div>'}).join('')}
+async function exec(j){if(!j||!EST.hasOwnProperty(j.alvo))return;if(visto[j.id+':'+j.ts])return;visto[j.id+':'+j.ts]=1;
+  const on=(j.acao==='ligar'||j.acao==='abrir')?1:0;EST[j.alvo]=on;render();log('recebi '+JSON.stringify({alvo:j.alvo,acao:j.acao})+(W?' → placa':' → simulador'));
+  if(W){try{await W.write(JSON.stringify({alvo:j.alvo,acao:j.acao})+'\n')}catch(e){log('erro na placa: '+e.message)}}
+  try{CH.send({type:'broadcast',event:'mstate',payload:{EST,via:W?'placa':'simulador',id:j.id}})}catch(e){}}
+async function ligaPlaca(){if(!('serial' in navigator)){$('serMsg').textContent='Este navegador não liga placa por USB. Use Chrome ou Edge no PC. Aqui só o simulador funciona.';return}
+  try{SER=await navigator.serial.requestPort();await SER.open({baudRate:115200});W=SER.writable.getWriter();$('serMsg').textContent='Placa ligada (115200). Cada comando vai como uma linha JSON.';log('placa ligada');
+    const rd=SER.readable.getReader(),dec=new TextDecoder();let buf='';(async()=>{try{for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value);let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l)log('placa: '+l)}}}catch(e){}})()}
+  catch(e){$('serMsg').textContent='Não liguei a placa: '+(e.message||e)}}
+$('bSer').onclick=ligaPlaca;$('bSim').onclick=()=>{W=null;try{SER&&SER.close()}catch(e){}SER=null;$('serMsg').textContent='Modo simulador.'};
+(async()=>{render();const {data:{session}}=await SB.auth.getSession();if(!session){$('stT').textContent='Entre no app do usuário neste aparelho e volte.';return}
+  const uid=session.user.id;CH=SB.channel('mech:'+uid,{config:{broadcast:{self:false}}});CH.on('broadcast',{event:'mcmd'},m=>exec(m.payload));
+  CH.subscribe(s=>{$('stT').textContent=s==='SUBSCRIBED'?'🟢 ponte ligada, aguardando comandos':'canal: '+s;log('canal '+s)});setInterval(()=>{try{CH.send({type:'broadcast',event:'mping',payload:{t:Date.now()}})}catch(e){}},3000)})();
+</script></body></html>

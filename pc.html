@@ -3,71 +3,164 @@
 <title>Elayon PC</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--ink:#e6f6fa;--m:#7fa6ae;--bg:#06141a;--c:#0c222b;--a:#22d3ee;--v:#34d399}*{box-sizing:border-box}
+:root{--ink:#10303a;--m:#4f727c;--bg:#f2f8fa;--c:#ffffff;--a:#0e7490;--v:#047857}*{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:14px;min-height:100vh}
 .w{max-width:1250px;margin:0 auto;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:14px}@media(max-width:860px){.w{grid-template-columns:1fr}}
-.c{background:var(--c);border:1px solid #14404d;border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}h1{margin:0;font-size:20px}h3{margin:0;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1px}
-.chip{display:inline-block;padding:6px 12px;border-radius:20px;font-weight:700;font-size:13px;background:#12333e}
-button{border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;background:#12333e;color:var(--a);cursor:pointer}button.p{background:var(--a);color:#06303a;font-size:17px;padding:16px}button.r{background:#dc2626;color:#fff}
-#log{display:grid;gap:8px;max-height:46vh;overflow:auto}.m{padding:8px 10px;border-radius:12px;font-size:14px;line-height:1.35}.m.u{background:#12333e}.m.a{background:#0e3b46;border:1px solid #14606f}.m small{color:var(--m);display:block;margin-top:3px}
-#int{min-height:22px;color:var(--m);font-style:italic;font-size:14px}small{color:var(--m)}iframe{border:0;width:100%;height:560px;border-radius:14px;background:var(--bg)}
+.c{background:var(--c);border:1px solid #cfe3e8;border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}h1{margin:0;font-size:20px}h3{margin:0;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1px}
+.chip{display:inline-block;padding:6px 12px;border-radius:20px;font-weight:700;font-size:13px;background:#e3f0f3}
+button{border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;background:#e3f0f3;color:var(--a);cursor:pointer}button.p{background:var(--a);color:#ffffff;font-size:17px;padding:16px}button.r{background:#dc2626;color:#fff}
+#log{display:grid;gap:8px;max-height:46vh;overflow:auto}.m{padding:8px 10px;border-radius:12px;font-size:14px;line-height:1.35}.m.u{background:#e3f0f3}.m.a{background:#dff3f6;border:1px solid #a9d4dc}.m small{color:var(--m);display:block;margin-top:3px}
+#ult{display:grid;gap:6px;font-size:14px;line-height:1.4}#ult .l{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #cfe3e8;padding-bottom:4px}#ult .l b{color:var(--a);font-weight:600;text-align:right}#ult .t{background:#e3f0f3;border-radius:10px;padding:8px 10px}#ult .q{font-size:12px;color:var(--m)}#int{min-height:22px;color:var(--m);font-style:italic;font-size:14px}small{color:var(--m)}#cmdMenu{display:none;gap:6px}#cmdMenu label{display:flex;gap:8px;align-items:center;font-size:14px}#cmdMenu input{width:auto}.dv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dv div{background:#e3f0f3;border-radius:12px;padding:8px;display:grid;gap:6px;font-size:13px}.dv b{font-size:14px}.dv .on{color:#047857}.row2{display:flex;gap:6px}.row2 button{flex:1;padding:8px;font-size:13px}input.t{width:100%;padding:12px;border-radius:12px;border:1px solid #cfe3e8;background:#f2f8fa;color:var(--ink);font-size:15px}.hid{display:none!important}
+iframe{border:0;width:100%;height:560px;border-radius:14px;background:var(--bg)}
 </style></head><body><div class="w">
 <div style="display:grid;gap:14px;align-content:start">
-<div class="c" id="wid"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>🖥️ Elayon PC</h1><span class="chip" id="chip">📱 celular: offline</span></div>
+<div class="c" id="wid"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1><img src="/img/logo-emblema-claro.png" alt="" style="height:28px;vertical-align:middle;margin-right:8px">🖥️ Elayon PC</h1><span class="chip" id="chip">📱 celular: offline</span></div>
 <button class="p" id="fal">🎙️ Falar pelo celular</button><button id="med">📊 Só medir (vogal, sem texto)</button><div id="int">Toque em falar: o celular liga o microfone sozinho.</div><small id="msg"></small>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="flu">🪟 Flutuar</button><button id="tar">📝 Minhas tarefas</button><a href="diag.html" target="_blank" style="align-self:center;color:var(--a);font-size:13px">🧪 Diagnóstico</a></div></div>
-<div class="c"><h3>Conversa</h3><div id="log"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="flu">🪟 Flutuar</button><button id="tar">📝 Minhas tarefas</button><a href="desktop.html" style="align-self:center;color:var(--a);font-size:13px">🖥️ Área de trabalho</a><a href="diag.html" target="_blank" style="align-self:center;color:var(--a);font-size:13px">🧪 Diagnóstico</a></div></div>
+<div class="c" id="cUlt"><h3>Última interação · ao vivo</h3><div id="ult"><small>Quando você falar, o texto e as medidas do sensor aparecem aqui.</small></div></div>
+<div class="c" id="cLog"><h3>Conversa · IA global</h3><div id="log"></div>
+<div style="display:flex;gap:6px"><input class="t" id="gIn" placeholder="Escreva ou fale: luz sala ligar · rotina boa noite · pergunte à IA"><button class="p" id="gEnv" style="padding:12px 16px;font-size:15px">Enviar</button></div></div>
+<div class="c" id="cCmd"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Comandos</h3><button id="cmdBtn">👁 Mostrar / ocultar</button></div>
+<div id="cmdMenu"></div>
+<input class="t" id="cmdFn" placeholder="Chamar por função: abrir mechanics · ocultar sensor · luz cozinha ligar"><small id="cmdMsg"></small></div>
+<div class="c" id="cSaude"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Saúde · análise total</h3><span class="chip" id="sChip">áudio ≥ 10 s</span></div><div id="sUlt"><small>A análise completa só roda quando um áudio passa do mínimo. Falas curtas não gastam análise.</small></div><div id="sSer"></div><small>Descreve a sua voz comparada com você mesmo, ao longo do tempo. Não diagnostica.</small></div>
+<div class="c" id="cMech"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Mechanics</h3><span class="chip" id="mPonte">ponte: simulador</span></div><div class="dv" id="mDev"></div>
+<div class="row2"><button id="mNoite">🌙 Rotina boa noite</button><button id="mDia">☀️ Rotina bom dia</button></div><small>Mandou, fez. Sem confirmação. Com a ponte desligada, só o simulador muda. Ligada, o comando segue para a ponte no PC ou no terceiro celular (mechanics.html).</small>
+<div id="mTwin" style="margin-top:12px;padding:12px;border:1px solid var(--ln,#cfe3e8);border-radius:12px"><b>Formação Mechanics</b><div id="mTwinTx" style="font-size:13px;margin:6px 0"></div><a id="mTwinBt" class="btn" style="display:block;text-align:center;padding:14px;border-radius:12px;font-weight:700;text-decoration:none">Twin</a></div></div>
 </div>
-<div class="c"><h3>Sensor de campo ao vivo</h3><iframe src="espelho.html" allow="picture-in-picture"></iframe></div>
+<div class="c" id="cSens"><h3>Sensor de campo ao vivo</h3><iframe src="espelho.html" allow="picture-in-picture"></iframe></div>
 </div>
 <script src="elx-log.js"></script><script src="health-core.js"></script><script src="espaco-comum.js"></script>
 <script>
+let PW=null;const $p=id=>document.getElementById(id)||(PW&&PW.document.getElementById(id));
 let PSR=null,PSRon=false,PT0=0,TU=[],PMUDO=false,PERG=false,CAL=[],SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let MED=false,TMD=[],DET='',U=null,ME={},LIVE=null,fone=null,foneT=0,ouvindo=false,CTX=null,CTXT=0,PEND=false;
-const logAdd=(c,t,s)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;if(s){const x=document.createElement('small');x.textContent=s;d.appendChild(x)}$('log').appendChild(d);$('log').scrollTop=1e9;return d};
+const logAdd=(c,t,s)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;if(s){const x=document.createElement('small');x.textContent=s;d.appendChild(x)}$p('log').appendChild(d);$p('log').scrollTop=1e9;return d};
 const bc=(ev,p)=>{ELOG('pc>cel',ev+(p&&p.cmd?' '+p.cmd:''));try{LIVE&&LIVE.send({type:'broadcast',event:ev,payload:{...p,id:'pc',t:Date.now()}})}catch(e){}};
-function chip(){const ok=fone&&Date.now()-foneT<10000;$('chip').textContent=!ok?'📱 celular: offline':fone.estado==='conversa'?'🟢 celular: ouvindo':'🟡 celular: pronto'+(fone.bat!=null?' · '+fone.bat+'%':'');
-  $('fal').textContent=ouvindo?'⏹ Parar de ouvir':'🎙️ Falar pelo celular';$('fal').className=ouvindo?'r':'p';$('med').textContent=MED?'⏹ Parar e ver a medição':'📊 Só medir (vogal, sem texto)'}
+function chip(){if(!$p('chip'))return;const ok=fone&&Date.now()-foneT<10000;$p('chip').textContent=!ok?'📱 celular: offline':fone.estado==='conversa'?'🟢 celular: ouvindo':'🟡 celular: pronto'+(fone.bat!=null?' · '+fone.bat+'%':'');
+  $p('fal').textContent=ouvindo?'⏹ Parar de ouvir':'🎙️ Falar pelo celular';$p('fal').className=ouvindo?'r':'p';$p('med').textContent=MED?'⏹ Parar e ver a medição':'📊 Só medir (vogal, sem texto)'}
 setInterval(chip,1000);
 function abre(priv){LIVE=sb.channel('live:'+U.id,{config:{private:priv,broadcast:{self:false}}});
   LIVE.on('broadcast',{event:'status'},m=>{if(!fone||fone.estado!==m.payload.estado)ELOG('cel>pc','status '+m.payload.estado+' bat '+m.payload.bat+' semMed '+m.payload.semMed);fone=m.payload;foneT=Date.now();ouvindo=fone.estado==='conversa';if(PSRon&&!ouvindo&&Date.now()-PT0>5000)pararPSR('celular saiu da conversa');if(fone.estado==='medida'&&!MED){MED=true;TMD=[]}if(MED&&fone.estado!=='medida'){MED=false;resumoMed()}chip()});
-  LIVE.on('broadcast',{event:'t'},m=>{if(MED)TMD.push(m.payload);if(PSRon)TU.push(m.payload)});
-  LIVE.on('broadcast',{event:'interim'},m=>{$('int').textContent=m.payload.texto+' …'});
+  LIVE.on('broadcast',{event:'t'},m=>{if(MED)TMD.push(m.payload);if(PSRon)TU.push(m.payload);segTick(m.payload)});
+  LIVE.on('broadcast',{event:'interim'},m=>{$p('int').textContent=m.payload.texto+' …'});
   LIVE.on('broadcast',{event:'fala'},m=>{ELOG('cel>pc','fala "'+(m.payload.texto||'')+'" metricas '+JSON.stringify(m.payload.m));processa(m.payload)});
-  LIVE.on('broadcast',{event:'erro'},m=>{ELOG('cel>pc','ERRO '+m.payload.msg);$('msg').textContent=m.payload.msg||''});
+  LIVE.on('broadcast',{event:'erro'},m=>{ELOG('cel>pc','ERRO '+m.payload.msg);$p('msg').textContent=m.payload.msg||''});
   LIVE.subscribe(st=>{ELOG('canal',(priv?'privado ':'publico ')+st);if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&priv){try{sb.removeChannel(LIVE)}catch(e){}abre(false)}})}
-$('fal').onclick=()=>{$('msg').textContent='';if(!fone||Date.now()-foneT>10000){$('msg').textContent='O celular não está pronto. Abra escuta.html nele e toque em “Deixar pronto”.';return}
-  if(ouvindo||PSRon){pararPSR('você parou');bc('cmd',{cmd:'parar'});ouvindo=false}else{if(SRC){bc('cmd',{cmd:'conversa',so:1});iniciaPSR();$('int').textContent='Escutando aqui no PC. O celular só mede.'}else{bc('cmd',{cmd:'conversa'});$('int').textContent='Este navegador não transcreve: o celular vai transcrever.'}}chip()};
+$p('fal').onclick=()=>{$p('msg').textContent='';if(!fone||Date.now()-foneT>10000){$p('msg').textContent='O celular não está pronto. Abra escuta.html nele e toque em “Deixar pronto”.';return}
+  if(ouvindo||PSRon){pararPSR('você parou');bc('cmd',{cmd:'parar'});ouvindo=false}else{if(SRC){bc('cmd',{cmd:'conversa',so:1});iniciaPSR();$p('int').textContent='Escutando aqui no PC. O celular só mede.'}else{bc('cmd',{cmd:'conversa'});$p('int').textContent='Este navegador não transcreve: o celular vai transcrever.'}}chip()};
+function medidas(a){if(!a||!a.length)return null;const md=v=>v.slice().sort((p,q)=>p-q)[Math.floor(v.length/2)],f=a.map(p=>p.f0).filter(Boolean);let paus=0,run=0,viu=false,mx=0;
+  a.forEach(p=>{if(p.v){if(viu&&run>=2){paus++;mx=Math.max(mx,run*0.25)}run=0;viu=true}else run++});
+  return{db:+(a.reduce((p,q)=>p+q.db,0)/a.length).toFixed(1),f0:f.length>3?Math.round(md(f)):null,voz:+(a.reduce((p,q)=>p+(q.v?1:0),0)/a.length).toFixed(2),piso:a[a.length-1].piso,pausas:paus,silmax:+mx.toFixed(1),n:a.length,dur:+(a.length*0.25).toFixed(1)}}
+function qual(m){if(!m)return'sem medidas do sensor (celular offline ou parado)';if(m.n!=null&&m.n<4)return'pouca medida (fala curta): descreve pouco';if(m.piso>-35)return'ambiente ruidoso: medidas frágeis';return'condições ok para descrever'}
+function ultRender(o){const el=$p('ult');if(!el)return;el.textContent='';const add=(k,v)=>{const d=document.createElement('div');d.className='l';const a=document.createElement('span');a.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(a,b);el.appendChild(d)};
+  const head=document.createElement('div');head.className='q';head.textContent=o.espera?'⏳ aguardando o sensor entregar a medida…':o.vivo?'🔴 ao vivo (últimos segundos)':'✔ fechada às '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Manaus'});el.appendChild(head);
+  if(o.texto){const t=document.createElement('div');t.className='t';t.textContent='“'+o.texto+'”';el.appendChild(t)}
+  const m=o.m;if(m){add('Tom',m.f0?m.f0+' Hz':'não detectado');add('Volume',m.db+' dB');add('Com voz',Math.round((m.voz||0)*100)+'%');if(m.pausas!=null)add('Pausas',m.pausas+(m.silmax?' (maior '+m.silmax+' s)':''));add('Ruído de fundo',m.piso+' dB')}
+  const q=document.createElement('div');q.className='q';q.textContent='Medida: '+(o.quali||qual(m));el.appendChild(q);
+  if(o.resp){const r=document.createElement('div');r.className='t';r.textContent='IA: '+o.resp;el.appendChild(r)}}
+setInterval(()=>{if(PSRon&&!PMUDO&&/…$/.test($p('int').textContent)){const m=medidas(TU.slice(-20));if(m)ultRender({vivo:true,texto:$p('int').textContent.replace(/ …$/,''),m,quali:qual(m)})}},500);
+async function fechaFala(t){const ok=fone&&Date.now()-foneT<10000&&fone.estado==='conversa';ultRender({espera:ok,texto:t});if(ok)await new Promise(r=>setTimeout(r,500));
+  const a=TU;TU=[];const m=medidas(a);ELOG('pc-sr','final "'+t+'" ('+a.length+' amostras do sensor)');processa({texto:t,m})}
 function iniciaPSR(){if(PSRon)return;PSRon=true;PT0=Date.now();TU=[];ELOG('pc-sr','iniciando (PC transcreve; celular só mede)');
   const r=new SRC();PSR=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;
-  r.onresult=e=>{if(PMUDO)return;for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript.trim();if(!t)continue;
-    if(x.isFinal){const a=TU;TU=[];const md=v=>v.slice().sort((p,q)=>p-q)[Math.floor(v.length/2)],f=a.map(p=>p.f0).filter(Boolean);
-      const m=a.length?{db:+(a.reduce((p,q)=>p+q.db,0)/a.length).toFixed(1),f0:f.length>3?Math.round(md(f)):null,voz:+(a.reduce((p,q)=>p+(q.v?1:0),0)/a.length).toFixed(2),piso:a[a.length-1].piso}:null;
-      ELOG('pc-sr','final "'+t+'" ('+a.length+' amostras do sensor)');processa({texto:t,m})}
-    else $('int').textContent=t+' …'}};
-  r.onerror=e=>{ELOG('pc-sr','erro '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('msg').textContent='Libere o microfone no navegador do PC para transcrever.';pararPSR('sem permissão')}else if(e.error==='audio-capture')$('msg').textContent='O PC não achou microfone. Conecte um e tente de novo.'};
+  r.onresult=e=>{r._got=1;if(PMUDO)return;for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript.trim();if(!t)continue;
+    if(x.isFinal){fechaFala(t)}
+    else $p('int').textContent=t+' …'}};
+  r.onaudiostart=()=>ELOG('pc-sr','o PC começou a captar áudio');r.onspeechstart=()=>ELOG('pc-sr','fala detectada pelo PC');r._w=setTimeout(()=>{if(PSRon&&!r._got){ELOG('pc-sr','nada transcrito em 12 s');$p('msg').textContent='O PC não ouviu fala em 12 s. Fale perto do microfone do PC (o celular só mede).'}},12000);
+  r.onerror=e=>{ELOG('pc-sr','erro '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){$p('msg').textContent='Libere o microfone no navegador do PC para transcrever.';pararPSR('sem permissão')}else if(e.error==='audio-capture')$p('msg').textContent='O PC não achou microfone. Conecte um e tente de novo.'};
   r.onend=()=>{ELOG('pc-sr','terminou (ativo '+PSRon+')');if(PSRon){try{r.start()}catch(x){}}};try{r.start()}catch(e){}}
 function pararPSR(why){if(!PSRon&&!PSR)return;ELOG('pc-sr','parar: '+why);PSRon=false;try{if(PSR){PSR.onend=null;PSR.stop()}}catch(e){}PSR=null;ouvindo=false;chip()}
 async function contexto(){if(CTX&&Date.now()-CTXT<30000)return CTX;try{const {data,error}=await sb.rpc('consulta_contexto');if(error)ELOG('rpc','consulta_contexto ERRO '+error.message);else ELOG('rpc','consulta_contexto ok '+JSON.stringify(data||{}).length+' bytes');CTX=data;CTXT=Date.now()}catch(e){ELOG('rpc','consulta_contexto EXC '+e.message)}return CTX}
 async function responde(t){bc('cmd',{cmd:'mudo'});let ans='';
   try{const {data,error}=await sb.rpc('paulo_comando',{p_frase:t});ELOG('rpc','paulo_comando '+(error?'ERRO '+error.message:JSON.stringify(data)));if(data&&data.acao!=='desconhecido'&&data.acao!=='vazio'){ans=data.fala;if(data.acao==='pausar'){pararPSR('comando pausar');bc('cmd',{cmd:'parar'});ouvindo=false}}}catch(e){}
   return ans}
-async function processa(p){const t=(p.texto||'').trim();if(!t)return;PMUDO=true;$('int').textContent='';logAdd('u',t,p.m?`tom ${p.m.f0?p.m.f0+' Hz':'não detectado'} · volume ${p.m.db} dB · voz ${Math.round((p.m.voz||0)*100)}%`:'');
+async function processa(p){const t=(p.texto||'').trim();if(!t)return;FALAS.push({t:Date.now(),n:t.split(/\s+/).length});if(FALAS.length>60)FALAS.shift();PMUDO=true;$p('int').textContent='';logAdd('u',t,p.m?`tom ${p.m.f0?p.m.f0+' Hz':'não detectado'} · volume ${p.m.db} dB · voz ${Math.round((p.m.voz||0)*100)}%`:'');
   try{sb.rpc('fala_salvar',{p_texto:t,p_origem:PERG?'treplica':'voz'}).then(()=>{},()=>{})}catch(e){}
-  bc('cmd',{cmd:'mudo'});let ans=await responde(t),fromAI=false;
-  if(ans)PERG=false;if(!ans){try{const ctx=await contexto();const hist=CAL.slice(-3).map(x=>'Pessoa: '+x.u+'\nIA: '+x.a).join('\n');const fase=PERG?'A pessoa está respondendo (tréplica) à sua pergunta anterior. Responda calibrado no texto e no contexto, em até 2 frases curtas. Só pergunte de novo se algo ainda estiver dúbio.':'Responda em no máximo 3 frases curtas, nesta ordem: (1) "Entendi:" e a ideia da fala, com as palavras da pessoa; (2) UMA pergunta, sobre coerência com o que ela disse antes ou sobre se o que você entendeu concorda com o que ela quis dizer. Não corrija a transcrição: se duvidar de uma palavra, pergunte.';
-    const prompt='Contexto de cuidado da pessoa (JSON, só para você): '+JSON.stringify(ctx||{}).slice(0,6000)+'\nConversa recente:\n'+hist+'\nMedidas desta fala (descrevem a voz, nunca diagnosticam): '+JSON.stringify(p.m||{})+'\nA pessoa disse: '+t+'\n'+fase+' Não diagnostique. Compare só com o padrão dela, se útil.\nIA:';
-    const t0=Date.now();ELOG('ia','chamando; provedor '+(ME.ai_provider||'?')+'; prompt '+prompt.length+' chars');ans=limpaTxt(await aiCall(ME,prompt,[],SYS_ESPACO));ELOG('ia','ok em '+(Date.now()-t0)+' ms; tokens '+(aiCall.tok||'?')+'; resposta: '+ans);fromAI=true;PERG=/\?\s*$/.test(ans);CAL.push({u:t,a:ans});if(CAL.length>8)CAL.shift();try{sb.rpc('debitar_tokens',{qtd:Math.max(1,Math.round(aiCall.tok||1)),motivo:'ia_pc'}).then(()=>{},()=>{})}catch(e){}}
+  bc('cmd',{cmd:'mudo'});let ans=await responde(t),fromAI=false;if(!ans){const mr=mechTexto(t);if(mr){ans=mr;PERG=false}}
+  if(ans)PERG=false;if(!ans){try{const ctx=(p.m&&p.m.dur>=AMIN)?await contexto():null;const hist=CAL.slice(-3).map(x=>'Pessoa: '+x.u+'\nIA: '+x.a).join('\n');const fase=PERG?'A pessoa está respondendo (tréplica) à sua pergunta anterior. Responda calibrado no texto e no contexto, em até 2 frases curtas. Só pergunte de novo se algo ainda estiver dúbio.':'Responda em no máximo 3 frases curtas, nesta ordem: (1) "Entendi:" e a ideia da fala, com as palavras da pessoa; (2) UMA pergunta, sobre coerência com o que ela disse antes ou sobre se o que você entendeu concorda com o que ela quis dizer. Não corrija a transcrição: se duvidar de uma palavra, pergunte.';
+    const prompt='Estado do Mechanics da casa: '+JSON.stringify(EST)+'\nContexto de cuidado da pessoa (JSON, só para você): '+JSON.stringify(ctx||{}).slice(0,6000)+'\nConversa recente:\n'+hist+'\nMedidas desta fala (descrevem a voz, nunca diagnosticam): '+JSON.stringify(p.m||{})+'\nA pessoa disse: '+t+'\n'+fase+' Não diagnostique. Compare só com o padrão dela, se útil.\nIA:';
+    const t0=Date.now();ELOG('ia','chamando; provedor '+(ME.ai_provider||'?')+'; prompt '+prompt.length+' chars');ans=limpaTxt(await aiCall(ME,prompt,[],SYS_ESPACO));ELOG('ia','ok em '+(Date.now()-t0)+' ms; tokens '+(aiCall.tok||'?')+'; resposta: '+ans);fromAI=true;PERG=/\?\s*$/.test(ans);CAL.push({u:t,a:ans});if(CAL.length>8)CAL.shift();try{sb.rpc('debitar_tokens',{qtd:Math.max(1,Math.round(aiCall.tok||1)),motivo:'ia_pc'}).then(()=>{},()=>{})}catch(e){}try{sb.rpc('pc_usar',{p_acao:'chat',p_ref:'ia'}).then(()=>{},()=>{})}catch(e){}}
     catch(e){ELOG('ia','ERRO '+(e&&e.message));DET=String((e&&e.message)||e).slice(0,160);const q=/quota|429|exhausted|rate.?limit/i.test(e.message);ans=/Configure a chave/.test(e.message)?'A IA não está configurada. Configure a chave no app do celular, em Status.':q?'Acabaram os créditos da sua IA hoje.':'A IA não respondeu agora. Tente de novo.'}}
-  logAdd('a',ans,fromAI||!DET?'':'detalhe técnico: '+DET);DET='';try{await falar(ans)}catch(e){}PMUDO=false;TU=[];if(ouvindo||PSRon)bc('cmd',{cmd:'voz'})}
+  logAdd('a',ans,fromAI||!DET?'':'detalhe técnico: '+DET);ultRender({texto:t,m:p.m,quali:qual(p.m),resp:ans});ELOG('ultima',JSON.stringify({texto:t,m:p.m,qualidade:qual(p.m),resposta:ans}));DET='';try{await falar(ans)}catch(e){}PMUDO=false;TU=[];if(ouvindo||PSRon)bc('cmd',{cmd:'voz'})}
 
 function resumoMed(){const a=TMD;if(a.length<4){logAdd('a','Medição curta demais para resumir.');return}
   const md=x=>x.slice().sort((p,q)=>p-q)[Math.floor(x.length/2)],mean=x=>x.reduce((p,q)=>p+q,0)/x.length,dur=(a[a.length-1].t-a[0].t)/1000,f=a.map(p=>p.f0).filter(Boolean);
   let paus=0,run=0,viu=false;a.forEach(p=>{if(p.v){if(viu&&run>=2)paus++;run=0;viu=true}else run++});
   const tx='Medição de '+dur.toFixed(0)+' s · volume médio '+mean(a.map(p=>p.db)).toFixed(0)+' dB · ruído de fundo '+mean(a.map(p=>p.piso)).toFixed(0)+' dB · com voz '+Math.round(mean(a.map(p=>p.v))*100)+'%'+(f.length>3?' · tom mediano '+Math.round(md(f))+' Hz (de '+Math.round(Math.min(...f))+' a '+Math.round(Math.max(...f))+')':' · tom não detectado')+' · pausas '+paus;
   logAdd('a',tx,'Descrição das medidas, sem valor diagnóstico.');ELOG('medicao',tx)}
-$('med').onclick=()=>{if(!fone||Date.now()-foneT>10000){$('msg').textContent='O celular não está pronto. Abra escuta.html nele e toque em “Deixar pronto”.';return}if(MED){bc('cmd',{cmd:'parar'})}else bc('cmd',{cmd:'medida'});chip()};
-$('tar').onclick=async()=>{const {data}=await sb.rpc('paulo_comando',{p_frase:'o que tenho'});logAdd('a',(data&&data.fala)||'Sem tarefas.')};
-$('flu').onclick=async()=>{try{if(!window.documentPictureInPicture)throw 0;const w=await documentPictureInPicture.requestWindow({width:360,height:300});const st=document.createElement('style');st.textContent=document.querySelector('style').textContent;w.document.head.appendChild(st);w.document.body.style.cssText='margin:0;padding:8px;background:#06141a';const el=$('wid');w.document.body.appendChild(el);w.addEventListener('pagehide',()=>{document.querySelector('.w > div').prepend(el)})}catch(e){$('msg').textContent='A janela flutuante precisa do Chrome ou Edge no PC.'}};
-(async()=>{try{U=await eu()}catch(e){return}try{const {data}=await sb.from('profiles').select('*').eq('id',U.id).maybeSingle();ME=data||{}}catch(e){}abre(true);chip()})();
+$p('med').onclick=()=>{if(!fone||Date.now()-foneT>10000){$p('msg').textContent='O celular não está pronto. Abra escuta.html nele e toque em “Deixar pronto”.';return}if(MED){bc('cmd',{cmd:'parar'})}else bc('cmd',{cmd:'medida'});chip()};
+$p('tar').onclick=async()=>{const {data}=await sb.rpc('paulo_comando',{p_frase:'o que tenho'});logAdd('a',(data&&data.fala)||'Sem tarefas.')};
+$p('flu').onclick=async()=>{try{if(!window.documentPictureInPicture)throw 0;const w=await documentPictureInPicture.requestWindow({width:360,height:300});PW=w;ELOG('pc','janela flutuante aberta');const st=document.createElement('style');st.textContent=document.querySelector('style').textContent;w.document.head.appendChild(st);w.document.body.style.cssText='margin:0;padding:8px;background:#f2f8fa';const el=$p('wid');w.document.body.appendChild(el);w.addEventListener('pagehide',()=>{PW=null;document.querySelector('.w > div').prepend(el);ELOG('pc','janela flutuante fechada')})}catch(e){$p('msg').textContent='A janela flutuante precisa do Chrome ou Edge no PC.'}};
+
+
+/* ---------- Saúde: análise total só em áudio longo (segmento contínuo de voz do sensor) ---------- */
+let AMIN=10,SEG=null,SERIE=[];const FALAS=[];
+const sd=a=>{if(a.length<2)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/a.length)};
+function segTick(p){const now=Date.now();if(p&&p.v){if(!SEG)SEG={t0:now,last:now,a:[]};SEG.last=now;SEG.a.push(p)}}
+setInterval(()=>{if(SEG&&Date.now()-SEG.last>1500){const s=SEG;SEG=null;const dur=(s.last-s.t0)/1000+.25;if(dur>=AMIN)analiseTotal(s,dur);else{ELOG('analise','áudio de '+dur.toFixed(1)+' s: abaixo de '+AMIN+' s, sem análise total');if(dur>=3)saudeAviso('Último áudio: '+dur.toFixed(1)+' s. Abaixo de '+AMIN+' s, não gastou análise total.')}}
+  else if(SEG&&$p('sChip')){const d=(Date.now()-SEG.t0)/1000;$p('sChip').textContent=d>=AMIN?'🔴 áudio longo · '+d.toFixed(0)+' s':'ouvindo '+d.toFixed(0)+' / '+AMIN+' s'}},500);
+function saudeAviso(t){const e=$p('sUlt');if(e)e.innerHTML='<small>'+esc2(t)+'</small>';const c=$p('sChip');if(c)c.textContent='áudio ≥ '+AMIN+' s'}
+const esc2=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function analiseTotal(s,dur){const m=medidas(s.a),f=s.a.map(x=>x.f0).filter(Boolean),dbs=s.a.map(x=>x.db),pal=FALAS.filter(x=>x.t>=s.t0-1500&&x.t<=s.last+3000).reduce((x,y)=>x+y.n,0);
+  const r={dur_s:+dur.toFixed(1),f0:f.length>3?m.f0:null,f0_dp:f.length>3?+sd(f).toFixed(1):null,db:m.db,db_dp:+sd(dbs).toFixed(1),voz:m.voz,pausas:m.pausas,silmax:m.silmax,ritmo:pal?+(pal/dur).toFixed(2):null,qual:qual(m),origem:'sensor'};
+  ELOG('analise','ANÁLISE TOTAL '+JSON.stringify(r));let ok=true;try{const {error}=await sb.rpc('pc_analise_salvar',{p:r});if(error){ok=false;ELOG('analise','não salvou: '+error.message)}}catch(e){ok=false}
+  const ant=SERIE.slice(-10);SERIE.push(Object.assign({ts:new Date().toISOString()},r));saudeRender(r,ant,ok);saudeIA(r,ant)}
+const med0=(a,k)=>{const v=a.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((p,q)=>p+q,0)/v.length:null};
+const dlt=(v,b,u,d)=>v==null?'—':v+u+(b==null?'':' ('+(v-b>=0?'+':'')+(v-b).toFixed(d)+u+' da sua média)');
+function saudeRender(r,ant,ok){const e=$p('sUlt');if(!e)return;const b={f0:med0(ant,'f0'),db:med0(ant,'db'),voz:med0(ant,'voz')};e.innerHTML='';
+  const L=[['Duração',r.dur_s+' s'],['Tom (f0)',dlt(r.f0,b.f0,' Hz',0)],['Estabilidade do tom',r.f0_dp!=null?'± '+r.f0_dp+' Hz':'—'],['Volume',dlt(r.db,b.db,' dB',1)],['Com voz',Math.round(r.voz*100)+'%'],['Pausas',r.pausas+(r.silmax?' (maior '+r.silmax+' s)':'')],['Ritmo',r.ritmo!=null?r.ritmo+' palavras/s':'sem texto (som sustentado)'],['Qualidade',r.qual]];
+  const h=document.createElement('div');h.className='q';h.textContent=(ok?'✔ análise total registrada às ':'⚠ análise feita (não salvou) às ')+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Manaus'})+' · '+(ant.length?'comparada com '+ant.length+' análise(s) suas':'primeira análise: ainda sem comparação');e.appendChild(h);
+  L.forEach(x=>{const d=document.createElement('div');d.className='l';const a=document.createElement('span');a.textContent=x[0];const c=document.createElement('b');c.textContent=x[1];d.append(a,c);e.appendChild(d)});
+  const ia=document.createElement('div');ia.className='t';ia.id='sIA';ia.textContent='IA descrevendo…';e.appendChild(ia);const c=$p('sChip');if(c)c.textContent='áudio ≥ '+AMIN+' s';
+  const S=$p('sSer');if(S)S.textContent=SERIE.length+' análise(s) no histórico · tom médio '+(med0(SERIE,'f0')?Math.round(med0(SERIE,'f0'))+' Hz':'—')+' · volume médio '+(med0(SERIE,'db')!=null?med0(SERIE,'db').toFixed(1)+' dB':'—')}
+async function saudeIA(r,ant){try{const prompt='Medidas de um áudio longo da pessoa (descrevem a voz, nunca diagnosticam): '+JSON.stringify(r)+'\nAnálises anteriores dela (até 10): '+JSON.stringify(ant.map(x=>({dur_s:x.dur_s,f0:x.f0,db:x.db,voz:x.voz,pausas:x.pausas})))+'\nEm até 3 frases curtas, descreva o que mudou em relação a ela mesma e o que vale observar na próxima. Não diagnostique, não cite doenças.\nIA:';
+  const t=limpaTxt(await aiCall(ME,prompt,[],SYS_ESPACO));const e=$p('sIA');if(e)e.textContent='IA: '+t;ELOG('analise','IA: '+t);try{sb.rpc('debitar_tokens',{qtd:Math.max(1,Math.round(aiCall.tok||1)),motivo:'pc_analise_ia'}).then(()=>{},()=>{})}catch(x){}}
+  catch(x){const e=$p('sIA');if(e)e.textContent='A IA não descreveu agora. As medidas acima valem.';ELOG('analise','IA falhou: '+(x&&x.message))}}
+async function saudeIni(){try{const {data}=await sb.rpc('pc_analise_serie',{p_n:30});SERIE=data||[];const S=$p('sSer');if(S&&SERIE.length)S.textContent=SERIE.length+' análise(s) no histórico · tom médio '+(med0(SERIE,'f0')?Math.round(med0(SERIE,'f0'))+' Hz':'—')}catch(e){}}
+/* ---------- Dashboard: Mechanics, comandos ocultáveis, chat global ---------- */
+const DEV=[['luz_sala','Luz sala','💡'],['luz_quarto','Luz quarto','💡'],['luz_cozinha','Luz cozinha','💡'],['ventilador','Ventilador','🌀'],['portao','Portão','🚪']];
+const EST={luz_sala:0,luz_quarto:0,luz_cozinha:0,ventilador:0,portao:0};let CFG={mechanics_real:false,chat_global:true},MECH=null,PONTE=0,mseq=0;
+const plain=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function mRender(){const R=$p('mDev');if(!R)return;R.innerHTML='';DEV.forEach(d=>{const on=EST[d[0]],por=d[0]==='portao',el=document.createElement('div');el.innerHTML='<b>'+d[2]+' '+d[1]+'</b><span class="'+(on?'on':'')+'">'+(por?(on?'aberto':'fechado'):(on?'ligado':'desligado'))+'</span><div class="row2"><button data-a="'+(por?'abrir':'ligar')+'">'+(por?'ABRIR':'LIGAR')+'</button><button data-a="'+(por?'fechar':'desligar')+'">'+(por?'FECHAR':'DESLIGAR')+'</button></div>';
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>mech(d[0],b.dataset.a));R.appendChild(el)});
+  const c=$p('mPonte');if(c){const on=CFG.mechanics_real;c.textContent=on?(Date.now()-PONTE<8000?'ponte: conectada':'ponte: sem sinal'):'ponte: simulador';c.style.color=on&&Date.now()-PONTE<8000?'#047857':''}}
+var TWIN_WA='5592984808653',DESK=null,DPEERS={},DDEV='pc'+Math.random().toString(36).slice(2,7);
+function twinOk(){try{return localStorage.getItem('elx_twin_ok_'+(U&&U.id||''))==='1'}catch(e){return false}}
+function twinRender(){const t=$p('mTwinBt');if(!t)return;const ag=Date.now(),on=r=>Object.values(DPEERS).some(x=>x.role===r&&ag-x.r<10000);
+ const L=[['C1 sensor',on('sensor')],['C2 cockpit',on('cockpit')],['C3 tela',on('tela')],['PC',true]],n=L.filter(x=>x[1]).length;
+ if(n>=4&&!twinOk()){try{localStorage.setItem('elx_twin_ok_'+(U&&U.id||''),'1')}catch(e){}}
+ const ok=twinOk();
+ $p('mTwinTx').textContent=ok?'Os 4 aparelhos já ficaram alinhados na mesma conta (3 celulares e este PC). Twin liberado. Fale comigo para desenvolvermos juntos.':'Alinhe os 4 aparelhos na mesma conta, cada celular com um papel na Área de trabalho: '+L.map(x=>x[0]+(x[1]?' ✓':' ✗')).join(' · ')+' ('+n+' de 4).';
+ t.style.background=ok?'linear-gradient(90deg,#0e7490,#047857)':'#cfe3e8';t.style.color=ok?'#ffffff':'#4f727c';t.style.pointerEvents=ok?'auto':'none';t.style.opacity=ok?'1':'.6';
+ const nome=((ME&&(ME.nome||ME.full_name||ME.name))||'').toString().slice(0,60);
+ t.href=ok?'https://wa.me/'+TWIN_WA+'?text='+encodeURIComponent('Olá, Paulo! Concluí a formação do Elayon Mechanics com os 4 aparelhos alinhados (3 celulares e 1 PC)'+(nome?' — '+nome:'')+'. Peço a credencial do Twin para desenvolvermos juntos.'):'#';
+ t.textContent=ok?'Twin · pedir credencial no WhatsApp':'Twin (bloqueado)'}
+function abreDesk(){if(DESK||!U)return;DESK=sb.channel('desk:'+U.id,{config:{broadcast:{self:false}}});DESK.on('broadcast',{event:'dhello'},m=>{const q=m.payload||{};DPEERS[q.dev]={role:q.role,r:Date.now()};twinRender()});DESK.subscribe(st=>{if(st==='SUBSCRIBED'){const h=()=>{try{DESK.send({type:'broadcast',event:'dhello',payload:{dev:DDEV,role:'pc',t:Date.now()}})}catch(e){}};h();setInterval(h,3000)}})}
+function mech(alvo,acao,quieto){const on=(acao==='ligar'||acao==='abrir')?1:0;EST[alvo]=on;mRender();const j={alvo,acao,id:++mseq,ts:Date.now()};ELOG('mechanics',JSON.stringify(j)+(CFG.mechanics_real?' → ponte':' → simulador'));
+  if(CFG.mechanics_real&&MECH){try{MECH.send({type:'broadcast',event:'mcmd',payload:j})}catch(e){}}
+  try{sb.rpc('pc_usar',{p_acao:'comando',p_ref:alvo+':'+acao}).then(()=>{},()=>{})}catch(e){}
+  if(!quieto)logAdd('a','Feito: '+alvo.replace('_',' ')+' '+acao+'.',CFG.mechanics_real?'enviado à ponte':'simulador')}
+async function mrot(q){const seq=q==='noite'?[['luz_sala','desligar'],['luz_cozinha','desligar'],['luz_quarto','ligar'],['ventilador','ligar'],['portao','fechar']]:[['luz_quarto','desligar'],['luz_sala','ligar'],['luz_cozinha','ligar'],['ventilador','desligar'],['portao','abrir']];
+  logAdd('a','Rotina '+(q==='noite'?'boa noite':'bom dia')+' em andamento.');for(const x of seq){mech(x[0],x[1],1);await new Promise(r=>setTimeout(r,450))}logAdd('a','Rotina '+(q==='noite'?'boa noite':'bom dia')+' concluída.')}
+function mechTexto(t){const s=plain(t);if(/\brotina\b.*\bboa noite\b|\bboa noite\b.*\brotina\b/.test(s)){mrot('noite');return 'Rodando a rotina boa noite.'}if(/\brotina\b.*\bbom dia\b|\bbom dia\b.*\brotina\b/.test(s)){mrot('dia');return 'Rodando a rotina bom dia.'}
+  const al=/(liga|acende|ligar|acender)/.test(s)?'ligar':/(desliga|apaga|desligar|apagar)/.test(s)?'desligar':/(abre|abrir)/.test(s)?'abrir':/(fecha|fechar)/.test(s)?'fechar':'';if(!al)return '';
+  let d='';if(/portao/.test(s))d='portao';else if(/ventilador/.test(s))d='ventilador';else if(/luz|lampada/.test(s)){d=/quarto/.test(s)?'luz_quarto':/cozinha/.test(s)?'luz_cozinha':/sala/.test(s)?'luz_sala':''}
+  if(!d||(d==='portao'&&(al==='ligar'||al==='desligar'))||(d!=='portao'&&(al==='abrir'||al==='fechar')))return '';mech(d,al,1);return 'Feito: '+d.replace('_',' ')+' '+al+'.'}
+$p('mNoite').onclick=()=>mrot('noite');$p('mDia').onclick=()=>mrot('dia');
+/* grupos ocultáveis */
+const GRP=[['wid','Voz e medição'],['cUlt','Última interação'],['cLog','Conversa e chat global'],['cSaude','Saúde · análise total'],['cMech','Mechanics'],['cSens','Sensor de campo ao vivo']];let OCU={};try{OCU=JSON.parse(localStorage.getItem('elx_pc_ocultos')||'{}')}catch(e){}
+function aplicaOcu(){GRP.forEach(g=>{const e=document.getElementById(g[0]);if(e)e.classList.toggle('hid',!!OCU[g[0]])});const M=$p('cmdMenu');if(M){M.innerHTML=GRP.map(g=>'<label><input type="checkbox" data-g="'+g[0]+'" '+(OCU[g[0]]?'':'checked')+'> '+g[1]+'</label>').join('');M.querySelectorAll('input').forEach(i=>i.onchange=()=>{OCU[i.dataset.g]=!i.checked;try{localStorage.setItem('elx_pc_ocultos',JSON.stringify(OCU))}catch(e){}aplicaOcu()})}}
+$p('cmdBtn').onclick=()=>{const M=$p('cmdMenu');M.style.display=M.style.display==='grid'?'none':'grid'};
+const ALIAS={saude:'cSaude',analise:'cSaude',voz:'wid',medicao:'wid',medir:'wid',ultima:'cUlt',interacao:'cUlt',conversa:'cLog',chat:'cLog',ia:'cLog',mechanics:'cMech',casa:'cMech',luzes:'cMech',sensor:'cSens',campo:'cSens'};
+function chamaFn(t){const s=plain(t);const m=$p('cmdMsg');const ver=/(abrir|abre|mostrar|mostra)/.test(s),ocu=/(ocultar|oculta|fechar|fecha|esconder|esconde)/.test(s);
+  if(ver||ocu){const k=Object.keys(ALIAS).find(k=>s.includes(k));if(k&&!(/(luz|portao|ventilador)/.test(s)&&!/mechanics|casa/.test(s)&&k==='luzes')){const id=ALIAS[k];OCU[id]=!!ocu&&!ver;try{localStorage.setItem('elx_pc_ocultos',JSON.stringify(OCU))}catch(e){}aplicaOcu();if(ver){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth'})}m.textContent=(ver?'Aberto: ':'Ocultado: ')+k;return true}}
+  const r=mechTexto(t);if(r){m.textContent=r;return true}m.textContent='Não achei essa função. Tente: abrir mechanics, ocultar sensor, luz sala ligar.';return false}
+$p('cmdFn').onkeydown=e=>{if(e.key==='Enter'){chamaFn(e.target.value);e.target.value=''}};
+$p('gEnv').onclick=()=>{const v=$p('gIn').value.trim();if(!v)return;$p('gIn').value='';processa({texto:v,m:null})};$p('gIn').onkeydown=e=>{if(e.key==='Enter')$p('gEnv').onclick()};
+function abreMech(){if(MECH||!U)return;MECH=sb.channel('mech:'+U.id,{config:{broadcast:{self:false}}});MECH.on('broadcast',{event:'mstate'},m=>{PONTE=Date.now();Object.assign(EST,m.payload.EST||{});mRender()});MECH.on('broadcast',{event:'mping'},()=>{PONTE=Date.now();mRender()});MECH.subscribe(st=>ELOG('mech-canal',st))}
+setInterval(mRender,2000);setInterval(twinRender,2500);aplicaOcu();mRender();twinRender();
+(async()=>{try{U=await eu()}catch(e){return}
+  try{const {data:E,error}=await sb.rpc('pc_estado');if(!error&&E){if(!E.pc_liberado||!E.cfg.pc_ativo){location.href='/pc-curso.html';return}CFG=E.cfg;AMIN=CFG.analise_min_s||10;$p('sChip').textContent='áudio ≥ '+AMIN+' s';saudeIni();if(!CFG.chat_global){$p('gIn').parentNode.style.display='none'}}else if(error)ELOG('pc','pc_estado: '+error.message)}catch(e){}
+  try{const {data}=await sb.from('profiles').select('*').eq('id',U.id).maybeSingle();ME=data||{}}catch(e){}abre(true);chip();abreMech();abreDesk();mRender();twinRender()})();
 </script></body></html>

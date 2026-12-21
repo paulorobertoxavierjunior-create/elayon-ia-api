@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Elayon PC · curso</title><link rel="manifest" href="/app-usuario.webmanifest"><link rel="icon" href="/icons/icon-usuario-192.png"><meta name="theme-color" content="#2a9d8f"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><script src="/app-core.js"></script><script>
+Elx.inicia({tipo:'usuario',nome:'Elayon PC',cor:'#2a9d8f',titulo:'Elayon PC',frase:'Entre para continuar o seu curso.'},async(u)=>{
+ const A=$('app');let E=null;
+ const carrega=async()=>{try{E=await rpc('pc_estado');if(E&&E.master&&!E.pc_liberado){try{E=await rpc('pc_master_liberar')}catch(x){}}}catch(e){E={erro:msg(e)}}};
+ const passo=(ok,at,t,s)=>'<div class="it"><div class="r"><span>'+(ok?'✅ ':at?'▶ ':'🔒 ')+'<b>'+t+'</b></span></div>'+(at||ok?'<small>'+s+'</small>':'')+'</div>';
+ const desenha=()=>{
+  if(E.erro){A.innerHTML='<div class="c"><h3>Elayon PC</h3><p>Não consegui abrir o curso: '+esc(E.erro)+'</p><p>Se aparecer erro de função, o SQL da seção 83 ainda não foi rodado no Supabase.</p><a class="b g" href="/app-usuario.html">Voltar</a></div>';return}
+  const apto=E.apto,tr=E.total||12,pg=E.passo||0,ok=E.vibes_ok,lib=E.pc_liberado,off=E.cfg&&E.cfg.pc_ativo===false;
+  const nome=(E.diploma_nome||'').split(' ')[0];
+  let agora='';
+  if(off)agora='<div class="c"><h3>Elayon PC em pausa</h3><p>A equipe pausou o Elayon PC por enquanto. Seu progresso fica guardado.</p></div>';
+  else if(!apto)agora='<div class="c"><h3>Falta o seu caminho inicial</h3><p>O Elayon PC abre depois do cadastro e da calibração. Volte ao app e siga o passo marcado com ▶.</p><a class="b" href="/app-usuario.html">Voltar ao meu caminho</a></div>';
+  else if(!ok)agora='<div class="c"><h3>Treino Vibes</h3><p>É o treino do PC, em simuladores, com 12 exercícios em ordem. Você já fez '+pg+' de '+tr+'. Ao fim sai o seu diploma de apto.</p><div class="bar2" style="height:10px;border-radius:6px;background:#e3eeee;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(pg/tr*100)+'%;background:linear-gradient(90deg,#2a9d8f,#06b6d4)"></i></div><a class="b" href="/vibes.html">'+(pg?'Continuar o treino ▶':'Começar o treino ▶')+'</a></div>';
+  else if(!lib)agora='<div class="c"><h3>Diploma de apto emitido</h3><p>'+esc(E.diploma_nome||'')+' · código '+esc(E.diploma_cod||'')+'</p><p>Agora você pode liberar o Elayon PC: dashboard, chat de IA global e comandos.</p><button class="b" id="bLib">Liberar o Elayon PC ▶</button><div class="msg" id="mLib"></div></div>';
+  else agora='<div class="c"><h3>Elayon PC liberado'+(nome?', '+esc(nome):'')+'</h3><p>Abra o dashboard no computador ou no terceiro celular. Para falar com a plataforma por voz, mantenha o celular do sensor de campo ligado.</p><a class="b" href="/pc.html">Abrir o Elayon PC ▶</a><a class="b" href="/desktop.html">Abrir a área de trabalho (3 celulares)</a><a class="b g" href="/mechanics.html">Abrir a ponte Mechanics</a><a class="b g" href="/vibes.html">Rever o treino</a></div>';
+  A.innerHTML='<div class="c cen"><img class="logo" src="/icons/logo-emblema.png" alt=""><h1>Elayon PC</h1></div>'
+   +'<div class="c"><h3>Seu curso</h3>'
+   +passo(true,false,'Convite','Você entrou pelo convite do Elayon Space.')
+   +passo(true,false,'Triagem e cadastro','Seus dados e a sua IA.')
+   +passo(apto,false,'Calibração','Todas as tarefas de voz, enviadas.')
+   +passo(apto,false,'Aplicativo do usuário','Liberado.')
+   +passo(ok,apto&&!ok&&!off,'Treino Vibes','12 exercícios em ordem, em simuladores.')
+   +passo(lib,ok&&!lib&&!off,'Elayon PC','Dashboard, chat de IA global e Mechanics.')+'</div>'+agora;
+  const b=$('bLib');if(b)b.onclick=async()=>{b.disabled=true;try{E=await rpc('pc_liberar');desenha()}catch(e){$('mLib').className='msg er';$('mLib').textContent=msg(e);b.disabled=false}}};
+ await carrega();desenha()});
+</script></body></html>

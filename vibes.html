@@ -1,36 +1,492 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elayon Vibes - Sincronia</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elayon PC · Treino Vibes</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f2f8fa;--c:#ffffff;--c2:#e8f3f6;--tx:#10303a;--m:#4f727c;--a:#0e7490;--v:#7c3aed;--az:#2b2bff;--vm:#d9343a;--vd:#1f9d55;--bd:#cfe3e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:150px}
+.aviso{background:#f5c542;color:#2b2100;font-weight:700;font-size:12px;padding:6px 10px;text-align:center}
+.app{max-width:520px;margin:0 auto;padding:8px 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{font-size:17px;margin:4px 0}.top small{color:var(--m);font-size:11px;display:block;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
+.chip{background:var(--c2);border:1px solid var(--bd);border-radius:999px;padding:3px 9px;font-size:11.5px;color:var(--m)}.chip b{color:var(--tx)}.chip.on{border-color:var(--a)}.chip.on b{color:var(--a)}
+.tabs{display:flex;gap:6px;margin:4px 0 8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs button{flex:0 0 auto!important;padding:10px 12px!important}
+.gst{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gst span{background:var(--c2);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--m)}.gst b{color:var(--tx)}.gst .ok2 b{color:var(--a)}.gst .no b{color:#ff8a8a}
+#gFeed{max-height:230px;overflow:auto;font-size:12.5px}#gFeed div{border-bottom:1px solid var(--bd);padding:5px 0}#gFeed b{color:var(--a)}
+#gPrintBox{position:relative;display:none;margin:8px 0}#gImg{width:100%;border-radius:10px;border:2px solid var(--v);display:block;cursor:crosshair;background:#fff}#gDot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid #7c3aed;background:rgba(124,58,237,.35);display:none;pointer-events:none}
+.gA.sel2{outline:3px solid #fff}.gW.sel2{outline:3px solid #fff}
+.et{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--bd);padding:8px 0;font-size:13px}.et img{width:48px;height:48px;border-radius:8px;background:#fff}.et .tt{flex:1}.et .bb{display:flex;flex-direction:column;gap:4px}.et .bb button{min-height:30px;font-size:11px;padding:2px 8px}
+.tabs button{flex:1;background:var(--c);color:var(--m);border:1px solid var(--bd);border-radius:10px;padding:10px 0;font-weight:800;font-size:10.5px;text-transform:uppercase}
+.tabs button.sel{background:var(--v);color:#fff;border-color:var(--v)}
+.pane{display:none}.pane.sel{display:block}
+#arena{position:relative;width:100%;aspect-ratio:1/1;background:#fff;border-radius:12px;overflow:hidden;border:3px solid var(--bd);touch-action:none}
+#gr{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);pointer-events:none}
+#gr i{border:1px solid #c9d3dc;font-style:normal;font-weight:900;font-size:24px;color:#2b2bff30;padding:2px 8px}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#st{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--c2);border:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:8px}
+#st b{font-size:17px}#st.mov{border-color:var(--a)}#st.mov b{color:var(--a)}#st small{color:var(--m);text-align:right;font-size:12px}
+#ouvi{font-size:12.5px;color:var(--m);min-height:18px;margin:2px 0 6px}
+.card{background:var(--c);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--m);display:flex;justify-content:space-between;align-items:center}
+.b{border:0;border-radius:11px;color:#fff;font-weight:800;font-size:13px;padding:6px 4px;text-transform:uppercase;line-height:1.12;min-height:46px}
+.b:active{filter:brightness(1.35)}.b:disabled{opacity:.45}
+.mv{background:var(--az)}.ac{background:var(--v)}.ne{background:#2a3a42}.pr{background:var(--vm)}.ok{background:var(--vd)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kb{background:#fff;color:#222;border:2px solid #9aa;border-radius:10px;padding:9px;font:15px ui-monospace,Consolas,monospace;min-height:50px;white-space:pre-wrap}.kb.on{border-color:var(--v);box-shadow:0 0 0 3px #7c3aed44}
+.hint{font-size:12px;color:var(--m);margin:6px 0 0}
+input[type=text],select{width:100%;background:#ffffff;color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:9px;font-size:14px}
+input[type=range]{width:100%}
+label.s{display:block;font-size:12.5px;color:var(--m);margin-top:6px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.fx{flex:0 0 auto}
+.pt{border:1px solid var(--bd);border-radius:12px;padding:8px;margin:8px 0;background:var(--c2)}
+.pt .h{display:flex;gap:8px;align-items:center}.pt img{width:54px;height:54px;border-radius:8px;border:2px solid var(--bd);background:#fff}
+.pt .h div{flex:1;font-size:12.5px}.pt .h b{font-size:14px;color:var(--a)}
+.pt .r2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.pt .r3{display:flex;gap:6px;margin-top:6px}.pt .r3 .b{flex:1;min-height:38px;font-size:12px}
+#chat{max-height:210px;overflow:auto;background:#ffffff;border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:13px;margin-bottom:8px}
+#chat div{margin:3px 0}#chat .u{color:#b9d9e0}#chat .i{color:var(--a)}
+#nomeIA{background:none;border:1px solid var(--a);color:var(--a);border-radius:999px;padding:3px 10px;font-weight:800;font-size:12px}
+pre{margin:0;background:#06171d;border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:11px;max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:#9ff0de}
+.step{margin:8px 0;font-size:13.5px}.step b{color:var(--a)}
+#casa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dev{border-radius:12px;padding:10px;text-align:center;background:#ffffff;border:1px solid var(--bd);min-height:92px;position:relative;overflow:hidden}
+.dev .ic{font-size:30px;display:block}.dev .nm{font-size:12px;font-weight:800;letter-spacing:.03em}.dev .es{font-size:12px;color:var(--m)}
+.dev.on{background:#fff3b0;color:#222;border-color:#f5c542}.dev.on .es{color:#6b5300}
+.dev.ven.on .ic{animation:gira .5s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.dev .pt2{position:absolute;left:0;bottom:0;height:7px;width:100%;background:#2a3a42;transition:width .6s}.dev.on .pt2{background:#1f9d55}
+.wch{border:1px solid var(--bd);background:var(--c2);border-radius:12px;padding:10px;margin:8px 0}
+.wch .t{display:flex;justify-content:space-between;align-items:baseline}.wch .t b{color:var(--a)}.wch .bpm{font-size:30px;font-weight:900}
+.wch .bpm small{font-size:12px;color:var(--m);font-weight:400}.wch canvas{width:100%;height:36px;display:block}
+.wch .m{display:flex;justify-content:space-between;font-size:12px;color:var(--m);margin-top:4px}
+#ban{border:1px solid var(--v);background:#ede9fe;border-radius:12px;padding:8px 10px;margin:4px 0 6px}
+#ban .bh{display:flex;justify-content:space-between;font-size:11px;color:#5b21b6;text-transform:uppercase;letter-spacing:.05em}
+#banT{font-weight:800;font-size:15px;margin-top:2px}#banI{font-size:13px;color:#3b2a7a;margin-top:2px}
+.prog{height:6px;background:#2d2160;border-radius:4px;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--a);width:0;transition:width .4s}
+.ex{border-bottom:1px solid var(--bd);padding:8px 0;font-size:14px}.ex.lock{color:#5d7b86}.ex.ok{background:none;color:#047857}.ex .in{font-size:13px;color:var(--tx);background:var(--c2);border-radius:8px;padding:8px;margin-top:6px}
+body.arena .app>*:not(#p-cockpit){display:none!important}
+body.arena #p-cockpit{display:block!important}
+body.arena #p-cockpit>*:not(#arenaHome){display:none!important}
+body.arena #st{display:none}
+body.arena #dock{display:none}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:linear-gradient(transparent,#f2f8fa 22%);padding:14px 8px 8px}
+#dock .in{max-width:520px;margin:0 auto;background:var(--c);border:1px solid var(--bd);border-radius:16px;padding:8px}
+#dock .r1{display:grid;grid-template-columns:1.7fr 1fr;gap:7px;margin-bottom:7px}
+#dock .r2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.25fr;gap:6px}
+#dock .b{min-height:48px;font-size:11.5px}#dock .r1 .b{min-height:46px;font-size:13px}
+</style>
 </head>
-<body class="bg-[#050708] text-[#dff0f0] p-6 font-sans flex flex-col items-center min-h-screen">
-    <div class="w-full max-w-md bg-slate-950 border border-cyan-500/20 rounded-3xl p-6 space-y-6">
-        <div class="flex items-center justify-between border-b border-white/[0.06] pb-4">
-            <div class="flex items-center gap-2">
-                <span class="text-xl">💎</span>
-                <h1 class="text-lg font-bold font-mono tracking-wider text-cyan-400">ELAYON VIBES</h1>
-            </div>
-            <span class="text-[10px] font-mono bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded">FUSÃO ATIVA</span>
-        </div>
-        
-        <p class="text-xs text-slate-400">O Vibes unificou o laudo neurológico do <strong>Health</strong> com a leitura energética do <strong>PsiQ</strong>.</p>
+<body>
+<div class="aviso">TREINO VIBES · simuladores. Nada aqui controla o seu celular nem o seu PC. <a href="/pc-curso.html" style="color:#3b2a7a">← voltar ao curso</a></div>
+<div class="app">
+<div class="top"><h1><img src="/img/logo-emblema-claro.png" alt="" style="height:28px;vertical-align:middle;margin-right:8px">Elayon PC · Cockpit Droid<small>comanda a arena; depois, o PC e as máquinas</small></h1></div>
+<div class="chips">
+ <span class="chip" id="cSes">Sessão: <b>fechada</b></span>
+ <span class="chip" id="cMod">Modo: <b>joystick</b></span>
+ <span class="chip" id="cQ">Quadrante: <b>5</b></span>
+ <span class="chip" id="cN">Pontos: <b>0</b></span>
+ <span class="chip" id="cFull">Função total: <b>bloqueada</b></span>
+</div>
+<div id="ban"><div class="bh"><b id="banN">Exercício 1 de 9</b><span id="banP"></span></div><div id="banT"></div><div id="banI"></div><div class="prog"><i id="banB"></i></div></div>
+<div class="tabs"><button data-t="treino" class="sel">Treino</button><button data-t="guiada">Guiada</button><button data-t="cockpit">Cockpit</button><button data-t="pontos">Pontos</button><button data-t="mech">Mechanics</button><button data-t="campo">Campo</button><button data-t="corpo">Corpo</button></div>
 
-        <!-- Configuração Gerada pela Inteligência do Vibes -->
-        <div class="space-y-2 bg-black/40 p-4 rounded-xl border border-white/[0.04]">
-            <span class="text-[9px] font-mono text-slate-500 uppercase block">API Gerada para Adaptação do PC:</span>
-            <div class="text-[11px] font-mono text-amber-400 space-y-1">
-                <div>• Iluminação de Cabine: Suave (Azul/Púrpura)</div>
-                <div>• Resposta de Áudio: Frequência Isocrônica 432Hz</div>
-                <div>• Tolerância a Falhas: Expandida (+300ms de Janela)</div>
-            </div>
-        </div>
+<div class="pane sel" id="p-treino">
+ <div class="card"><h3>Habilitação obrigatória (em simuladores)</h3><div id="exLista"></div>
+  <div id="ex9" style="display:none"><label class="s"><input type="checkbox" class="trio"> Celular 1: sensor de campo ligado</label><label class="s"><input type="checkbox" class="trio"> Celular 2: este cockpit, com a sessão de voz aberta</label><label class="s"><input type="checkbox" class="trio"> Celular 3: arena aberta (este arquivo com ?vista=arena no fim do endereço)</label></div></div>
+ <div class="card" id="dip" style="display:none"><h3>Diploma de apto</h3>
+  <input type="text" id="nomeDip" placeholder="Nome de quem concluiu o treino">
+  <canvas id="cvDip" width="800" height="560" style="width:100%;border-radius:10px;margin-top:8px;background:#fff"></canvas>
+  <div class="g2" style="margin-top:8px"><button class="b ac" id="bDipSalva">SALVAR IMAGEM</button><button class="b ok" id="bFull">CONCLUIR TREINO E EMITIR O DIPLOMA</button></div>
+  <div id="fullMsg" class="hint" style="display:none"></div></div>
+ <div class="card" id="cTeste" style="display:none"><h3>Modo teste</h3><div class="g2"><button class="b ne" id="bPula">PULAR EXERCÍCIO</button><button class="b ne" id="bReinicia" style="display:none">REINICIAR TREINO</button></div>
+  <p class="hint">Estes botões só aparecem se a equipe ligar o modo teste. O treino é obrigatório e fica registrado na sua conta.</p></div>
+</div>
 
-        <a href="pc-painel.html" class="block w-full text-center py-4 bg-cyan-400 text-slate-950 rounded-xl font-mono text-xs font-bold uppercase tracking-wider shadow-lg shadow-cyan-500/10 active:scale-95">
-            Injetar Parâmetros no Painel do PC
-        </a>
-    </div>
+<div class="pane" id="p-cockpit">
+ <div id="arenaHome"><div id="arenaWrap"><div id="st"><b id="stT">PARADO</b><small id="stS">—</small></div>
+ <div id="arena"><div id="gr"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div><canvas id="cv"></canvas></div></div></div>
+  <div id="ouvi">Abra a sessão de voz e leia os botões do painel de baixo.</div>
+ <div class="card"><h3>Teclado (preso ao último ponto)</h3>
+  <div class="kb" id="kb">Clique num ponto primeiro.</div>
+  <div class="g3" style="margin-top:8px"><button class="b ac" id="bKb">TECLADO</button><button class="b ok" id="bKbOk">OK (TERMINAR TEXTO)</button><button class="b ne" id="bApaga">APAGAR</button></div>
+  <p class="hint">Diga <b>TECLADO</b>, fale o texto e termine com <b>OK</b>.</p></div>
+ <div class="card"><h3>Ajustes do movimento</h3>
+  <label class="s">Velocidade: <b id="vV">—</b><input type="range" id="rV" min="3" max="40" value="10"></label>
+  <label class="s">Tempo para parar depois do OK: <b id="vP">—</b><input type="range" id="rP" min="0" max="300" value="60"></label>
+  <div class="g2" style="margin-top:8px"><button class="b ne" id="bLento">MAIS DEVAGAR</button><button class="b ne" id="bRapido">MAIS RÁPIDO</button></div></div>
+</div>
+
+<div class="pane" id="p-pontos">
+ <div class="card"><h3>Pontos clicados (a IA recebe o print e estas coordenadas)</h3>
+  <div id="lista"><span class="hint">Nenhum ponto ainda. No Cockpit, leve o mouse a um lugar e diga CLICAR.</span></div>
+  <div class="g2" style="margin-top:8px"><button class="b ok" id="bRodar">RODAR ROTINA</button><button class="b ne" id="bLimpaPts">LIMPAR PONTOS</button></div>
+  <p class="hint">Cada ponto guarda a ação (clicar, dois cliques, botão direito), um texto opcional e uma foto do local. Você pode editar tudo, mudar a ordem ou pedir ao Elayon no chat.</p></div>
+</div>
+
+<div class="pane" id="p-mech">
+ <div class="card"><h3>Casa simulada (Arduino virtual)</h3>
+  <div id="casa"></div>
+  <div class="hint" id="sens">—</div>
+  <h3 style="margin-top:10px">Último JSON enviado à placa</h3><pre id="jsonCasa" style="max-height:80px">—</pre></div>
+ <div class="card"><h3>Comandos (leia o botão)</h3><div class="g2" id="bCasa"></div>
+  <div class="g2" style="margin-top:8px"><button class="b ac" id="rNoite">ROTINA BOA NOITE</button><button class="b ac" id="rDia">ROTINA BOM DIA</button></div>
+  <p class="hint">Também por voz: “ligar luz sala”, “abrir portão”, “rotina boa noite”. Tudo simulado: nenhuma placa real.</p></div>
+ <div class="card"><h3>Alexa como ponte (opcional)</h3>
+  <div class="step"><b>1.</b> Skill “Elayon” (pt-BR) no console de desenvolvedor, testada no simulador ou no app Alexa.</div>
+  <div class="step"><b>2.</b> A skill só responde “Elayon Space ativado” e repassa o pedido ao canal do app, no mesmo JSON.</div>
+  <div class="step"><b>3.</b> Quem executa é a placa com Wi-Fi (ESP32). Sem Alexa, o app comanda do mesmo jeito.</div>
+  <div class="g2" style="margin-top:8px"><button class="b ac" id="aAbrir">SIMULAR: “ALEXA, ATIVAR ELAYON SPACE”</button><button class="b ac" id="aEsq">SIMULAR: “ALEXA, PEÇA AO ELAYON: ESQUERDA”</button></div></div>
+</div>
+
+<div class="pane" id="p-guiada">
+ <div class="card" style="padding:8px"><div id="gArenaSlot"></div></div>
+ <div class="card"><h3>Observação guiada <span id="gAtv" style="text-transform:none;color:var(--m)"></span></h3>
+  <div style="font-weight:800;color:#5b21b6" id="gPasso"></div><div id="gInstr" style="margin:4px 0 8px"></div>
+  <div id="g0"><input type="text" id="gNome" placeholder="Nome da atividade (ex.: abrir o bloco de notas)"><button class="b ac" id="gComeca" style="margin-top:8px;width:100%">COMEÇAR OBSERVAÇÃO</button></div>
+  <div id="g1" style="display:none"><button class="b ac" id="gPrint" style="width:100%">ABRIR TELA DA IA E BATER PRINT</button></div>
+  <div id="gPrintBox"><img id="gImg" alt="print"><div id="gDot"></div></div>
+  <div id="g2" style="display:none"><button class="b ne" id="gPos" style="width:100%">USAR A POSIÇÃO ATUAL DO MOUSE</button></div>
+  <div id="g3" style="display:none"><div class="hint" id="gCoord"></div>
+   <div class="g2" style="margin:6px 0"><button class="b ne gA" data-a="clicar">CLICAR</button><button class="b ne gA" data-a="duplo">CLIQUE DUPLO</button></div>
+   <div class="g2"><button class="b ne gA" data-a="direito">BOTÃO DIREITO</button><span></span></div>
+   <input type="text" id="gTxt" placeholder="Texto para digitar depois do clique (opcional)" style="margin-top:6px">
+   <button class="b ok" id="gGrava" style="width:100%;margin-top:8px">GRAVAR ETAPA</button></div>
+  <p class="hint">Sem interpretação de IA: ela só guarda o print, as coordenadas e a ação que você mandou, uma etapa de cada vez.</p></div>
+ <div class="card"><h3>Etapas gravadas</h3><div id="gLista"><span class="hint">Nenhuma etapa ainda.</span></div>
+  <div class="g2" style="margin-top:8px"><button class="b ac" id="gRodaTudo">RODAR ROTINA TOTAL</button><button class="b ne" id="gNova">NOVA ATIVIDADE</button></div></div>
+ <div class="card"><h3>Status dos sistemas</h3><div class="gst" id="gPainel"></div></div>
+ <div class="card"><h3>Sinais vitais · um relógio de cada vez</h3>
+  <div class="g2"><button class="b ne gW" data-k="0">LIGAR RELÓGIO A</button><button class="b ne gW" data-k="1">LIGAR RELÓGIO B</button></div>
+  <div class="g2" style="margin-top:6px"><button class="b ne gW" data-k="2">LIGAR RELÓGIO C</button><button class="b ne" id="gWoff">DESLIGAR</button></div>
+  <pre id="gVit" style="margin-top:8px">Nenhum relógio ligado.</pre><canvas id="gSpark" width="300" height="40" style="width:100%"></canvas>
+  <p class="hint">Valores fictícios. Só mede e descreve, não diagnostica. Ligar outro relógio desliga o anterior.</p></div>
+ <div class="card"><h3>Chat com o sensor de campo <span style="text-transform:none;color:var(--m)">(simulado)</span></h3><div id="gFeed"><div class="hint">A cada fala, o sensor traz o CRS: duração, ritmo, pausa antes, nível e f0.</div></div></div>
+</div>
+
+<div class="pane" id="p-campo">
+ <div class="card"><h3>Celular 1 · sensor de campo <span id="cRef" style="text-transform:none;color:var(--m)"></span></h3>
+  <pre id="campoLive">—</pre>
+  <div class="g2" style="margin-top:8px"><button class="b ac" id="bSesEnv">FECHAR SESSÃO E ENVIAR</button><button class="b ne" id="bSesZera">DESCARTAR SESSÃO</button></div>
+  <p class="hint">Sensor simulado: mede e atualiza o tempo todo, sem interpretar. A sessão é enviada ao fim de cada rotina ou por este botão.</p></div>
+ <div class="card"><h3>Transcrição bruta (Celular 2 → PC)</h3><pre id="trLive">—</pre></div>
+ <div class="card"><h3>Relatório enviado ao PC e ao Health</h3><pre id="relOut">Nenhum relatório enviado ainda.</pre>
+  <p class="hint">Elayon Health recebe o mesmo relatório. Só descreve o que foi medido; não diagnostica.</p></div>
+ <div class="card"><h3>IA simbiótica · ajuste no tempo</h3><pre id="simbOut">—</pre>
+  <p class="hint">Hipótese de pesquisa rumo ao Twin. Protótipo com dados fictícios, não validado.</p></div>
+</div>
+
+<div class="pane" id="p-corpo">
+ <div class="card"><h3>Smartwatches (3 numa tela, valores fictícios)</h3>
+  <div class="g2" style="margin-bottom:8px"><button class="b ne" data-w="-1">VER TODOS</button><button class="b ne" data-w="next">PRÓXIMO RELÓGIO</button></div>
+  <div id="relogios"></div>
+  <div class="hint" id="grupo">—</div></div>
+ <div class="card"><h3>Como seria de verdade</h3>
+  <div class="step"><b>1.</b> Cada relógio manda os dados ao celular (pelo Health Connect ou por Bluetooth, no padrão de frequência cardíaca).</div>
+  <div class="step"><b>2.</b> O celular junta tudo e envia ao canal Elayon, rotulado por relógio e por pessoa.</div>
+  <div class="step"><b>3.</b> Esta tela mostra todos ao mesmo tempo. Um relógio sozinho mostra uma coisa de cada vez; o celular é quem junta.</div>
+  <p class="hint">Só mede e descreve (ritmo, passos, bateria). Não diagnostica.</p></div>
+</div>
+
+<div class="card" id="cChat"><h3><button id="nomeIA">ELAYON IA</button><span style="text-transform:none;color:var(--m)">IA simulada neste protótipo</span></h3>
+ <div id="chat"></div>
+ <div class="row"><input type="text" id="prompt" placeholder="Fale ou escreva: dois cliques no ponto 2 e execute"><button class="b ac fx" id="bEnv" style="min-width:74px">ENVIAR</button><button class="b ok fx" id="bMicIA" style="min-width:74px">🎙 FALAR</button></div>
+ <p class="hint">Exemplos: “escreve Bom dia no ponto 1” · “dois cliques no ponto 2 e execute” · “rodar rotina” · “lista os pontos”.</p></div>
+
+<div class="card"><h3>Log <button class="b ne" id="bCopia" style="min-height:30px;font-size:11px;padding:2px 10px">COPIAR</button></h3><pre id="log">—</pre>
+ <div class="g2" style="margin-top:8px"><button class="b ne" id="bCtx">VER CONTEXTO DA IA</button><button class="b ne" id="bReset">RECOMEÇAR TUDO</button></div></div>
+</div>
+
+<div id="dock"><div class="in">
+ <div class="r1"><button class="b ok" id="bSes">🎙 SESSÃO DE VOZ (ouvir o joystick)</button><button class="b ac" id="bClica">CLICAR</button></div>
+ <div class="r2"><button class="b mv" data-d="esquerda">ESQUERDA</button><button class="b mv" data-d="sobe">SOBE</button><button class="b mv" data-d="desce">DESCE</button><button class="b mv" data-d="direita">DIREITA</button><button class="b pr" id="bOk">OK (PARAR)</button></div>
+</div></div>
+
+<script>
+var SB=supabase.createClient('https://hjgyycxwoygkcxgtcllk.supabase.co','sb_publishable_Z3CocLvFjJVaM97y2QfeQQ_CP94PfFN');
+(async function(){try{var ss=await SB.auth.getSession();if(!ss.data.session){location.href='/app-usuario.html';return}
+ var r=await SB.rpc('pc_estado');if(r.error)throw r.error;var e=r.data;
+ if(!e.apto||!(e.cfg&&e.cfg.pc_ativo)){document.body.innerHTML='<div style="padding:24px;font-family:system-ui;color:#10303a;background:#f2f8fa;min-height:100vh"><h2>Treino Vibes</h2><p>'+(e.apto?'O Elayon PC está em pausa por enquanto.':'O treino abre depois do cadastro e da calibração.')+'</p><p><a style="color:#35e0c0" href="/pc-curso.html">Voltar ao curso</a></p></div>';return}
+ var t=setInterval(function(){if(window.__srvInit){clearInterval(t);window.__srvInit(e)}},50)}catch(x){document.body.innerHTML='<div style="padding:24px;font-family:system-ui;color:#10303a;background:#f2f8fa;min-height:100vh"><h2>Treino Vibes</h2><p>Não consegui abrir: '+String(x.message||x)+'</p><p>Se falar em função inexistente, falta rodar o SQL da seção 83.</p><p><a style="color:#35e0c0" href="/pc-curso.html">Voltar ao curso</a></p></div>'}})();
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var arena=$('arena'),cv=$('cv'),g=cv.getContext('2d');
+var ARENA=/[?&]vista=arena/.test(location.search);if(ARENA)document.body.classList.add('arena');
+var BC=('BroadcastChannel' in window)?new BroadcastChannel('elayon-cockpit'):null,lastB=0;
+var NOMES='ABCDEFGHIJKLM'.split('');
+var DOTS=[[.14,.14],[.48,.2],[.82,.14],[.22,.46],[.63,.36],[.88,.52],[.12,.82],[.4,.7],[.55,.9],[.8,.74],[.93,.92],[.27,.27],[.7,.62]];
+var X=.5,Y=.5,vx=0,vy=0,dir=null,speed=.10,stopMs=60,dirT=0,last=performance.now();
+var PT=[],rings=[],trail=[],bound=null,mode='joy',texto='',ses=false,sr=null,cnt={},txtFrom=null,fi=1000,busy=false,abort=false,chatListen=false,LG=[];
+var MOVA=false;
+var DIRS={sobe:[0,-1],desce:[0,1],esquerda:[-1,0],direita:[1,0]},ROT={sobe:'SOBE',desce:'DESCE',esquerda:'ESQUERDA',direita:'DIREITA'};
+var ACAO={clicar:'CLICAR',duplo:'DOIS CLIQUES',direito:'BOTÃO DIREITO'};
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function fit(){var r=arena.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=Math.max(2,Math.round(r.width*k));cv.height=Math.max(2,Math.round(r.height*k))}
+window.addEventListener('resize',fit);fit();
+
+/* log e mensagens */
+function L(tag,msg){var d=new Date(),h=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);LG.push(h+' ['+tag+'] '+msg);if(LG.length>200)LG.shift();$('log').textContent=LG.slice(-40).join('\n');$('log').scrollTop=1e9}
+function st(t,mov,sub){$('stT').textContent=t;$('st').className=mov?'mov':'';$('stS').textContent=sub||'—'}
+function ouvi(t){$('ouvi').textContent=t}
+function veloTxt(){$('vV').textContent=speed.toFixed(2).replace('.',',')+' tela/s';$('vP').textContent=stopMs+' ms';$('rV').value=Math.round(speed*100);$('rP').value=stopMs}
+function quad(x,y){x=x===undefined?X:x;y=y===undefined?Y:y;return Math.min(2,Math.floor(y*3))*3+Math.min(2,Math.floor(x*3))+1}
+function f2(n){return n.toFixed(2).replace('.',',')}
+function chatAdd(c,t){var d=document.createElement('div');d.className=c;d.textContent=(c==='u'?'Você: ':'Elayon: ')+t;$('chat').appendChild(d);$('chat').scrollTop=1e9}
+
+/* movimento */
+function setDir(d){if(busy)return;if(dir&&dir!==d)fimMov();dir=d;dirT=Date.now();st('MOVENDO: '+ROT[d],true,'diga OK para parar');ouvi('Ouvi: '+ROT[d]+' → movendo devagar até o OK');L('voz','mouse '+d)}
+function fimMov(){if(!dir)return;var ms=Date.now()-dirT;L('mov',dir+' '+(ms/1000).toFixed(1)+' s → x '+f2(X)+' y '+f2(Y));dir=null}
+function parar(){abort=true;var mov=!!dir,dur=Date.now()-dirT;fimMov();if(mov)ev('parou',{dur:dur,x:X,y:Y});if(!busy)st('PARADO',false,'');ouvi('Ouvi: OK → parei');L('voz','ok (parar)');setTimeout(function(){abort=false},50)}
+function borda(){fimMov();vx=vy=0;st('FIM DA TELA · parei',false,'o OK não chegou a tempo');ouvi('Cheguei ao fim da tela e parei sozinho.');L('mov','fim da tela')}
+function ir(tx,ty,ms){return new Promise(function(res){var x0=X,y0=Y,t0=Date.now();var iv=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;X=x0+(tx-x0)*e;Y=y0+(ty-y0)*e;trail.push([X,Y,performance.now()]);$('cQ').innerHTML='Quadrante: <b>'+quad()+'</b>';if(k>=1||abort){clearInterval(iv);res()}},16)})}
+function loop(t){var dt=Math.min(.05,(t-last)/1000);last=t;
+ if(ARENA){draw(t);requestAnimationFrame(loop);return}
+ if(BC&&t-lastB>50){lastB=t;try{BC.postMessage({X:X,Y:Y,mov:!!dir||busy,PT:PT.map(function(p){return{x:p.x,y:p.y,on:p.on,digitado:p.digitado}}),ALVO:ALVO,FAIXA:FAIXA,trail:trail.slice(-60).map(function(q){return[q[0],q[1],t-q[2]]}),rings:rings.map(function(r){return{x:r.x,y:r.y,age:t-r.t}})})}catch(e){}}
+ if(dir){var d=DIRS[dir];vx=d[0]*speed;vy=d[1]*speed}else if(vx||vy){if(stopMs<=0){vx=vy=0}else{var f=Math.max(0,1-dt*1000/stopMs);vx*=f;vy*=f;if(Math.abs(vx)+Math.abs(vy)<.003){vx=vy=0;if(!busy)st('PARADO',false,'')}}}
+ if(vx||vy){X+=vx*dt;Y+=vy*dt;var hit=false;if(X<0){X=0;hit=true}if(X>1){X=1;hit=true}if(Y<0){Y=0;hit=true}if(Y>1){Y=1;hit=true}trail.push([X,Y,t]);if(hit)borda();$('cQ').innerHTML='Quadrante: <b>'+quad()+'</b>'}
+ while(trail.length&&t-trail[0][2]>2500)trail.shift();
+ draw(t);requestAnimationFrame(loop)}
+
+/* desenho */
+function draw(t){var W=cv.width,H=cv.height;if(W<10)fit();W=cv.width;H=cv.height;g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
+ for(var i=1;i<trail.length;i++){var a=1-(t-trail[i][2])/2500;if(a<=0)continue;g.strokeStyle='rgba(217,52,58,'+(a*.55).toFixed(2)+')';g.lineWidth=W*.012;g.beginPath();g.moveTo(trail[i-1][0]*W,trail[i-1][1]*H);g.lineTo(trail[i][0]*W,trail[i][1]*H);g.stroke()}
+ DOTS.forEach(function(p,i){g.beginPath();g.arc(p[0]*W,p[1]*H,W*.014,0,7);g.fillStyle='#9aa7b0';g.fill();g.font='bold '+Math.round(W*.034)+'px sans-serif';g.fillText(NOMES[i],p[0]*W+W*.022,p[1]*H-H*.014)});
+ PT.forEach(function(p,i){var x=p.x*W,y=p.y*H,s=W*.03;g.lineWidth=3;g.strokeStyle=p.on?'#1f9d55':'#7c3aed';g.fillStyle='#fff';g.fillRect(x-s/2,y-s/2,s,s);g.strokeRect(x-s/2,y-s/2,s,s);
+  g.fillStyle=p.on?'#1f9d55':'#7c3aed';g.font='bold '+Math.round(W*.04)+'px sans-serif';g.fillText('P'+(i+1),x+s*.8,y+s*1.2);
+  if(p.digitado){var q='“'+p.digitado+'”';g.font=Math.round(W*.034)+'px sans-serif';var w=g.measureText(q).width+W*.02;g.fillStyle='#e8ffe9';g.strokeStyle='#1f9d55';g.lineWidth=2;g.fillRect(x-w/2,y+s*1.8,w,H*.05);g.strokeRect(x-w/2,y+s*1.8,w,H*.05);g.fillStyle='#145c33';g.fillText(q,x-w/2+W*.01,y+s*1.8+H*.036)}});
+ rings=rings.filter(function(r){return t-r.t<500});rings.forEach(function(r){var k=(t-r.t)/500;g.beginPath();g.arc(r.x*W,r.y*H,W*(.02+.05*k),0,7);g.strokeStyle='rgba(217,52,58,'+(1-k).toFixed(2)+')';g.lineWidth=4;g.stroke()});
+ if(FAIXA){g.fillStyle='rgba(31,157,85,.16)';g.fillRect(FAIXA.x0*W,0,(FAIXA.x1-FAIXA.x0)*W,H);g.strokeStyle='#1f9d55';g.lineWidth=3;g.strokeRect(FAIXA.x0*W,0,(FAIXA.x1-FAIXA.x0)*W,H);g.fillStyle='#1f9d55';g.font='bold '+Math.round(W*.04)+'px sans-serif';g.save();g.translate(FAIXA.x0*W+W*.045,H*.5);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('PARE AQUI',0,0);g.restore();g.textAlign='left'}
+ if(ALVO){var pu=(t/900)%1;g.beginPath();g.arc(ALVO.x*W,ALVO.y*H,W*.02,0,7);g.fillStyle='#7c3aed';g.fill();g.beginPath();g.arc(ALVO.x*W,ALVO.y*H,W*(.04+.04*pu),0,7);g.strokeStyle='rgba(124,58,237,'+(1-pu).toFixed(2)+')';g.lineWidth=4;g.stroke()}
+ var cx=X*W,cy=Y*H,r=W*.022;g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=(dir||busy||MOVA)?'#d9343a':'#d9343a88';g.fill();g.strokeStyle='#7a0f14';g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(cx-r*1.7,cy);g.lineTo(cx+r*1.7,cy);g.moveTo(cx,cy-r*1.7);g.lineTo(cx,cy+r*1.7);g.stroke()}
+function ring(x,y){rings.push({x:x,y:y,t:performance.now()})}
+
+/* pontos */
+function snap(){var W=cv.width,H=cv.height,sw=W*.22,t=document.createElement('canvas');t.width=t.height=72;var c=t.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,72,72);
+ try{c.drawImage(cv,X*W-sw/2,Y*H-sw/2,sw,sw,0,0,72,72)}catch(e){}return t.toDataURL('image/png')}
+function clicar(){if(dir)parar();var best=-1,bd=.06;DOTS.forEach(function(p,i){var d=Math.hypot(p[0]-X,p[1]-Y);if(d<bd){bd=d;best=i}});
+ ring(X,Y);var p={x:+X.toFixed(3),y:+Y.toFixed(3),q:quad(),rot:best>=0?'perto do ponto '+NOMES[best]:'',acao:'clicar',texto:'',digitado:'',foto:snap(),on:false};PT.push(p);bound=PT.length-1;texto='';
+ $('cN').innerHTML='Pontos: <b>'+PT.length+'</b>';L('clique','P'+PT.length+' x '+f2(p.x)+' y '+f2(p.y)+' · quadrante '+p.q);kbShow();lista();ev('clique',{x:p.x,y:p.y,i:PT.length-1});
+ ouvi('Ponto P'+PT.length+' gravado (quadrante '+p.q+'). Diga TECLADO para escrever nele ou siga para o próximo.')}
+function lista(){if(typeof gLista==='function')gLista();var L2=$('lista');if(!PT.length){L2.innerHTML='<span class="hint">Nenhum ponto ainda. No Cockpit, leve o mouse a um lugar e diga CLICAR.</span>';return}
+ L2.innerHTML='';PT.forEach(function(p,i){var d=document.createElement('div');d.className='pt';
+  d.innerHTML='<div class="h"><img alt=""><div><b>P'+(i+1)+'</b> · quadrante '+p.q+'<br>x '+f2(p.x)+' · y '+f2(p.y)+'</div></div><div class="r2"><input type="text" class="rt" placeholder="rótulo (o que é isto?)"><select class="ac2"><option value="clicar">CLICAR</option><option value="duplo">DOIS CLIQUES</option><option value="direito">BOTÃO DIREITO</option></select></div><input type="text" class="tx" style="margin-top:6px" placeholder="digitar depois do clique (opcional)"><div class="r3"><button class="b ne up">▲ SOBE</button><button class="b ne dn">▼ DESCE</button><button class="b ac go">▶ RODAR</button><button class="b pr del">APAGAR</button></div>';
+  d.querySelector('img').src=p.foto;var rt=d.querySelector('.rt'),ac=d.querySelector('.ac2'),tx=d.querySelector('.tx');rt.value=p.rot;ac.value=p.acao;tx.value=p.texto;
+  rt.oninput=function(){p.rot=rt.value};ac.onchange=function(){p.acao=ac.value;L('edita','P'+(i+1)+' ação = '+ACAO[p.acao])};tx.oninput=function(){p.texto=tx.value};
+  d.querySelector('.up').onclick=function(){if(i>0){var t=PT[i];PT[i]=PT[i-1];PT[i-1]=t;lista()}};d.querySelector('.dn').onclick=function(){if(i<PT.length-1){var t=PT[i];PT[i]=PT[i+1];PT[i+1]=t;lista()}};
+  d.querySelector('.go').onclick=function(){fazer(p)};d.querySelector('.del').onclick=function(){PT.splice(i,1);$('cN').innerHTML='Pontos: <b>'+PT.length+'</b>';bound=PT.length?PT.length-1:null;lista();kbShow()};L2.appendChild(d)})}
+async function digitarEm(p,t){p.digitado='';for(var i=0;i<t.length;i++){if(abort)return;p.digitado+=t.charAt(i);await sleep(55)}}
+async function fazer(p){if(busy)return;busy=true;abort=false;var n=PT.indexOf(p)+1;st('EXECUTANDO P'+n+' · '+ACAO[p.acao],true,'o OK interrompe');L('rotina','P'+n+' → '+ACAO[p.acao]+(p.texto?' + digitar “'+p.texto+'”':''));
+ await ir(p.x,p.y,800);if(!abort){ring(p.x,p.y);if(p.acao==='duplo'){await sleep(180);ring(p.x,p.y)}p.on=true;await sleep(250);if(p.texto)await digitarEm(p,p.texto)}
+ busy=false;st(abort?'INTERROMPIDO':'PARADO',false,'');return !abort}
+async function rodar(){if(busy)return;if(!PT.length){chatAdd('i','Ainda não há pontos. Clique em alguns no Cockpit.');return}L('rotina','início · '+PT.length+' pontos');PT.forEach(function(p){p.on=false;p.digitado=''});
+ var cut=false;for(var i=0;i<PT.length;i++){var ok=await fazer(PT[i]);if(ok===false){cut=true;break}await sleep(350)}L('rotina','fim');chatAdd('i','Rotina concluída.');if(!cut)ev('rotina',{n:PT.length});enviaSes('rotina',{atividade:(typeof G!=='undefined'&&G.nome)||'',pontos:PT.length,interrompida:cut})}
+
+/* teclado */
+function kbShow(){var k=$('kb');if(mode==='texto'){k.className='kb on';k.textContent=(texto||'')+'▌'}else{k.className='kb';k.textContent=bound===null?'Clique num ponto primeiro.':('P'+(bound+1)+(PT[bound].texto?': “'+PT[bound].texto+'”':' · diga TECLADO para escrever'))}}
+function kbAbrir(){if(bound===null||!PT[bound]){ouvi('Clique num ponto primeiro, depois diga TECLADO.');return}if(dir)parar();mode='texto';texto=PT[bound].texto||'';$('cMod').innerHTML='Modo: <b>teclado</b>';$('cMod').className='chip on';kbShow();ouvi('Escrevendo no ponto P'+(bound+1)+'. Fale o texto e diga OK.')}
+function kbFim(){if(mode!=='texto')return;mode='joy';$('cMod').innerHTML='Modo: <b>joystick</b>';$('cMod').className='chip';var t=texto.trim();if(PT[bound]){PT[bound].texto=t;L('teclado','P'+(bound+1)+' = “'+t+'”')}if(t)ev('texto',{t:t});lista();kbShow();ouvi('Texto salvo no ponto P'+(bound+1)+'. De volta ao joystick.')}
+
+/* voz */
+function palavra(w){switch(w){case'sobe':case'cima':setDir('sobe');break;case'desce':case'baixo':setDir('desce');break;case'esquerda':setDir('esquerda');break;case'direita':setDir('direita');break;
+ case'ok':case'para':case'pare':case'parar':parar();break;case'clicar':case'clique':clicar();break;case'teclado':kbAbrir();break;
+ case'devagar':speed=Math.max(.03,speed/2);veloTxt();ouvi('Ouvi: MAIS DEVAGAR');break;case'rapido':speed=Math.min(.4,speed*2);veloTxt();ouvi('Ouvi: MAIS RÁPIDO');break}}
+function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean)}
+function tratar(i,text,fin){
+ if(text)TR(i,text,fin);
+ if(chatListen&&fin){chatListen=false;$('bMicIA').textContent='🎙 FALAR';enviar(text);return}
+ if(mode==='texto'){if(!fin)return;var ws=text.trim().split(/\s+/),from=(txtFrom&&txtFrom.i===i)?txtFrom.n:0,sub=ws.slice(from).join(' ');cnt[i]=ws.length;txtFrom=null;
+  if(/^ok$/i.test(sub)){kbFim();return}if(sub==='')return;var m=sub.match(/^(.*?)\s*\bok$/i);if(m){texto+=(texto?' ':'')+m[1];kbShow();kbFim()}else{texto+=(texto?' ':'')+sub;kbShow()}return}
+ if(fin&&casaTexto(plain(text))){cnt[i]=norm(text).length;return}var w=norm(text),c=cnt[i]||0;for(var k=c;k<w.length;k++){var b4=mode;palavra(w[k]);if(b4==='joy'&&mode==='texto'){txtFrom={i:i,n:k+1};cnt[i]=w.length;if(fin)tratar(i,text,true);return}}cnt[i]=w.length}
+function sessaoFecha(){ses=false;try{sr&&sr.stop()}catch(e){}$('bSes').textContent='🎙 SESSÃO DE VOZ (ouvir o joystick)';$('cSes').innerHTML='Sessão: <b>fechada</b>';$('cSes').className='chip'}
+function sessao(){if(ses){sessaoFecha();L('sessão','fechada');return}
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){ouvi('Este navegador não tem reconhecimento de voz. Use o chat ou o Chrome do Android.');return}
+ sr=new SR();sr.lang='pt-BR';sr.continuous=true;sr.interimResults=true;cnt={};
+ sr.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)tratar(i,e.results[i][0].transcript,e.results[i].isFinal)};
+ sr.onend=function(){if(ses){cnt={};try{sr.start()}catch(e){}}};
+ sr.onerror=function(e){if(e.error==='not-allowed'){sessaoFecha();ouvi('Microfone bloqueado. Libere nas configurações do site.')}};
+ ev('sessao',{});try{sr.start();ses=true;$('bSes').textContent='🎙 ENCERRAR SESSÃO';$('cSes').innerHTML='Sessão: <b>aberta · ouvindo</b>';$('cSes').className='chip on';ouvi('Sessão aberta. Diga: esquerda, direita, sobe, desce… e OK para parar.');L('sessão','aberta')}catch(e){ouvi('Não consegui ligar o microfone.')}}
+
+/* chat IA (simulada) */
+function plain(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function desc(i){var p=PT[i];return 'P'+(i+1)+' (quadrante '+p.q+', x '+f2(p.x)+' · y '+f2(p.y)+')'}
+function achar(s){var m=s.match(/(?:ponto|p)\s?(\d+)/);if(m){var n=+m[1];return PT[n-1]?n-1:-2}for(var i=0;i<PT.length;i++){var r=plain(PT[i].rot||'').replace('perto do ponto ','');if(r&&r.length>2&&s.indexOf(r)>=0)return i}return -1}
+async function enviar(t){t=(t||'').trim();if(!t)return;chatAdd('u',t);L('chat','você: '+t);var s=plain(t),idx=achar(s),m;
+ if(/lista|quais pontos|mostra os pontos/.test(s)){chatAdd('i',PT.length?'Vejo '+PT.length+' ponto(s) no print: '+PT.map(function(p,i){return desc(i)+' · '+ACAO[p.acao]+(p.texto?' + “'+p.texto+'”':'')}).join('; ')+'.':'Ainda não há pontos.');return}
+ if((/rodar|executar|executa|roda/.test(s))&&/rotina|tudo/.test(s)){chatAdd('i','Vou rodar a rotina nos '+PT.length+' pontos, na ordem, com a ação de cada um.');await rodar();return}
+ m=t.match(/(?:escrev\w*|digit\w*)\s+["“]?(.+?)["”]?\s+(?:no|em|ao|na)\s+(?:ponto\s*|p)(\d+)/i);
+ if(m){var k=+m[2]-1;if(!PT[k]){chatAdd('i','Não vejo o ponto '+m[2]+' no print.');return}PT[k].texto=m[1];lista();chatAdd('i','Guardei “'+m[1]+'” para digitar depois do clique em '+desc(k)+'.');L('ia','texto em P'+(k+1));if(/(execut|roda|faz|agora)/.test(s)){await fazer(PT[k])}return}
+ if(idx===-2){chatAdd('i','Não vejo esse ponto no print. Hoje tenho '+PT.length+'.');return}
+ if(idx>=0&&/(apaga|remov)/.test(s)){PT.splice(idx,1);bound=PT.length?PT.length-1:null;$('cN').innerHTML='Pontos: <b>'+PT.length+'</b>';lista();kbShow();chatAdd('i','Apaguei o ponto.');return}
+ if(idx>=0&&/(dois cliques|duplo|direito|clica|clicar|clique)/.test(s)){var a=/dois cliques|duplo/.test(s)?'duplo':/direito/.test(s)?'direito':'clicar';PT[idx].acao=a;lista();chatAdd('i','Vejo '+desc(idx)+'. Defini a ação: '+ACAO[a]+'.');L('ia','P'+(idx+1)+' → '+a);ev('ia-acao',{a:a});if(/(execut|roda|faz|agora)/.test(s)){await fazer(PT[idx])}return}
+ if(idx>=0&&/(vai|ir|leva|move)/.test(s)){chatAdd('i','Indo para '+desc(idx)+'.');await fazer(Object.assign({},PT[idx],{acao:'clicar',texto:''}));return}
+ if(casaTexto(s))return;chatAdd('i','Entendi: “'+t+'”. Neste protótipo eu respondo a comandos simples. No app real eu leio o print da tela e as coordenadas e decido a ação de cada ponto.');}
+
+/* Alexa (simulação) */
+function alexa(frase,fn){L('alexa','intent recebida: '+frase);chatAdd('i','Alexa → Elayon: “'+frase+'”.');if(fn)fn()}
+
+/* ligações */
+document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){if(mode==='texto'||busy)return;setDir(b.getAttribute('data-d'))}});
+$('bOk').onclick=function(){if(mode==='texto'){kbFim();return}parar()};
+$('bClica').onclick=clicar;$('bSes').onclick=sessao;$('bKb').onclick=kbAbrir;$('bKbOk').onclick=kbFim;$('bApaga').onclick=function(){if(mode==='texto'){texto=texto.slice(0,-1);kbShow()}};
+$('bLento').onclick=function(){palavra('devagar')};$('bRapido').onclick=function(){palavra('rapido')};
+$('rV').oninput=function(){speed=this.value/100;veloTxt()};$('rP').oninput=function(){stopMs=+this.value;veloTxt()};
+$('bRodar').onclick=rodar;$('bLimpaPts').onclick=function(){PT=[];bound=null;$('cN').innerHTML='Pontos: <b>0</b>';lista();kbShow()};
+$('bEnv').onclick=function(){var v=$('prompt').value;$('prompt').value='';enviar(v)};$('prompt').onkeydown=function(e){if(e.key==='Enter')$('bEnv').click()};
+$('nomeIA').onclick=function(){document.getElementById('cChat').scrollIntoView({behavior:'smooth',block:'center'});$('prompt').focus()};
+$('bMicIA').onclick=function(){if(ses){chatListen=!chatListen;$('bMicIA').textContent=chatListen?'OUVINDO…':'🎙 FALAR';if(chatListen)chatAdd('i','Pode falar o seu pedido.');return}
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){chatAdd('i','Este navegador não tem reconhecimento de voz. Escreva o pedido.');return}
+ var r=new SR();r.lang='pt-BR';r.interimResults=false;r.onresult=function(e){enviar(e.results[0][0].transcript)};r.onend=function(){$('bMicIA').textContent='🎙 FALAR'};r.onerror=function(){$('bMicIA').textContent='🎙 FALAR'};
+ try{r.start();$('bMicIA').textContent='OUVINDO…'}catch(e){}};
+$('aAbrir').onclick=function(){alexa('ativar Elayon Space',alexaAtiva)};
+$('aEsq').onclick=function(){alexa('peça ao Elayon: esquerda',function(){setDir('esquerda')})};
+$('bCtx').onclick=function(){var c={print:'tela_agora.png',arena:{quadrantes:9,mouse:{x:+X.toFixed(3),y:+Y.toFixed(3)}},pontos:PT.map(function(p,i){return{id:'P'+(i+1),quadrante:p.q,x:p.x,y:p.y,rotulo:p.rot,acao:p.acao,texto:p.texto,foto:'p'+(i+1)+'.png'}})};L('contexto-ia',JSON.stringify(c))};
+$('bCopia').onclick=function(){try{navigator.clipboard.writeText(LG.join('\n'));ouvi('Log copiado.')}catch(e){ouvi('Não consegui copiar; selecione o texto do log.')}};
+$('bReset').onclick=function(){dir=null;vx=vy=0;X=.5;Y=.5;PT=[];bound=null;texto='';mode='joy';trail=[];busy=false;abort=false;$('cN').innerHTML='Pontos: <b>0</b>';$('cMod').innerHTML='Modo: <b>joystick</b>';$('cMod').className='chip';lista();kbShow();st('PARADO',false,'');LG=[];L('sistema','recomeçado');$('chat').innerHTML=''};
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');document.querySelectorAll('.pane').forEach(function(p){p.classList.remove('sel')});$('p-'+b.getAttribute('data-t')).classList.add('sel');var tn=b.getAttribute('data-t');(tn==='guiada'?$('gArenaSlot'):$('arenaHome')).appendChild($('arenaWrap'));if(tn==='guiada'||tn==='cockpit'){setTimeout(fit,30);setTimeout(fit,200)}if(tn==='guiada')gLista();try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}});
+/* ---------- Mechanics: casa simulada ---------- */
+var DEV=[{id:'luz_sala',n:'LUZ SALA',ic:'💡',t:'luz'},{id:'luz_quarto',n:'LUZ QUARTO',ic:'💡',t:'luz'},{id:'luz_cozinha',n:'LUZ COZINHA',ic:'💡',t:'luz'},{id:'ventilador',n:'VENTILADOR',ic:'🌀',t:'ven'},{id:'portao',n:'PORTÃO',ic:'🚪',t:'por'}];
+var EST={luz_sala:0,luz_quarto:0,luz_cozinha:0,ventilador:0,portao:0},tempC=27,mov=false,casaBusy=false;
+function estTxt(d){var o=EST[d.id];return d.t==='por'?(o?'aberto':'fechado'):(o?'ligada':'desligada')}
+function casaRender(){var C=$('casa');if(!C.children.length){DEV.forEach(function(d){var e=document.createElement('div');e.className='dev '+d.t;e.id='d_'+d.id;e.innerHTML='<span class="ic">'+d.ic+'</span><span class="nm">'+d.n+'</span><br><span class="es"></span><i class="pt2"></i>';C.appendChild(e)})}
+ DEV.forEach(function(d){var e=$('d_'+d.id);e.className='dev '+d.t+(EST[d.id]?' on':'');e.querySelector('.es').textContent=estTxt(d);if(d.t==='por')e.querySelector('.pt2').style.width=EST[d.id]?'25%':'100%'});
+ $('sens').textContent='Sensor de temperatura: '+tempC.toFixed(1).replace('.',',')+' °C · Sensor de movimento: '+(mov?'movimento na sala':'sem movimento')+' (fictícios)'}
+function casaBotoes(){var B=$('bCasa');DEV.forEach(function(d){[1,0].forEach(function(on){var b=document.createElement('button');b.className='b '+(on?'mv':'ne');b.textContent=(d.t==='por'?(on?'ABRIR ':'FECHAR '):(on?'LIGAR ':'DESLIGAR '))+d.n;b.onclick=function(){casa(d.id,on)};B.appendChild(b)})})}
+async function casa(alvo,on){var j={alvo:alvo,acao:on?'ligar':'desligar'};if(alvo==='portao')j.acao=on?'abrir':'fechar';$('jsonCasa').textContent=JSON.stringify(j);L('mechanics','enviado '+JSON.stringify(j));await sleep(350);EST[alvo]=on?1:0;casaRender();L('arduino','recebi e executei: '+alvo+' = '+(on?1:0));ev('casa',{alvo:alvo,on:on});return true}
+async function rotinaCasa(q){var seq=q==='noite'?[['luz_sala',0],['luz_quarto',0],['luz_cozinha',0],['portao',0],['ventilador',1]]:[['luz_sala',1],['luz_cozinha',1],['portao',1],['ventilador',0]];
+ if(casaBusy)return;casaBusy=true;L('mechanics','rotina '+q+' · '+seq.length+' passos');chatAdd('i','Rodando a rotina '+(q==='noite'?'Boa noite':'Bom dia')+' na casa simulada.');for(var i=0;i<seq.length;i++){await casa(seq[i][0],seq[i][1]);await sleep(450)}casaBusy=false;chatAdd('i','Rotina da casa concluída.');ev('rotinaCasa',{q:q});enviaSes('rotina da casa',{q:q})}
+function casaTexto(s){var m;
+ if(/ativar elayon space|elayon space ativado/.test(s)){alexaAtiva();return true}
+ if(/rotina boa noite/.test(s)){rotinaCasa('noite');return true}if(/rotina bom dia/.test(s)){rotinaCasa('dia');return true}
+ m=s.match(/\b(liga|ligar|acende|acender|abre|abrir|desliga|desligar|apaga|apagar|fecha|fechar)\b.*\b(luz|ventilador|portao)\b(?:.*\b(sala|quarto|cozinha)\b)?/);
+ if(!m)return false;var on=/^(liga|ligar|acende|acender|abre|abrir)$/.test(m[1]);var alvo=m[2]==='luz'?'luz_'+(m[3]||'sala'):m[2];if(!(alvo in EST))return false;casa(alvo,on);return true}
+function alexaAtiva(){L('alexa','intent: ativar Elayon Space');chatAdd('i','Elayon Space ativado. Diga: ligar luz sala, abrir portão, rotina boa noite…')}
+/* ---------- Corpo: vários smartwatches numa tela ---------- */
+var WS=[{n:'Relógio A',base:72,pass:3200,bat:81,h:[]},{n:'Relógio B',base:84,pass:1800,bat:64,h:[]},{n:'Relógio C',base:61,pass:5400,bat:47,h:[]}],wFoco=-1,wt=0;
+function wTick(){wt+=1;WS.forEach(function(w,k){var b=Math.round(w.base+6*Math.sin(wt/4+k*2)+(Math.random()*4-2));w.bpm=b;w.h.push(b);if(w.h.length>40)w.h.shift();w.pass+=Math.round(Math.random()*3);if(wt%30===0&&w.bat>5)w.bat-=1;w.es=b>95?'ativo':(b>80?'em movimento leve':'repouso')});wRender()}
+function wRender(){var R=$('relogios');if(!R)return;R.innerHTML='';var lista=wFoco<0?WS:[WS[wFoco]];lista.forEach(function(w){var d=document.createElement('div');d.className='wch';d.innerHTML='<div class="t"><b>'+w.n+'</b><span>'+w.es+'</span></div><div class="bpm">'+w.bpm+' <small>bpm</small></div><canvas width="300" height="36"></canvas><div class="m"><span>passos '+w.pass+'</span><span>bateria '+w.bat+'%</span></div>';R.appendChild(d);var c=d.querySelector('canvas').getContext('2d');c.strokeStyle='#35e0c0';c.lineWidth=2;c.beginPath();w.h.forEach(function(v,i){var x=i/39*300,y=36-((v-50)/60)*36;if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke()});
+ var med=Math.round(WS.reduce(function(a,w){return a+w.bpm},0)/WS.length);$('grupo').textContent='Média dos '+WS.length+' relógios: '+med+' bpm · valores fictícios · só descreve, não diagnostica.'}
+document.querySelectorAll('[data-w]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-w');wFoco=v==='next'?(wFoco+1)%WS.length:-1;wRender();L('corpo',wFoco<0?'vendo todos':'vendo '+WS[wFoco].n);ev('corpo',{v:v==='next'?'next':'todos'})}});
+setInterval(wTick,1000);wTick();
+setInterval(function(){tempC=27+1.8*Math.sin(Date.now()/9000)+Math.random()*.2;if(Math.random()<.18)mov=!mov;if($('casa').children.length)casaRender()},2000);
+casaRender();casaBotoes();casaRender();
+$('rNoite').onclick=function(){rotinaCasa('noite')};$('rDia').onclick=function(){rotinaCasa('dia')};
+/* ---------- Habilitação (treino obrigatório) ---------- */
+var ALVO=null,FAIXA=null,P={i:0,fl:{},nome:'',cod:'',full:false};
+var EX=[
+ {t:'Mover e parar com OK',i:'No Cockpit, toque ESQUERDA (ou diga “esquerda”), deixe andar uns 2 segundos e diga OK (ou toque OK).',ok:function(n,d){return n==='parou'&&d.dur>=1000}},
+ {t:'Alcançar o alvo',i:'Leve o mouse até o alvo roxo que pulsa na arena e diga CLICAR.',alvo:{x:.63,y:.36},ok:function(n,d){return n==='clique'&&Math.hypot(d.x-.63,d.y-.36)<.06}},
+ {t:'Parar na faixa verde',i:'Mova o mouse para a DIREITA e diga OK com ele dentro da faixa verde “PARE AQUI”. Ajuste a velocidade e o tempo de parada, se precisar.',faixa:{x0:.76,x1:.9},ok:function(n,d){return n==='parou'&&d.x>=.76&&d.x<=.9}},
+ {t:'Teclado preso ao ponto',i:'Clique num ponto, diga TECLADO, escreva ou fale uma palavra e termine com OK.',ok:function(n){return n==='texto'}},
+ {t:'Observação guiada: gravar 3 etapas',i:'Aba Guiada: escreva o nome da atividade, bata o print, escolha a posição e a ação e toque GRAVAR ETAPA. Faça isso 3 vezes, uma etapa de cada vez.',ok:function(n,d){return n==='etapa'&&d.n>=3}},
+ {t:'Rodar uma etapa só (pontual)',i:'Na lista de etapas da aba Guiada, toque RODAR ESTA ETAPA em uma delas e observe a arena logo acima.',ok:function(n){return n==='etapaRodada'}},
+ {t:'Rodar a rotina total',i:'Na aba Guiada, toque RODAR ROTINA TOTAL e acompanhe as interações na arena. Deixe terminar.',ok:function(n,d){return n==='rotina'&&d.n>=3}},
+ {t:'Pedir à IA no chat',i:'No chat (no fim da página), peça: “dois cliques no ponto 2”.',ok:function(n,d){return n==='ia-acao'&&d.a==='duplo'}},
+ {t:'Casa simulada',i:'Na aba Mechanics, ligue a luz da sala e rode a ROTINA BOA NOITE.',ok:function(n,d,fl){if(n==='casa'&&d.alvo==='luz_sala'&&d.on)fl.l=1;if(n==='rotinaCasa'&&d.q==='noite')fl.n=1;return !!(fl.l&&fl.n)}},
+ {t:'Ligar um smartwatch (um por vez)',i:'Na aba Guiada, em Sinais vitais, toque LIGAR RELÓGIO A. Ligar outro relógio desliga o anterior.',ok:function(n){return n==='relogioLiga'}},
+ {t:'Smartwatches numa tela',i:'Na aba Corpo, toque PRÓXIMO RELÓGIO e depois VER TODOS.',ok:function(n,d,fl){if(n==='corpo'&&d.v==='next')fl.a=1;return n==='corpo'&&d.v==='todos'&&!!fl.a}},
+ {t:'Os 3 celulares',i:'Ligue os três e marque as três caixas abaixo.',ok:function(n){return n==='trio'}}
+];
+function salvaP(){}
+function srvPasso(){try{SB.rpc('pc_vibes_passo',{p_passo:P.i}).then(function(r){if(r.error)L('servidor','passo '+P.i+': '+r.error.message)})}catch(e){}}
+function ev(n,d){if(SES&&n!=='sessao')SES.ev.push({t:Date.now()-SES.t0,n:n,d:d||{}});if(P.i>=EX.length)return;if(EX[P.i].ok(n,d||{},P.fl))concluir()}
+function concluir(){var t=EX[P.i].t;P.i++;P.fl={};if(P.i>=EX.length&&!P.cod){var d=new Date();P.cod='ELX-TRN-'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
+ srvPasso();exRender();L('treino','exercício concluído: '+t);chatAdd('i','Exercício '+P.i+' de '+EX.length+' concluído: '+t+'.'+(P.i>=EX.length?' Treino completo! Seu diploma de apto está na aba Treino.':''))}
+function exRender(){var Lx=$('exLista');Lx.innerHTML='';EX.forEach(function(e,i){var d=document.createElement('div');d.className='ex '+(i<P.i?'ok':i===P.i?'cur':'lock');d.innerHTML='<b></b>'+(i===P.i?'<div class="in"></div>':'');d.querySelector('b').textContent=(i<P.i?'✔ ':i===P.i?'▶ ':'🔒 ')+(i+1)+'. '+e.t;if(i===P.i)d.querySelector('.in').textContent=e.i;Lx.appendChild(d)});
+ var cur=EX[P.i];ALVO=cur&&cur.alvo||null;FAIXA=cur&&cur.faixa||null;$('ex9').style.display=(P.i===EX.length-1)?'block':'none';
+ var feito=P.i>=EX.length;$('banN').textContent=feito?'Treino completo':'Exercício '+(P.i+1)+' de '+EX.length;$('banP').textContent=feito?(P.full?'função total liberada':'falta liberar'):'obrigatório';
+ $('banT').textContent=feito?'Diploma de apto emitido':cur.t;$('banI').textContent=feito?'Abra a aba Treino, escreva o nome e libere a função total (3 celulares).':cur.i;$('banB').style.width=Math.round(P.i/EX.length*100)+'%';
+ $('dip').style.display=feito?'block':'none';if(feito){$('nomeDip').value=P.nome;drawDip()}
+ $('cFull').innerHTML='Treino: <b>'+(P.full?'concluído':'em andamento')+'</b>';$('cFull').className='chip'+(P.full?' on':'');
+ if(P.full){var m=$('fullMsg');m.style.display='block';m.innerHTML='Treino concluído e registrado na sua conta. Volte ao curso e toque em <b>Liberar o Elayon PC</b>. <a href="/pc-curso.html" style="color:#35e0c0">Voltar ao curso ▶</a>'}}
+function drawDip(){var c=$('cvDip'),x=c.getContext('2d'),W=800,H=560,nome=($('nomeDip').value||'').trim();x.clearRect(0,0,W,H);x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);x.strokeStyle='#0b4a57';x.lineWidth=8;x.strokeRect(14,14,W-28,H-28);x.strokeStyle='#c9a227';x.lineWidth=2;x.strokeRect(28,28,W-56,H-56);
+ x.textAlign='center';x.fillStyle='#0b4a57';x.font='bold 22px sans-serif';x.fillText('ELAYON SPACE SYSTEMS',W/2,86);x.font='bold 40px Georgia,serif';x.fillText('DIPLOMA DE APTO',W/2,150);x.font='16px sans-serif';x.fillStyle='#55707a';x.fillText('Certificado de treino em simulador · Elayon PC · Cockpit Droid',W/2,184);
+ x.fillStyle='#222';x.font='18px sans-serif';x.fillText('Certificamos que',W/2,250);x.font='bold 36px Georgia,serif';x.fillStyle='#7c3aed';x.fillText(nome||'(escreva o nome acima)',W/2,305);
+ x.fillStyle='#222';x.font='17px sans-serif';x.fillText('concluiu os '+EX.length+' exercícios obrigatórios de treino: movimento, alvo, teclado,',W/2,355);x.fillText('observação guiada, rotina, IA, casa, smartwatches e os 3 celulares.',W/2,382);
+ x.font='15px sans-serif';x.fillStyle='#444';x.fillText('Manaus, '+new Date().toLocaleDateString('pt-BR',{timeZone:'America/Manaus'})+' · Código '+(P.cod||'—'),W/2,445);
+ x.font='12px sans-serif';x.fillStyle='#8a6d00';x.fillText('Documento interno de um protótipo, com dados fictícios. Não é diploma oficial, habilitação profissional nem aval clínico.',W/2,505)}
+$('nomeDip').oninput=function(){P.nome=this.value.trim();salvaP();drawDip()};
+$('bDipSalva').onclick=function(){if(!P.nome){$('nomeDip').focus();return}var a=document.createElement('a');a.href=$('cvDip').toDataURL('image/png');a.download='diploma_elayon_treino.png';a.click()};
+$('bFull').onclick=function(){if(!P.nome||P.nome.length<3){$('nomeDip').focus();$('fullMsg').style.display='block';$('fullMsg').textContent='Escreva o seu nome completo para emitir o diploma.';return}$('bFull').disabled=true;SB.rpc('pc_vibes_concluir',{p_nome:P.nome,p_cod:P.cod}).then(function(r){$('bFull').disabled=false;if(r.error){$('fullMsg').style.display='block';$('fullMsg').textContent='Não consegui registrar: '+r.error.message;return}P.full=true;exRender();L('treino','treino concluído e registrado para '+P.nome)})};
+document.querySelectorAll('.trio').forEach(function(c){c.onchange=function(){var t=document.querySelectorAll('.trio'),tudo=true;t.forEach(function(x){if(!x.checked)tudo=false});if(tudo)ev('trio',{})}});
+$('bPula').onclick=function(){if(P.i<EX.length)concluir()};
+$('bReinicia').onclick=function(){P={i:0,fl:{},nome:'',cod:'',full:false};try{localStorage.removeItem('elx_hab2')}catch(e){}document.querySelectorAll('.trio').forEach(function(c){c.checked=false});$('fullMsg').style.display='none';exRender();L('treino','treino reiniciado')};
+/* ---------- Campo: relatório, transcrição, IA simbiótica ---------- */
+var CUM={n:0,db:0,f:0,fq:0},GEND=0,WON=-1,LASTAR=0;
+var SES=null,SIM={n:0,voz:null,sil:null,f0:null,ped:{},ult:null},SEQ=0,refN=0,lastFala=0;
+try{var sm=JSON.parse(localStorage.getItem('elx_simb')||'null');if(sm){SIM=sm;SEQ=sm.n||0}}catch(e){}
+function novaSes(){SES={t0:Date.now(),n:0,vz:0,dbS:0,f0S:0,f0Q:0,ev:[],tr:[]}}
+function TR(i,text,fin){if(!SES)novaSes();var now=Date.now();lastFala=now;var l=SES.tr[SES.tr.length-1];
+ if(l&&l.i===i&&l.fim&&l.txt===text)return;
+ if(l&&l.i===i&&!l.fim){l.txt=text;l.fim=!!fin}else{l={i:i,t:now-SES.t0,ts:now,c0:{n:CUM.n,db:CUM.db,f:CUM.f,fq:CUM.fq},txt:text,fim:!!fin};SES.tr.push(l)}
+ if(fin&&!l.crs){amostra();crsFala(l)}trRender()}
+function gFeed(tag,txt){var d=document.createElement('div');d.innerHTML='<b></b> <span></span>';d.querySelector('b').textContent=tag;d.querySelector('span').textContent=txt;var F=$('gFeed');F.appendChild(d);while(F.children.length>60)F.removeChild(F.children[0]);F.scrollTop=1e9}
+function crsFala(l){var pal=l.txt.trim().split(/\s+/).filter(Boolean).length,now=Date.now(),dur=Math.max((now-l.ts)/1000,pal*.4),dn=CUM.n-l.c0.n,lt=(SES&&SES.last)||{};
+ var db=dn>0?(CUM.db-l.c0.db)/dn:(lt.db||-30),fq=CUM.fq-l.c0.fq,f0=fq>0?(CUM.f-l.c0.f)/fq:(lt.f0||null),pausa=GEND?(l.ts-GEND)/1000:null;GEND=now;
+ var c={duracao_s:+dur.toFixed(1),ritmo_pal_s:+(pal/dur).toFixed(1),pausa_antes_s:pausa===null?null:+Math.max(0,pausa).toFixed(1),nivel_db:+db.toFixed(1),f0_hz:f0?Math.round(f0):null};l.crs=c;
+ gFeed('Sensor de campo','“'+l.txt+'” · CRS: '+c.duracao_s+' s · ritmo '+c.ritmo_pal_s+' pal/s · pausa antes '+(c.pausa_antes_s===null?'—':c.pausa_antes_s+' s')+' · nível '+c.nivel_db+' dB · f0 '+(c.f0_hz||'—')+' Hz'+(WON>=0?' · '+WS[WON].n+' '+WS[WON].bpm+' bpm':''))}
+function trRender(){if(!SES||!SES.tr.length){$('trLive').textContent='—';return}$('trLive').textContent=SES.tr.slice(-12).map(function(l){return '+'+(l.t/1000).toFixed(1)+'s '+(l.fim?'':'… ')+'“'+l.txt+'”'}).join('\n')}
+function amostra(){if(!SES)novaSes();var fala=(Date.now()-lastFala<2500)||!!dir||busy,t=Date.now()/1000;
+ var db=fala?-26+4*Math.sin(t*3)+Math.random()*3:-58+2*Math.sin(t)+Math.random()*2;SES.n++;SES.dbS+=db;CUM.n++;CUM.db+=db;if(fala){SES.vz++;var f=128+9*Math.sin(t*1.7)+Math.random()*4;SES.f0S+=f;SES.f0Q++;CUM.f+=f;CUM.fq++;SES.last={db:db,f0:f,voz:1}}else SES.last={db:db,f0:null,voz:0};campoRender()}
+function res(){var n=SES.n||1;return{amostras:SES.n,voz_pct:Math.round(SES.vz/n*100),silencio_pct:Math.round((1-SES.vz/n)*100),db_medio:+(SES.dbS/n).toFixed(1),f0_medio_hz:SES.f0Q?Math.round(SES.f0S/SES.f0Q):null}}
+function campoRender(){refN++;var r=res(),l=SES.last||{};$('cRef').textContent='refresh #'+refN+' · '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Manaus'});
+ $('campoLive').textContent='CAPTANDO (simulado)\nnível: '+(l.db!==undefined?l.db.toFixed(1):'—')+' dB · voz agora: '+(l.voz?'sim':'não')+(l.f0?' · f0 '+Math.round(l.f0)+' Hz':'')+'\namostras: '+r.amostras+' · voz '+r.voz_pct+'% · silêncio '+r.silencio_pct+'%\neventos na sessão: '+SES.ev.length+' · falas: '+SES.tr.filter(function(x){return x.fim}).length}
+function simRender(){var c=SIM.n/(SIM.n+5);$('simbOut').textContent='sessões recebidas: '+SIM.n+'\nvoz (média ajustada): '+(SIM.voz===null?'—':SIM.voz.toFixed(0)+'%')+'\nsilêncio (média ajustada): '+(SIM.sil===null?'—':SIM.sil.toFixed(0)+'%')+'\nf0 (média ajustada): '+(SIM.f0===null?'—':Math.round(SIM.f0)+' Hz')+'\ncomandos mais usados: '+(Object.keys(SIM.ped).sort(function(a,b){return SIM.ped[b]-SIM.ped[a]}).slice(0,3).map(function(k){return k+' ('+SIM.ped[k]+')'}).join(', ')||'—')+'\nconfiança do perfil: '+Math.round(c*100)+'%'}
+function enviaSes(tipo,meta){if(!SES||SES.n<2)return;SEQ++;var r=res(),fim=Date.now(),evs={};SES.ev.forEach(function(e){evs[e.n]=(evs[e.n]||0)+1});
+ var rel={sessao:SEQ,tipo:tipo,meta:meta,inicio:new Date(SES.t0).toISOString(),duracao_s:+((fim-SES.t0)/1000).toFixed(1),sensor:r,config:{velocidade:speed,parada_ms:stopMs},eventos:evs,transcricao_bruta:SES.tr.filter(function(x){return x.fim}).map(function(x){return{t_s:+(x.t/1000).toFixed(1),texto:x.txt,crs:x.crs||null}}),aviso:'dados fictícios; só descreve, não diagnostica'};
+ var ant={voz:SIM.voz,sil:SIM.sil,f0:SIM.f0,n:SIM.n},a=SIM.n?.3:1;SIM.n++;SIM.voz=SIM.voz===null?r.voz_pct:SIM.voz*(1-a)+r.voz_pct*a;SIM.sil=SIM.sil===null?r.silencio_pct:SIM.sil*(1-a)+r.silencio_pct*a;if(r.f0_medio_hz)SIM.f0=SIM.f0===null?r.f0_medio_hz:SIM.f0*(1-a)+r.f0_medio_hz*a;
+ Object.keys(evs).forEach(function(k){SIM.ped[k]=(SIM.ped[k]||0)+evs[k]});SIM.ult=SEQ;try{localStorage.setItem('elx_simb',JSON.stringify(SIM))}catch(e){}
+ $('relOut').textContent=JSON.stringify(rel,null,1);simRender();L('campo','sessão #'+SEQ+' enviada ao PC e ao Health');ev('relatorio',{n:SEQ});
+ var ok=tipo==='manual'?'envio manual, sem rotina':meta&&meta.interrompida?'rotina interrompida antes do fim':'rotina completa',fal=rel.transcricao_bruta.length;
+ var cmp=ant.n&&ant.voz!==null?(r.voz_pct>ant.voz+5?'voz acima da média anterior ('+Math.round(ant.voz)+'%)':r.voz_pct<ant.voz-5?'voz abaixo da média anterior ('+Math.round(ant.voz)+'%)':'voz dentro da média anterior ('+Math.round(ant.voz)+'%)'):'primeira sessão: ainda sem comparação';
+ chatAdd('i','Recebi o relatório da sessão #'+SEQ+' ('+tipo+', '+rel.duracao_s+' s). Meu check: '+ok+'; '+fal+' fala(s) transcrita(s) sem edição; voz '+r.voz_pct+'%, silêncio '+r.silencio_pct+'%'+(r.f0_medio_hz?', f0 médio '+r.f0_medio_hz+' Hz':'')+'; '+cmp+'. Ajustei meu perfil (confiança '+Math.round(SIM.n/(SIM.n+5)*100)+'%). Só descrevo o que foi medido, não diagnostico.');
+ novaSes();campoRender();trRender()}
+$('bSesEnv').onclick=function(){if(!SES||SES.n<2){$('relOut').textContent='Sessão ainda sem amostras. Aguarde 1 segundo.';return}enviaSes('manual',{})};
+$('bSesZera').onclick=function(){novaSes();campoRender();trRender();L('campo','sessão descartada')};
+novaSes();setInterval(amostra,500);amostra();simRender();
+
+/* ---------- Observação Guiada ---------- */
+var G={s:0,nome:'',pc:null,x:null,y:null,acao:null};
+var GT=['Passo 1 de 4 · Nome da atividade','Passo 2 de 4 · Tela da IA e print','Passo 3 de 4 · Coordenadas','Passo 4 de 4 · Ação e gravação'];
+var GI=['Escreva o nome da atividade que vai virar rotina e toque COMEÇAR.','Toque ABRIR TELA DA IA E BATER PRINT. A IA guarda o print e fica aguardando o seu comando.','IA aguardando comando. Toque no print onde quer agir, ou use a posição atual do mouse. A IA só anota as coordenadas.','Escolha a ação (e um texto, se quiser) e toque GRAVAR ETAPA. Uma etapa de cada vez.'];
+function gShow(){var k=G.s;$('gPasso').textContent=GT[k];$('gInstr').textContent=GI[k];$('g0').style.display=k===0?'block':'none';$('g1').style.display=k===1?'block':'none';$('g2').style.display=k===2?'block':'none';$('g3').style.display=k===3?'block':'none';$('gPrintBox').style.display=(k===2||k===3)?'block':'none';
+ $('gAtv').textContent=G.nome?'· '+G.nome+' · '+PT.length+' etapa(s)':'';document.querySelectorAll('.gA').forEach(function(b){b.classList.toggle('sel2',b.getAttribute('data-a')===G.acao)});
+ if(G.x!==null){$('gCoord').textContent='Coordenadas: x '+f2(G.x)+' · y '+f2(G.y)+' · quadrante '+quad(G.x,G.y);var d=$('gDot');d.style.display='block';d.style.left=(G.x*100)+'%';d.style.top=(G.y*100)+'%'}else $('gDot').style.display='none'}
+function gCoordSet(x,y){G.x=+x.toFixed(3);G.y=+y.toFixed(3);G.s=3;L('guiada','coordenadas x '+f2(G.x)+' y '+f2(G.y));gShow();if(!busy&&!dir)ir(G.x,G.y,500)}
+$('gComeca').onclick=function(){var n=$('gNome').value.trim();if(!n){$('gNome').focus();return}G.nome=n;G.s=1;L('guiada','atividade: '+n);gFeed('Sistema','Atividade “'+n+'” iniciada. Observação guiada.');gShow()};
+$('gPrint').onclick=function(){var c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);G.pc=c;$('gImg').src=c.toDataURL('image/png');G.x=null;G.y=null;G.acao=null;G.s=2;L('guiada','print batido '+c.width+'×'+c.height+' · IA aguardando comando');gFeed('IA','Print salvo ('+c.width+'×'+c.height+'). Aguardando comando.');gShow()};
+$('gImg').onclick=function(e){var r=this.getBoundingClientRect();gCoordSet(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))};
+$('gPos').onclick=function(){gCoordSet(X,Y)};
+document.querySelectorAll('.gA').forEach(function(b){b.onclick=function(){G.acao=b.getAttribute('data-a');gShow()}});
+function snapAt(src,x,y){var W=src.width,H=src.height,sw=W*.22,t=document.createElement('canvas');t.width=t.height=72;var c=t.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,72,72);try{c.drawImage(src,x*W-sw/2,y*H-sw/2,sw,sw,0,0,72,72)}catch(e){}return t.toDataURL('image/png')}
+$('gGrava').onclick=function(){if(G.x===null||!G.acao){$('gInstr').textContent='Falta escolher a ação (CLICAR, CLIQUE DUPLO ou BOTÃO DIREITO).';return}
+ var tx=$('gTxt').value.trim(),p={x:G.x,y:G.y,q:quad(G.x,G.y),rot:G.nome+' · etapa '+(PT.length+1),acao:G.acao,texto:tx,digitado:'',foto:snapAt(G.pc,G.x,G.y),on:false};PT.push(p);$('cN').innerHTML='Pontos: <b>'+PT.length+'</b>';
+ L('guiada','etapa '+PT.length+' gravada: '+ACAO[p.acao]+' em x '+f2(p.x)+' y '+f2(p.y)+(tx?' + “'+tx+'”':''));gFeed('IA','Etapa '+PT.length+' gravada: '+ACAO[p.acao]+' em x '+f2(p.x)+', y '+f2(p.y)+(tx?', digitar “'+tx+'”':'')+'. Sem interpretação.');
+ $('gTxt').value='';G.x=null;G.y=null;G.acao=null;G.s=1;lista();gShow();ev('etapa',{n:PT.length})};
+function gLista(){var L2=$('gLista');if(!L2)return;if(!PT.length){L2.innerHTML='<span class="hint">Nenhuma etapa ainda.</span>';gShowAtv();return}L2.innerHTML='';
+ PT.forEach(function(p,i){var d=document.createElement('div');d.className='et';d.innerHTML='<img><div class="tt"><b></b><br><small></small></div><div class="bb"><button class="b ac">RODAR ESTA ETAPA</button><button class="b ne">APAGAR</button></div>';d.querySelector('img').src=p.foto;d.querySelector('b').textContent=(i+1)+'. '+ACAO[p.acao];d.querySelector('small').textContent='x '+f2(p.x)+' · y '+f2(p.y)+' · quadrante '+p.q+(p.texto?' · “'+p.texto+'”':'');
+  var bs=d.querySelectorAll('button');bs[0].onclick=async function(){if(busy)return;await fazer(PT[i]);ev('etapaRodada',{i:i})};bs[1].onclick=function(){PT.splice(i,1);$('cN').innerHTML='Pontos: <b>'+PT.length+'</b>';lista()};L2.appendChild(d)});gShowAtv()}
+function gShowAtv(){if(G.nome)$('gAtv').textContent='· '+G.nome+' · '+PT.length+' etapa(s)'}
+$('gRodaTudo').onclick=function(){rodar()};
+$('gNova').onclick=function(){PT.length=0;$('cN').innerHTML='Pontos: <b>0</b>';G={s:0,nome:'',pc:null,x:null,y:null,acao:null};$('gNome').value='';lista();gShow();gFeed('Sistema','Nova atividade.')};
+function ligaRel(k){if(WON===k)return;if(WON>=0)gFeed('Sistema',WS[WON].n+' desligado (um relógio por vez).');WON=k;gFeed('Sistema',WS[k].n+' ligado.');L('relogio',WS[k].n+' ligado');document.querySelectorAll('.gW').forEach(function(b){b.classList.toggle('sel2',+b.getAttribute('data-k')===WON)});vitRender();gPainel();ev('relogioLiga',{k:k})}
+document.querySelectorAll('.gW').forEach(function(b){b.onclick=function(){ligaRel(+b.getAttribute('data-k'))}});
+$('gWoff').onclick=function(){if(WON>=0)gFeed('Sistema',WS[WON].n+' desligado.');WON=-1;document.querySelectorAll('.gW').forEach(function(b){b.classList.remove('sel2')});vitRender();gPainel()};
+function vitRender(){var c=$('gSpark').getContext('2d');c.clearRect(0,0,300,40);if(WON<0){$('gVit').textContent='Nenhum relógio ligado. Ligue um de cada vez.';return}var w=WS[WON];$('gVit').textContent=w.n+' · ligado\nfrequência cardíaca: '+w.bpm+' bpm\npassos: '+w.pass+' · bateria: '+w.bat+'%\nestado: '+w.es;c.strokeStyle='#35e0c0';c.lineWidth=2;c.beginPath();w.h.forEach(function(v,i){var x=i/39*300,y=40-((v-50)/60)*40;if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke()}
+function gPainel(){var ar=Date.now()-LASTAR<4000,it=[['Celular 1 · sensor','captando',1],['Celular 2 · cockpit',ses?'voz aberta':'voz fechada',ses?1:0],['Celular 3 · arena',ar?'conectado':'sem sinal',ar?1:0],['Canal','simulado',1],['IA','simulada',1],['Relógio',WON>=0?WS[WON].n+' ligado':'nenhum',WON>=0?1:0]];
+ $('gPainel').innerHTML=it.map(function(x){return '<span class="'+(x[2]?'ok2':'no')+'">'+x[0]+'<br><b>'+x[1]+'</b></span>'}).join('')}
+setInterval(function(){vitRender();gPainel()},1000);gShow();gPainel();
+exRender();
+window.__srvInit=function(e){var c=e.cfg||{};P.i=e.vibes_ok?EX.length:Math.min(EX.length,e.passo||0);if(e.vibes_ok){P.nome=e.diploma_nome||'';P.cod=e.diploma_cod||'';P.full=true}$('cTeste').style.display=c.treino_pulavel?'block':'none';exRender()};
+if(ARENA&&BC){setInterval(function(){try{BC.postMessage({ping:1})}catch(e){}},1500);BC.onmessage=function(e){var m=e.data,t=performance.now();if(m.ping)return;X=m.X;Y=m.Y;MOVA=m.mov;PT=m.PT;ALVO=m.ALVO;FAIXA=m.FAIXA;trail=m.trail.map(function(q){return[q[0],q[1],t-q[2]]});rings=m.rings.map(function(r){return{x:r.x,y:r.y,t:t-r.age}})}}else if(BC){BC.onmessage=function(e){if(e.data&&e.data.ping)LASTAR=Date.now()}}
+veloTxt();kbShow();L('sistema','cockpit pronto (dados fictícios)');chatAdd('i','Oi! Sou o Elayon IA (simulado). Marque pontos com CLICAR e me peça: “dois cliques no ponto 2 e execute”.');requestAnimationFrame(loop);
+window.__T={G:function(){return G},SIM:function(){return SIM},SES:function(){return SES},enviaSes:enviaSes,P:function(){return P},ev:ev,EST:function(){return EST},casaTexto:casaTexto,W:function(){return WS},X:function(){return X},Y:function(){return Y},PT:function(){return PT},say:function(t){tratar(++fi,t,true)},chat:enviar,setPos:function(x,y){X=x;Y=y},busy:function(){return busy},set:function(s,p){speed=s;stopMs=p},mode:function(){return mode}};
+})();
+</script>
 </body>
 </html>

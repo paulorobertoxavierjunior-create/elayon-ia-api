@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elayon · Área de trabalho</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#10303a;--m:#4f727c;--bg:#f2f8fa;--c:#ffffff;--a:#0e7490;--v:#047857;--r:#dc2626}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:12px;padding-bottom:40px}.w{max-width:760px;margin:0 auto;display:grid;gap:12px}
+.c{background:var(--c);border:1px solid #cfe3e8;border-radius:16px;padding:12px;display:grid;gap:10px;align-content:start}h1{margin:0;font-size:19px}h3{margin:0;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1px}
+button,select{border:0;border-radius:12px;padding:11px 12px;font-weight:700;font-size:14px;background:#e3f0f3;color:var(--a);cursor:pointer}button.p{background:var(--a);color:#ffffff}button.r{background:#dc2626;color:#fff}
+input,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid #cfe3e8;background:#f2f8fa;color:var(--ink);font-size:15px;font-family:inherit}textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+small,.h{color:var(--m);font-size:12.5px;line-height:1.45}.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}.chip{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#e3f0f3;color:var(--m)}.chip.on{color:var(--v)}
+.pres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pres .chip{text-align:center}
+.mods{display:grid;gap:8px}.mod{background:#eef6f8;border:1px solid #cfe3e8;border-radius:14px;padding:10px;display:grid;gap:8px}.mod b{font-size:15px}.cm{display:flex;gap:6px;flex-wrap:wrap}.cm button{flex:1 1 140px;font-size:12.5px;padding:9px}
+#tabs{display:flex;gap:6px;overflow-x:auto}#tabs button{flex:0 0 auto}#tabs button.sel{background:var(--a);color:#ffffff}
+#janelas iframe{width:100%;height:230px;border:1px solid #cfe3e8;border-radius:12px;background:#ffffff;display:none}#janelas iframe.sel{display:block}
+#log{max-height:200px;overflow:auto;font-size:12.5px;display:grid;gap:3px}#log div{border-bottom:1px solid #cfe3e8;padding:3px 0}#log .ok{color:var(--v)}#log .er{color:var(--r)}
+.rt{display:flex;gap:6px;align-items:center;background:#eef6f8;border-radius:12px;padding:8px}.rt span{flex:1;font-size:14px}.rt button{padding:8px 10px;font-size:12px}
+.hid{display:none!important}details summary{cursor:pointer;font-weight:700;color:var(--a)}
+</style></head><body><div class="w">
+<div class="c"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1><img src="/img/logo-emblema-claro.png" alt="" style="height:28px;vertical-align:middle;margin-right:8px">🖥️ Área de trabalho Elayon</h1><a href="/pc-curso.html" style="color:var(--a);font-size:13px">curso</a></div>
+<small id="conta">entrando…</small>
+<div class="row"><select id="papel"><option value="tudo">Este celular: tudo (teste)</option><option value="sensor">Celular 1 · sensor de campo</option><option value="cockpit">Celular 2 · cockpit (comanda)</option><option value="tela">Celular 3 · tela (executa)</option></select></div>
+<div class="pres" id="pres"></div><small id="alin"></small></div>
+
+<div class="c" id="sSensor"><h3>Celular 1 · sensor de campo</h3><small>Este aparelho mede a voz e manda as medidas. Abra o sensor, deixe pronto e volte para cá quando quiser alinhar.</small><a href="/escuta.html" style="text-decoration:none"><button class="p" style="width:100%">📡 Abrir o sensor de campo</button></a></div>
+
+<div class="c" id="sCockpit"><h3>Celular 2 · comando</h3>
+<div class="row"><input id="cmdIn" placeholder="Fale ou escreva: ligar luz sala · anotar comprar pão · iniciar cronometro"><button class="p" id="cmdEnv" style="flex:0 0 auto">Enviar</button><button id="cmdMic" style="flex:0 0 auto">🎙</button></div>
+<small>Mandou, fez. Sem confirmação. O comando segue para o Celular 3 (tela) da mesma conta.</small>
+<div class="mods" id="mods"></div>
+<h3>Rotinas</h3>
+<input id="rNome" placeholder="Nome da rotina (ex.: boa noite)"><div class="row"><button id="rGrava">⏺ Gravar rotina</button><button id="rParar" class="r hid">⏹ Parar e salvar</button></div><div id="rLista" class="mods"></div>
+<details><summary>Importar módulo</summary><div style="display:grid;gap:8px;margin-top:8px"><small>Cole o manifesto JSON do módulo (nome, comandos, ui). Módulos rodam isolados e só usam as permissões que declaram.</small><textarea id="impTx" placeholder='{"id":"meu-modulo","nome":"Meu módulo","comandos":[...],"ui":"<body>...</body>"}'></textarea>
+<div class="row"><button class="p" id="impBt">Importar</button><button id="impEx1">Exemplo: Notas</button><button id="impEx2">Exemplo: Cronômetro</button><button id="impEx3">Exemplo: Casa</button></div><small id="impMsg"></small></div></details></div>
+
+<div class="c" id="sTela"><h3>Celular 3 · tela de execução</h3><div id="tabs"></div><div id="janelas"></div><small id="telaMsg">Nenhum módulo aberto. Importe um módulo no Celular 2 e mande um comando.</small></div>
+
+<div class="c" id="cSug"><h3>Rotinas sugeridas</h3><small id="sugTx">Quando você repetir a mesma sequência de comandos, ela aparece aqui para virar rotina. Sem IA interpretando: só contagem do que você já fez.</small><div id="sugL" style="display:grid;gap:8px"></div></div>
+<div class="c" id="cSiri"><h3>Siri no Celular 3 (iPhone)</h3><small>O iPhone 8 Plus aceita até o iOS 16, e nele o app Atalhos e a Siri funcionam. A Siri ouve, o atalho abre esta página no papel "tela" com a sua chave, e o comando executa aqui. Só roda se a chave do link for a deste aparelho.</small>
+<details><summary>Montar o atalho (5 passos)</summary><ol style="margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.6"><li>No iPhone, abra esta página no Safari, entre na conta e escolha o papel <b>Celular 3 · tela</b>.</li><li>Abra o app <b>Atalhos</b> e crie um atalho chamado, por exemplo, <b>Elayon</b>.</li><li>Ação 1: <b>Ditar texto</b>. Ação 2: <b>Abrir URLs</b>, com o endereço abaixo e o texto ditado colocado no final.</li><li>Diga: <b>"E aí Siri, Elayon"</b> e depois o comando, por exemplo "ligar luz sala".</li><li>Para o comando executar sem você tocar na tela, mantenha o Safari desta página aberto e o aparelho no carregador.</li></ol>
+<small>Endereço do atalho (copie inteiro e cole na ação Abrir URLs):</small><textarea id="siriUrl" readonly style="min-height:70px"></textarea><div class="row"><button id="siriCopia">Copiar endereço</button><button id="siriNova">Gerar nova chave</button></div></details>
+<small>Limites: o iOS pode pedir para desbloquear o aparelho antes de abrir o Safari, e a Siri não fica ouvindo sozinha em segundo plano. É um comando por vez, por voz, sem custo de app extra.</small></div>
+<div class="c"><h3>Registro da automação</h3><div id="log"></div></div>
+</div>
+<script>
+const SB=supabase.createClient('https://hjgyycxwoygkcxgtcllk.supabase.co','sb_publishable_Z3CocLvFjJVaM97y2QfeQQ_CP94PfFN');
+const $=id=>document.getElementById(id);
+const DEV=(()=>{try{let d=localStorage.getItem('elx_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('elx_dev',d)}return d}catch(e){return 'x'+Math.random().toString(36).slice(2,8)}})()+'-'+Math.random().toString(36).slice(2,5);
+let U=null,CFG={},MODS={},ROT={},CH=null,MECH=null,PAPEL='tudo',VISTO={},PEERS={},REC=null,ABERTAS={},PEND={};
+const plain=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function log(m,c){const d=document.createElement('div');d.className=c||'';d.textContent=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Manaus'})+' '+m;$('log').appendChild(d);while($('log').children.length>80)$('log').removeChild($('log').firstChild);$('log').scrollTop=1e9}
+const ehTela=()=>PAPEL==='tela'||PAPEL==='tudo',ehCmd=()=>PAPEL==='cockpit'||PAPEL==='tudo';
+/* ---------- papéis e presença ---------- */
+function aplicaPapel(){$('papel').value=PAPEL;$('sSensor').classList.toggle('hid',PAPEL!=='sensor'&&PAPEL!=='tudo');$('sCockpit').classList.toggle('hid',!ehCmd());$('sTela').classList.toggle('hid',!ehTela());pres()}
+function pres(){const agora=Date.now(),on=r=>Object.values(PEERS).some(p=>p.role===r&&agora-p.t<9000)||(PAPEL===r)||(PAPEL==='tudo');
+  const sens=Date.now()-(PEERS.__sensor||0)<10000||PAPEL==='sensor';
+  const L=[['C1 sensor',sens||PAPEL==='tudo'&&false],['C2 cockpit',on('cockpit')],['C3 tela',on('tela')]];
+  $('pres').innerHTML=L.map(x=>'<span class="chip '+(x[1]?'on':'')+'">'+x[0]+(x[1]?' ●':' ○')+'</span>').join('');
+  const n=L.filter(x=>x[1]).length;$('alin').textContent=PAPEL==='tudo'?'Modo teste: este celular faz tudo. Para a automação total, use um papel por celular, na mesma conta.':n+' de 3 celulares alinhados na mesma conta.'}
+function hello(){try{CH&&CH.send({type:'broadcast',event:'dhello',payload:{dev:DEV,role:PAPEL,t:Date.now()}})}catch(e){}}
+function temTelaRemota(){const a=Date.now();return Object.entries(PEERS).some(([k,p])=>k!=='__sensor'&&k!==DEV&&p.role==='tela'&&a-p.t<9000)}
+/* ---------- módulos ---------- */
+function valida(m){if(!m||typeof m!=='object')throw 'JSON inválido';if(!/^[a-z0-9_-]{2,40}$/.test(m.id||''))throw 'id deve ter 2 a 40 letras minúsculas, números, - ou _';if(!m.nome||m.nome.length>40)throw 'nome obrigatório (até 40 letras)';
+  if(!Array.isArray(m.comandos)||!m.comandos.length||m.comandos.length>30)throw 'comandos: de 1 a 30';m.comandos.forEach(c=>{if(!/^[a-z0-9_-]{1,40}$/.test(c.id||''))throw 'comando com id inválido';if(!c.nome)throw 'comando sem nome';if(c.frases&&(!Array.isArray(c.frases)||c.frases.length>8))throw 'frases: até 8'});
+  if(typeof m.ui!=='string'||m.ui.length>60000)throw 'ui obrigatória (texto HTML até 60 KB)';const P=['mechanics'];m.permissoes=(m.permissoes||[]).filter(x=>P.includes(x));return m}
+async function carrega(){try{const {data,error}=await SB.rpc('desk_listar');if(error)throw error;MODS={};ROT={};(data||[]).forEach(i=>{(i.tipo==='modulo'?MODS:ROT)[i.chave]=i.dados});}catch(e){log('não consegui listar: '+(e.message||e),'er')}render()}
+async function importa(txt){try{const m=valida(JSON.parse(txt));const {error}=await SB.rpc('desk_salvar',{p_tipo:'modulo',p_chave:m.id,p_dados:m});if(error)throw error.message;log('módulo importado: '+m.nome,'ok');$('impMsg').textContent='Importado: '+m.nome;await carrega();try{CH.send({type:'broadcast',event:'dmods',payload:{t:Date.now()}})}catch(e){}}catch(e){$('impMsg').textContent='Não importei: '+(e.message||e);log('importação falhou: '+(e.message||e),'er')}}
+async function remove(tipo,k){await SB.rpc('desk_remover',{p_tipo:tipo,p_chave:k});await carrega();try{CH.send({type:'broadcast',event:'dmods',payload:{t:Date.now()}})}catch(e){}}
+function render(){
+  $('mods').innerHTML=Object.keys(MODS).length?Object.values(MODS).map(m=>'<div class="mod"><div style="display:flex;justify-content:space-between"><b>'+esc(m.icone||'🧩')+' '+esc(m.nome)+'</b><button class="r" data-rm="'+esc(m.id)+'" style="padding:5px 9px;font-size:11px">remover</button></div><div class="cm">'+m.comandos.map(c=>'<button data-m="'+esc(m.id)+'" data-c="'+esc(c.id)+'" data-p="'+(c.param?1:0)+'">'+esc(c.nome)+'</button>').join('')+'</div></div>').join(''):'<small>Nenhum módulo. Importe um exemplo abaixo.</small>';
+  $('mods').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{let a={};if(b.dataset.p==='1'){const v=$('cmdIn').value.trim();if(!v){$('cmdIn').focus();return}a={texto:v};$('cmdIn').value=''}despacha(b.dataset.m,b.dataset.c,a)});
+  $('mods').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>remove('modulo',b.dataset.rm));
+  $('rLista').innerHTML=Object.keys(ROT).length?Object.entries(ROT).map(([k,r])=>'<div class="rt"><span>▶ '+esc(r.nome||k)+' · '+r.passos.length+' passo(s)</span><button data-rr="'+esc(k)+'">RODAR</button><button class="r" data-rd="'+esc(k)+'">apagar</button></div>').join(''):'<small>Nenhuma rotina. Toque em Gravar rotina, mande comandos e pare.</small>';
+  $('rLista').querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>rodaRot(b.dataset.rr));$('rLista').querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>remove('rotina',b.dataset.rd));
+  tabs()}
+/* ---------- janelas dos módulos (Celular 3) ---------- */
+const BOOT="<script>(function(){var H=null;window.Elayon={on:function(f){H=f},mechanics:function(a,b){parent.postMessage({t:'mech',a:a,b:b},'*')}};addEventListener('message',function(e){var m=e.data;if(!m||m.t!=='cmd'||!H)return;var r;try{r=H(m.cmd,m.args||{})}catch(x){r={ok:false,msg:String(x)}}parent.postMessage({t:'res',id:m.id,r:r||{ok:true}},'*')})})();<\/script>";
+function abreJanela(id){if(ABERTAS[id])return ABERTAS[id];const m=MODS[id];if(!m)return null;const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.dataset.mod=id;f.addEventListener('load',()=>{f._pronto=1});f.srcdoc=BOOT+m.ui;$('janelas').appendChild(f);ABERTAS[id]=f;focaJanela(id);tabs();return f}
+function focaJanela(id){document.querySelectorAll('#janelas iframe').forEach(f=>f.classList.toggle('sel',f.dataset.mod===id));tabs()}
+function tabs(){const ids=Object.keys(ABERTAS);$('tabs').innerHTML=ids.map(i=>'<button data-t="'+esc(i)+'" class="'+((document.querySelector('#janelas iframe.sel')||{dataset:{}}).dataset.mod===i?'sel':'')+'">'+esc((MODS[i]||{}).icone||'🧩')+' '+esc((MODS[i]||{}).nome||i)+'</button>').join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>focaJanela(b.dataset.t));$('telaMsg').style.display=ids.length?'none':'block'}
+window.addEventListener('message',e=>{const m=e.data;if(!m)return;if(m.t==='res'&&PEND[m.id]){PEND[m.id](m.r);delete PEND[m.id]}
+  if(m.t==='mech'){const f=[...document.querySelectorAll('#janelas iframe')].find(x=>x.contentWindow===e.source);const mod=f&&MODS[f.dataset.mod];if(mod&&(mod.permissoes||[]).includes('mechanics')){if(CFG.mechanics_real&&MECH){try{MECH.send({type:'broadcast',event:'mcmd',payload:{alvo:m.a,acao:m.b,id:Date.now()%100000,ts:Date.now()}})}catch(x){}log('mechanics → ponte: '+m.a+' '+m.b)}else log('mechanics (simulador): '+m.a+' '+m.b)}else log('módulo sem permissão de mechanics','er')}});
+let SEQ=0;
+function executaLocal(mod,cmd,args){return new Promise(res=>{const f=abreJanela(mod);if(!f){res({ok:false,msg:'módulo não encontrado: '+mod});return}focaJanela(mod);const id=++SEQ+'-'+DEV;const go=()=>{PEND[id]=res;f.contentWindow.postMessage({t:'cmd',id,cmd,args},'*');setTimeout(()=>{if(PEND[id]){delete PEND[id];res({ok:false,msg:'o módulo não respondeu em 3 s'})}},3000)};if(f._pronto)go();else{f.addEventListener('load',()=>{f._pronto=1;setTimeout(go,60)},{once:true})}})}
+/* ---------- despacho dos comandos ---------- */
+async function despacha(mod,cmd,args,noRec){const j={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),mod,cmd,args:args||{},from:DEV};
+  if(REC&&!noRec)REC.push({mod,cmd,args:args||{}});
+  if(!noRec)histAdd(mod,cmd,args||{});
+  try{SB.rpc('pc_usar',{p_acao:'comando',p_ref:mod+':'+cmd}).then(()=>{},()=>{})}catch(e){}
+  if(temTelaRemota()){try{CH.send({type:'broadcast',event:'dcmd',payload:j})}catch(e){}log('→ Celular 3: '+(MODS[mod]||{}).nome+' · '+cmd);return {ok:true,msg:'enviado'}}
+  if(ehTela()){log('executando aqui: '+(MODS[mod]||{}).nome+' · '+cmd);const r=await executaLocal(mod,cmd,args||{});log((r.ok?'feito: ':'falhou: ')+(r.msg||''),r.ok?'ok':'er');return r}
+  log('nenhum Celular 3 (tela) ligado na conta. Abra a área de trabalho no outro celular com o papel "tela".','er');return {ok:false,msg:'sem tela'}}
+function achaCmd(txt){const s=plain(txt);let melhor=null,tam=0;Object.values(MODS).forEach(m=>m.comandos.forEach(c=>{const fr=(c.frases||[]).concat([c.nome]).map(plain).filter(Boolean);fr.forEach(f=>{if((s===f||s.startsWith(f+' ')||s.includes(' '+f+' ')||s.endsWith(' '+f)||s===f)&&f.length>tam){tam=f.length;melhor={mod:m.id,cmd:c.id,param:c.param,frase:f}}})}));
+  if(!melhor)return null;let args={};if(melhor.param){const i=s.indexOf(melhor.frase);const resto=(s.slice(i+melhor.frase.length)).trim();args[melhor.param]=resto}return {mod:melhor.mod,cmd:melhor.cmd,args}}
+async function fala(txt){txt=(txt||'').trim();if(!txt)return;log('você: '+txt);const s=plain(txt);
+  const ab=s.match(/^(abrir|abre|mostrar|mostra) (.+)$/);if(ab){const m=Object.values(MODS).find(x=>plain(x.nome).includes(ab[2])||x.id===ab[2]);if(m){if(ehTela()){abreJanela(m.id);focaJanela(m.id)}else try{CH.send({type:'broadcast',event:'dabrir',payload:{mod:m.id}})}catch(e){}log('abrindo '+m.nome,'ok');return}}
+  const r=s.match(/^rotina (.+)$/);if(r){const k=Object.keys(ROT).find(k=>plain(ROT[k].nome||k)===r[1]);if(k)return rodaRot(k)}
+  const c=achaCmd(txt);if(!c){log('não achei essa função nos módulos importados.','er');return}await despacha(c.mod,c.cmd,c.args)}
+/* ---------- rotinas ---------- */
+$('rGrava').onclick=()=>{REC=[];$('rGrava').classList.add('hid');$('rParar').classList.remove('hid');log('gravando rotina: mande os comandos na ordem','ok')};
+$('rParar').onclick=async()=>{const passos=REC||[];REC=null;$('rParar').classList.add('hid');$('rGrava').classList.remove('hid');if(!passos.length){log('rotina vazia, não salvei','er');return}const nome=($('rNome').value.trim())||'rotina '+(Object.keys(ROT).length+1);$('rNome').value='';const k=plain(nome).replace(/ /g,'-').slice(0,40)||'rotina-'+Date.now();
+  const {error}=await SB.rpc('desk_salvar',{p_tipo:'rotina',p_chave:k,p_dados:{nome,passos}});if(error)return log('não salvei: '+error.message,'er');log('rotina salva: '+nome+' ('+passos.length+' passos)','ok');await carrega()};
+async function rodaRot(k){const r=ROT[k];if(!r)return;log('rodando rotina: '+(r.nome||k));for(const p of r.passos){await despacha(p.mod,p.cmd,p.args,1);await new Promise(x=>setTimeout(x,700))}log('rotina concluída','ok')}
+/* ---------- histórico, rotinas sugeridas e Siri ---------- */
+const HK=()=>'elx_desk_hist_'+(U&&U.id||'');
+function histGet(){try{return JSON.parse(localStorage.getItem(HK())||'[]')}catch(e){return[]}}
+function histAdd(mod,cmd,args){try{const h=histGet();h.push({mod,cmd,args,t:Date.now()});localStorage.setItem(HK(),JSON.stringify(h.slice(-300)));sugere()}catch(e){}}
+function sugere(){const L=$('sugL');if(!L)return;const h=histGet(),sess=[];let cur=[];h.forEach((e,i)=>{if(i&&e.t-h[i-1].t>180000){if(cur.length)sess.push(cur);cur=[]}cur.push(e)});if(cur.length)sess.push(cur);
+  const cont={};sess.forEach(S=>{for(let n=2;n<=4;n++)for(let i=0;i+n<=S.length;i++){const seq=S.slice(i,i+n),k=seq.map(x=>x.mod+':'+x.cmd).join('>');(cont[k]=cont[k]||{n:0,seq:seq}).n++}});
+  const ja=Object.values(ROT).map(r=>(r.passos||[]).map(x=>x.mod+':'+x.cmd).join('>'));
+  const lista=Object.entries(cont).filter(([k,v])=>v.n>=3&&ja.indexOf(k)<0).sort((a,b)=>b[1].n*b[1].seq.length-a[1].n*a[1].seq.length).slice(0,3);
+  L.innerHTML=lista.length?'':'<small>Ainda sem sugestão. Repita uma sequência 3 vezes.</small>';
+  lista.forEach(([k,v])=>{const nomes=v.seq.map(x=>((MODS[x.mod]||{}).nome||x.mod)+' · '+x.cmd).join(' → ');const d=document.createElement('div');d.className='rt';d.innerHTML='<span>'+esc(nomes)+'<br><small>feita '+v.n+' vezes</small></span><button class="p">Salvar</button>';
+    d.querySelector('button').onclick=async()=>{const nome='sugerida '+(Object.keys(ROT).length+1);const kk=plain(nome).replace(/ /g,'-');const {error}=await SB.rpc('desk_salvar',{p_tipo:'rotina',p_chave:kk,p_dados:{nome,passos:v.seq.map(x=>({mod:x.mod,cmd:x.cmd,args:x.args||{}}))}});if(error)return log('não salvei: '+error.message,'er');log('rotina sugerida salva: '+nome,'ok');await carrega();sugere()};L.appendChild(d)})}
+function siriKey(nova){let k='';try{k=localStorage.getItem('elx_siri_k')||''}catch(e){}if(!k||nova){const a=new Uint8Array(9);crypto.getRandomValues(a);k=Array.from(a,b=>b.toString(36).padStart(2,'0')).join('').slice(0,14);try{localStorage.setItem('elx_siri_k',k)}catch(e){}}return k}
+function siriMostra(){const t=$('siriUrl');if(t)t.value=location.origin+'/desktop.html?papel=tela&k='+siriKey()+'&cmd='}
+$('siriCopia').onclick=()=>{const t=$('siriUrl');t.select();try{document.execCommand('copy');log('endereço do atalho copiado','ok')}catch(e){}};
+$('siriNova').onclick=()=>{siriKey(true);siriMostra();log('chave nova gerada: atualize o atalho com o novo endereço','ok')};
+async function siriEntrada(){const q=new URLSearchParams(location.search);const cmd=q.get('cmd'),k=q.get('k'),pp=q.get('papel');
+  if(pp&&['tela','sensor','cockpit','tudo'].indexOf(pp)>=0){PAPEL=pp;try{localStorage.setItem('elx_desk_papel',pp)}catch(e){}aplicaPapel()}
+  if(cmd){if(k&&k===siriKey()){log('Siri: '+cmd,'ok');setTimeout(()=>fala(cmd),600)}else log('comando por link ignorado: chave do Siri não confere.','er')}
+  if(cmd||k)try{history.replaceState(null,'',location.pathname)}catch(e){}}
+/* ---------- voz ---------- */
+(function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let r=null,on=false;$('cmdMic').onclick=()=>{if(!SR){log('este navegador não transcreve; escreva o comando','er');return}if(on){on=false;try{r.stop()}catch(e){}$('cmdMic').textContent='🎙';return}
+  r=new SR();r.lang='pt-BR';r.continuous=false;r.interimResults=false;r.onresult=e=>{const t=e.results[0][0].transcript;fala(t)};r.onend=()=>{on=false;$('cmdMic').textContent='🎙'};on=true;$('cmdMic').textContent='⏹';try{r.start()}catch(e){}}})();
+$('cmdEnv').onclick=()=>{const v=$('cmdIn').value;$('cmdIn').value='';fala(v)};$('cmdIn').onkeydown=e=>{if(e.key==='Enter')$('cmdEnv').onclick()};
+$('impBt').onclick=()=>importa($('impTx').value);
+['notas','cronometro','casa'].forEach((n,i)=>$('impEx'+(i+1)).onclick=async()=>{try{const t=await (await fetch('/modulos/'+n+'.json')).text();await importa(t)}catch(e){$('impMsg').textContent='Não achei o exemplo: '+e.message}});
+$('papel').onchange=()=>{PAPEL=$('papel').value;try{localStorage.setItem('elx_desk_papel',PAPEL)}catch(e){}aplicaPapel();hello()};
+/* ---------- canal ---------- */
+function abreCanal(){CH=SB.channel('desk:'+U.id,{config:{broadcast:{self:false}}});
+  CH.on('broadcast',{event:'dhello'},m=>{PEERS[m.payload.dev]=m.payload;pres()});
+  CH.on('broadcast',{event:'dmods'},()=>carrega());
+  CH.on('broadcast',{event:'dabrir'},m=>{if(ehTela()){abreJanela(m.payload.mod);focaJanela(m.payload.mod)}});
+  CH.on('broadcast',{event:'dcmd'},async m=>{if(!ehTela())return;const j=m.payload;if(VISTO[j.id])return;VISTO[j.id]=1;log('recebi do Celular 2: '+(MODS[j.mod]||{}).nome+' · '+j.cmd);const r=await executaLocal(j.mod,j.cmd,j.args||{});log((r.ok?'feito: ':'falhou: ')+(r.msg||''),r.ok?'ok':'er');try{CH.send({type:'broadcast',event:'dack',payload:{id:j.id,ok:r.ok,msg:r.msg,by:DEV}})}catch(e){}});
+  CH.on('broadcast',{event:'dack'},m=>{if(ehCmd()){log((m.payload.ok?'Celular 3 fez: ':'Celular 3 falhou: ')+(m.payload.msg||''),m.payload.ok?'ok':'er')}});
+  CH.subscribe(s=>log('canal da área de trabalho: '+s));
+  MECH=SB.channel('mech:'+U.id,{config:{broadcast:{self:false}}});MECH.subscribe();
+  const LV=SB.channel('live:'+U.id,{config:{broadcast:{self:false}}});LV.on('broadcast',{event:'status'},()=>{PEERS.__sensor=Date.now();pres()});LV.subscribe();
+  setInterval(()=>{hello();pres()},3000)}
+(async()=>{const {data:{session}}=await SB.auth.getSession();if(!session){location.href='/app-usuario.html';return}U=session.user;$('conta').textContent='Conta: '+(U.email||'');
+  try{PAPEL=localStorage.getItem('elx_desk_papel')||'tudo'}catch(e){}
+  const {data:E,error}=await SB.rpc('pc_estado');if(error){$('conta').textContent='Falta rodar o SQL da seção 84 no Supabase: '+error.message;return}
+  if(!E.pc_liberado||!E.cfg.pc_ativo||E.cfg.desktop_ativo===false){location.href='/pc-curso.html';return}CFG=E.cfg;
+  aplicaPapel();abreCanal();await carrega();hello();siriMostra();sugere();log('área de trabalho pronta (papel: '+PAPEL+')','ok');await siriEntrada()})();
+</script></body></html>

@@ -10,7 +10,8 @@
   function save(){try{localStorage.setItem(K,JSON.stringify(L.slice(-300)))}catch(e){}}
   function render(){if(ta&&pn&&pn.style.display!=='none'){ta.value=cab()+L.join('\n');ta.scrollTop=1e9}}
   function cab(){return '=== RELATÓRIO TÉCNICO ELAYON ===\nPágina: '+location.pathname+'\nHora: '+new Date().toLocaleString('pt-BR',{timeZone:'America/Manaus'})+'\nVersão: '+(window.__elxv||'?')+'\nNavegador: '+navigator.userAgent+'\nOnline: '+navigator.onLine+' | Tela: '+innerWidth+'x'+innerHeight+'\n---\n'}
-  window.ELOG=function(tag,msg){let m;try{m=typeof msg==='string'?msg:JSON.stringify(msg)}catch(e){m=String(msg)}L.push(hora()+' ['+tag+'] '+limpa(m).slice(0,500));if(tag!=='canal-ruido'&&tag!=='diag')FQ.push({ts:Date.now(),tag:String(tag).slice(0,20),msg:limpa(m).slice(0,500)});if(L.length>300)L.shift();save();render()};
+  let UM='',UC=0;
+  window.ELOG=function(tag,msg){let m;try{m=typeof msg==='string'?msg:JSON.stringify(msg)}catch(e){m=String(msg)}const k=tag+'|'+m;if(k===UM){UC++;return}if(UC>0){const n=UC;UC=0;UM='';ELOG('repetido','a linha anterior se repetiu mais '+n+' vez(es)')}UM=k;L.push(hora()+' ['+tag+'] '+limpa(m).slice(0,500));if(tag!=='canal-ruido'&&tag!=='diag')FQ.push({ts:Date.now(),tag:String(tag).slice(0,20),msg:limpa(m).slice(0,500)});if(L.length>300)L.shift();save();render()};
   window.addEventListener('error',e=>ELOG('erro',(e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno));
   window.addEventListener('unhandledrejection',e=>ELOG('promessa',(e.reason&&e.reason.message)||e.reason));
   try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const v=(t.match(/elx-v\d+/)||['?'])[0];window.__elxv=v;ELOG('versao',v)}).catch(()=>{})}catch(e){}

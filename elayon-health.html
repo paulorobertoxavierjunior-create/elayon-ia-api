@@ -149,7 +149,8 @@ async function gravar(){
   const chunks=[],mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data&&e.data.size&&chunks.push(e.data);mr.onstop=finalizar;
   rec={tk:[],t0:performance.now(),stream,mr,chunks,txt:'',srOn:false};mr.start(1000);
   /* captação aberta: sem reconhecimento paralelo nas gravações longas do Android (ele toma o microfone e corta o áudio), tela acesa e aviso se o microfone cair */
-  if(!(/Android/i.test(navigator.userAgent)&&(((cur&&cur.max)||MAXS)>=120||!(cur&&EX[0]&&cur.id===EX[0].id))))iniciarSR();
+  /* v89: o reconhecimento de fala nunca roda junto da gravação no Android (ele toma o microfone e corta em ~4 s) e nunca em tarefas de som sem palavras (vogais, deslize, pa-ta-ka, calibração 3) */
+  if(!/Android/i.test(navigator.userAgent)&&!(cur&&/^(vogal|vogais|deslize|pataka|cal3)$/.test(cur.id)))iniciarSR();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{rec&&(rec.wl=w)}).catch(()=>{})}catch(e){}
   const tr=stream.getAudioTracks()[0];if(tr){tr.onended=()=>msg('mM','O microfone foi interrompido. Toque em parar para enviar o que foi captado.',1);tr.onmute=()=>msg('mM','O microfone ficou mudo. Verifique se outro app está usando.',1);tr.onunmute=()=>msg('mM','')}
   $('bMic').classList.add('on');msg('mM','');
