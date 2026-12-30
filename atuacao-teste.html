@@ -1,0 +1,52 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tela de teste · atuação</title>
+<style>
+body{margin:0;font:16px system-ui;background:#0f1b22;color:#e8f1f4}
+header{padding:10px 14px;border-bottom:1px solid #243842}header small{display:block;color:#8fa7b1}
+#ind{margin:10px 14px;padding:8px 10px;border-radius:8px;background:#16262f;border-left:4px solid #22c55e;font-size:14px}
+#ind.at{border-color:#f59e0b}
+#tela{position:relative;margin:0 14px;height:240px;background:#fff;border-radius:10px;overflow:hidden;background-image:linear-gradient(#e5edf0 1px,transparent 1px),linear-gradient(90deg,#e5edf0 1px,transparent 1px);background-size:10% 10%}
+#cur{position:absolute;width:16px;height:16px;border-radius:50%;background:#0e7490;border:2px solid #fff;transform:translate(-50%,-50%);left:50%;top:50%;transition:left .25s,top .25s}
+.alvo{position:absolute;width:64px;height:34px;border-radius:8px;background:#22d3ee;color:#042;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.alvo.ok{background:#86efac}
+#campo{position:absolute;left:8%;bottom:8%;width:60%;height:30px;border:1px solid #9bb;border-radius:6px;color:#123;padding:4px 8px;box-sizing:border-box;font-size:14px;background:#fff}
+.box{margin:10px 14px;display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:0;background:#16262f;border:1px solid #2c4651;color:#e8f1f4;border-radius:10px;padding:12px;font-size:16px}
+button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px}
+.p{background:#22d3ee;color:#042}.g{background:#16262f;color:#e8f1f4;border:1px solid #2c4651}.v{background:#22c55e;color:#042}.r{background:#ef4444;color:#fff;width:100%}
+#lei{margin:0 14px;min-height:40px;color:#fbbf24}
+pre{margin:10px 14px;font-size:12px;color:#8fa7b1;white-space:pre-wrap;max-height:120px;overflow:auto}
+</style></head><body>
+<header><b>Tela de teste · atuação</b><small>Só esta tela. Não controla o PC nem outro aparelho. Uma ação por vez, com o seu ok.</small></header>
+<div id="ind">● parado · aguardando comando</div>
+<div id="tela"><div class="alvo" id="a1" style="left:12%;top:14%">ALVO 1</div><div class="alvo" id="a2" style="left:62%;top:42%">ALVO 2</div><div id="campo"></div><div id="cur"></div></div>
+<div class="box"><input id="cmd" placeholder='ex.: mover 62 42  ·  clicar  ·  digitar olá' autocomplete="off"><button class="p" id="env">Ler</button><button class="g" id="mic" type="button">🎤</button></div>
+<div id="lei" aria-live="polite"></div>
+<div class="box"><button class="v" id="ok" hidden>OK, executar</button><button class="g" id="nao" hidden>Cancelar</button><button class="r" id="stop">PARAR</button></div>
+<pre id="log"></pre>
+<script>
+/* Ações permitidas (lista curta). Coordenadas em % da tela de teste. Nada sai deste aparelho. */
+const PERMITIDAS=['mover','clicar','digitar'];
+const $=i=>document.getElementById(i);let pend=null,pos={x:50,y:50},log=[],parado=false;
+function interpretar(t){
+ t=t.trim().toLowerCase().replace(/,/g,' ');let m;
+ if(m=t.match(/^mover(?: para)?\s+(\d{1,3})\s+(\d{1,3})$/)){const x=+m[1],y=+m[2];if(x>100||y>100)return{erro:'coordenada fora de 0 a 100'};return{acao:'mover',x,y,txt:`mover o cursor para x=${x}, y=${y}`}}
+ if(/^clicar$/.test(t))return{acao:'clicar',txt:`clicar na posição atual (x=${pos.x}, y=${pos.y})`};
+ if(m=t.match(/^digitar\s+(.{1,40})$/))return{acao:'digitar',texto:m[1],txt:`digitar "${m[1]}" no campo de teste`};
+ return{erro:'não entendi; use: mover X Y · clicar · digitar TEXTO'}}
+const reg=(o)=>{log.push({n:log.length+1,t:new Date().toISOString(),...o});$('log').textContent=log.map(l=>`${String(l.n).padStart(3,'0')} ${l.t.slice(11,19)} ${l.estado} ${l.txt||''}`).join('\n')};
+const ind=(s,at)=>{$('ind').textContent='● '+s;$('ind').className=at?'at':''};
+function ler(){if(parado)return;const r=interpretar($('cmd').value);
+ if(r.erro){$('lei').textContent='⚠ '+r.erro;pend=null;$('ok').hidden=$('nao').hidden=true;reg({estado:'recusado',txt:r.erro});return}
+ if(!PERMITIDAS.includes(r.acao)){$('lei').textContent='ação não permitida';return}
+ pend=r;$('lei').textContent='Entendi: '+r.txt+'. Executo?';$('ok').hidden=$('nao').hidden=false;ind('aguardando o seu ok',true);reg({estado:'lido',txt:r.txt})}
+function exec(){if(!pend||parado)return;const r=pend;pend=null;$('ok').hidden=$('nao').hidden=true;ind('executando: '+r.acao,true);
+ if(r.acao==='mover'){pos={x:r.x,y:r.y};$('cur').style.left=r.x+'%';$('cur').style.top=r.y+'%'}
+ if(r.acao==='clicar'){const c=$('cur').getBoundingClientRect();document.querySelectorAll('.alvo').forEach(a=>{const b=a.getBoundingClientRect();if(c.left+8>=b.left&&c.left+8<=b.right&&c.top+8>=b.top&&c.top+8<=b.bottom)a.classList.add('ok')})}
+ if(r.acao==='digitar')$('campo').textContent=r.texto;
+ reg({estado:'feito',txt:r.txt});$('lei').textContent='Feito: '+r.txt;$('cmd').value='';setTimeout(()=>ind('parado · aguardando comando',false),400)}
+$('env').onclick=ler;$('cmd').onkeydown=e=>{if(e.key==='Enter')ler()};$('ok').onclick=exec;
+$('nao').onclick=()=>{pend=null;$('ok').hidden=$('nao').hidden=true;$('lei').textContent='Cancelado.';ind('parado · aguardando comando',false);reg({estado:'cancelado'})};
+$('stop').onclick=()=>{parado=!parado;pend=null;$('ok').hidden=$('nao').hidden=true;$('stop').textContent=parado?'RETOMAR':'PARAR';ind(parado?'PARADO pelo botão':'parado · aguardando comando',parado);reg({estado:parado?'parada':'retomada'})};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){$('mic').onclick=()=>{const s=new SR();s.lang='pt-BR';s.onresult=e=>{$('cmd').value=e.results[0][0].transcript;ler()};try{s.start()}catch(e){}}}else $('mic').hidden=true;
+</script></body></html>
