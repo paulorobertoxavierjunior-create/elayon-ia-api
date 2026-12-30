@@ -172,7 +172,9 @@ body.arena #dock{display:none}
   <pre id="campoLive">—</pre>
   <div class="g2" style="margin-top:8px"><button class="b ac" id="bSesEnv">FECHAR SESSÃO E ENVIAR</button><button class="b ne" id="bSesZera">DESCARTAR SESSÃO</button></div>
   <p class="hint">Sensor simulado: mede e atualiza o tempo todo, sem interpretar. A sessão é enviada ao fim de cada rotina ou por este botão.</p></div>
- <div class="card"><h3>Transcrição bruta (Celular 2 → PC)</h3><pre id="trLive">—</pre></div>
+ <div class="card"><h3>Transcrição bruta (Celular 2 → PC)</h3><pre id="trLive">—</pre>
+  <label class="b ne" style="display:block;text-align:center;margin-top:8px;cursor:pointer">📁 TRANSCREVER ÁUDIO (arquivo)<input type="file" id="fAud" accept="audio/*,.wav,.mp3,.m4a,.ogg,.opus,.webm" hidden></label>
+  <pre id="audSt" style="margin-top:6px">Escolha um áudio (WhatsApp, gravador). A transcrição roda neste aparelho: o áudio não sai daqui.</pre></div>
  <div class="card"><h3>Relatório enviado ao PC e ao Health</h3><pre id="relOut">Nenhum relatório enviado ainda.</pre>
   <p class="hint">Elayon Health recebe o mesmo relatório. Só descreve o que foi medido; não diagnostica.</p></div>
  <div class="card"><h3>IA simbiótica · ajuste no tempo</h3><pre id="simbOut">—</pre>
@@ -438,7 +440,7 @@ function campoRender(){refN++;var r=res(),l=SES.last||{};$('cRef').textContent='
  $('campoLive').textContent='CAPTANDO (simulado)\nnível: '+(l.db!==undefined?l.db.toFixed(1):'—')+' dB · voz agora: '+(l.voz?'sim':'não')+(l.f0?' · f0 '+Math.round(l.f0)+' Hz':'')+'\namostras: '+r.amostras+' · voz '+r.voz_pct+'% · silêncio '+r.silencio_pct+'%\neventos na sessão: '+SES.ev.length+' · falas: '+SES.tr.filter(function(x){return x.fim}).length}
 function simRender(){var c=SIM.n/(SIM.n+5);$('simbOut').textContent='sessões recebidas: '+SIM.n+'\nvoz (média ajustada): '+(SIM.voz===null?'—':SIM.voz.toFixed(0)+'%')+'\nsilêncio (média ajustada): '+(SIM.sil===null?'—':SIM.sil.toFixed(0)+'%')+'\nf0 (média ajustada): '+(SIM.f0===null?'—':Math.round(SIM.f0)+' Hz')+'\ncomandos mais usados: '+(Object.keys(SIM.ped).sort(function(a,b){return SIM.ped[b]-SIM.ped[a]}).slice(0,3).map(function(k){return k+' ('+SIM.ped[k]+')'}).join(', ')||'—')+'\nconfiança do perfil: '+Math.round(c*100)+'%'}
 function enviaSes(tipo,meta){if(!SES||SES.n<2)return;SEQ++;var r=res(),fim=Date.now(),evs={};SES.ev.forEach(function(e){evs[e.n]=(evs[e.n]||0)+1});
- var rel={sessao:SEQ,tipo:tipo,meta:meta,inicio:new Date(SES.t0).toISOString(),duracao_s:+((fim-SES.t0)/1000).toFixed(1),sensor:r,config:{velocidade:speed,parada_ms:stopMs},eventos:evs,transcricao_bruta:SES.tr.filter(function(x){return x.fim}).map(function(x){return{t_s:+(x.t/1000).toFixed(1),texto:x.txt,crs:x.crs||null}}),aviso:'dados fictícios; só descreve, não diagnostica'};
+ var rel={sessao:SEQ,tipo:tipo,meta:meta,inicio:new Date(SES.t0).toISOString(),duracao_s:+((fim-SES.t0)/1000).toFixed(1),sensor:r,config:{velocidade:speed,parada_ms:stopMs},eventos:evs,transcricao_bruta:SES.tr.filter(function(x){return x.fim}).map(function(x){return{t_s:+(x.t/1000).toFixed(1),texto:x.txt,origem:x.origem||'voz',crs:x.crs||null}}),aviso:'dados fictícios; só descreve, não diagnostica'};
  var ant={voz:SIM.voz,sil:SIM.sil,f0:SIM.f0,n:SIM.n},a=SIM.n?.3:1;SIM.n++;SIM.voz=SIM.voz===null?r.voz_pct:SIM.voz*(1-a)+r.voz_pct*a;SIM.sil=SIM.sil===null?r.silencio_pct:SIM.sil*(1-a)+r.silencio_pct*a;if(r.f0_medio_hz)SIM.f0=SIM.f0===null?r.f0_medio_hz:SIM.f0*(1-a)+r.f0_medio_hz*a;
  Object.keys(evs).forEach(function(k){SIM.ped[k]=(SIM.ped[k]||0)+evs[k]});SIM.ult=SEQ;try{localStorage.setItem('elx_simb',JSON.stringify(SIM))}catch(e){}
  $('relOut').textContent=JSON.stringify(rel,null,1);simRender();L('campo','sessão #'+SEQ+' enviada ao PC e ao Health');ev('relatorio',{n:SEQ});
@@ -446,6 +448,19 @@ function enviaSes(tipo,meta){if(!SES||SES.n<2)return;SEQ++;var r=res(),fim=Date.
  var cmp=ant.n&&ant.voz!==null?(r.voz_pct>ant.voz+5?'voz acima da média anterior ('+Math.round(ant.voz)+'%)':r.voz_pct<ant.voz-5?'voz abaixo da média anterior ('+Math.round(ant.voz)+'%)':'voz dentro da média anterior ('+Math.round(ant.voz)+'%)'):'primeira sessão: ainda sem comparação';
  chatAdd('i','Recebi o relatório da sessão #'+SEQ+' ('+tipo+', '+rel.duracao_s+' s). Meu check: '+ok+'; '+fal+' fala(s) transcrita(s) sem edição; voz '+r.voz_pct+'%, silêncio '+r.silencio_pct+'%'+(r.f0_medio_hz?', f0 médio '+r.f0_medio_hz+' Hz':'')+'; '+cmp+'. Ajustei meu perfil (confiança '+Math.round(SIM.n/(SIM.n+5)*100)+'%). Só descrevo o que foi medido, não diagnostico.');
  novaSes();campoRender();trRender()}
+/* ---------- Transcrever áudio de arquivo (modelo de voz local, no aparelho) ---------- */
+var WHV=null;
+async function pcm16k(file){var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,ab=await file.arrayBuffer(),buf=await new AC(1,1,16000).decodeAudioData(ab),oc=new AC(1,Math.ceil(buf.duration*16000),16000),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();return{pcm:(await oc.startRendering()).getChannelData(0),dur:buf.duration}}
+$('fAud').onchange=async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;var st=$('audSt');
+ try{st.textContent='Lendo o áudio…';var a=await pcm16k(f);
+  if(!WHV){st.textContent='⬇️ Baixando o modelo de voz (só na 1ª vez, ~40 MB)…';var m=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');WHV=await m.pipeline('automatic-speech-recognition','Xenova/whisper-tiny')}
+  st.textContent='Transcrevendo '+a.dur.toFixed(0)+' s de áudio…';
+  var out=await WHV(a.pcm,{language:'portuguese',task:'transcribe',chunk_length_s:30,no_repeat_ngram_size:3,repetition_penalty:1.3}),txt=((out&&out.text)||'').trim();
+  if(!txt){st.textContent='Não consegui entender a fala deste áudio.';return}
+  if(!SES)novaSes();SES.tr.push({i:'arq'+Date.now(),t:0,ts:Date.now(),c0:{n:CUM.n,db:CUM.db,f:CUM.f,fq:CUM.fq},txt:txt,fim:true,origem:'arquivo',arq_s:+a.dur.toFixed(1)});
+  trRender();gFeed('Áudio de arquivo','“'+txt+'” · '+a.dur.toFixed(1)+' s');L('campo','áudio de arquivo transcrito ('+a.dur.toFixed(0)+' s)');
+  st.textContent='Pronto: '+a.dur.toFixed(1)+' s transcritos. O texto entra na sessão; toque em FECHAR SESSÃO E ENVIAR para incluir no relatório.'}
+ catch(e){st.textContent='Falhou: '+(e&&e.message||e)+' (confira a conexão para baixar o modelo na 1ª vez).'}};
 $('bSesEnv').onclick=function(){if(!SES||SES.n<2){$('relOut').textContent='Sessão ainda sem amostras. Aguarde 1 segundo.';return}enviaSes('manual',{})};
 $('bSesZera').onclick=function(){novaSes();campoRender();trRender();L('campo','sessão descartada')};
 novaSes();setInterval(amostra,500);amostra();simRender();
