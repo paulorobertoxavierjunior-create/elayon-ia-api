@@ -20,6 +20,8 @@ pre{margin:10px 14px;font-size:12px;color:#8fa7b1;white-space:pre-wrap;max-heigh
 <header><b>Tela de teste · atuação</b><small>Só esta tela. Não controla o PC nem outro aparelho. Uma ação por vez, com o seu ok.</small></header>
 <div id="ind">● parado · aguardando comando</div>
 <div id="tela"><div class="alvo" id="a1" style="left:12%;top:14%">ALVO 1</div><div class="alvo" id="a2" style="left:62%;top:42%">ALVO 2</div><div id="campo"></div><div id="cur"></div></div>
+<div class="box"><button class="g" id="cal" type="button">1 · CALIBRAR AMBIENTE</button><button class="g" id="lib" type="button">2 · LIBERAR EXECUÇÃO (0/3)</button><button class="p" id="fal" type="button" disabled>3 · FALAR</button></div>
+<div id="voz" style="margin:0 14px;color:#8fa7b1;font-size:14px;min-height:20px"></div>
 <div class="box"><input id="cmd" placeholder='555 · 321 · cima 10 · baixo 30 · esquerda 5 · clicar · digitar olá' autocomplete="off"><button class="p" id="env">Ler</button><button class="g" id="mic" type="button">🎤</button></div>
 <div id="lei" aria-live="polite"></div>
 <div class="box"><button class="v" id="ok" hidden>OK, executar</button><button class="g" id="nao" hidden>Cancelar</button><button class="r" id="stop">PARAR</button></div>
@@ -32,10 +34,10 @@ const f2=n=>n.toFixed(3).replace('.',',');
 function codigo(ds){let x0=0,y0=0,w=1,h=1;for(const c of ds){const d=+c;w/=3;h/=3;x0+=((d-1)%3)*w;y0+=Math.floor((d-1)/3)*h}return{x:x0+w/2,y:y0+h/2}}
 const quad=(x,y)=>Math.min(2,Math.floor(y*3))*3+Math.min(2,Math.floor(x*3))+1;
 const num=v=>parseFloat(v.replace(',','.'));
-const PERMITIDAS=['mover','clicar','digitar'];
+const PERMITIDAS=['mover']; /* escopo de hoje: só movimento. clicar e digitar ficam desligados até o Paulo liberar. */
 const $=i=>document.getElementById(i);
 for(let q=1;q<=9;q++){const d=document.createElement('div');d.className='q';d.textContent=q;d.style.left=((q-1)%3*33.333)+'%';d.style.top=(Math.floor((q-1)/3)*33.333)+'%';$('tela').prepend(d)}
-let pend=null,pos={x:0.5,y:0.5},log=[],parado=false;
+let liberada=false,nconf=0,base=null,pend=null,pos={x:0.5,y:0.5},log=[],parado=false;
 function interpretar(t){
  t=t.trim().toLowerCase();let m;
  if(m=t.match(/^(?:mover(?: para)? )?(?:quadrante )?([1-9]{1,6})$/)||t.match(/^(?:mover(?: para)? )?quadrante ([1-9](?:\s*sub\s*[1-9]){0,5})$/)){const ds=m[1].replace(/[^1-9]/g,'');const c=codigo(ds);return{acao:'mover',x:c.x,y:c.y,txt:`mover o cursor para o quadrante ${ds.split('').join(' sub ')} (x ${f2(c.x)} · y ${f2(c.y)})`}}
@@ -48,7 +50,8 @@ const reg=(o)=>{log.push({n:log.length+1,t:new Date().toISOString(),...o});$('lo
 const ind=(s,at)=>{$('ind').textContent='● '+s+' · x '+f2(pos.x)+' · y '+f2(pos.y)+' · quadrante '+quad(pos.x,pos.y);$('ind').className=at?'at':''};
 function ler(){if(parado)return;const r=interpretar($('cmd').value);
  if(r.erro){$('lei').textContent='⚠ '+r.erro;pend=null;$('ok').hidden=$('nao').hidden=true;reg({estado:'recusado',txt:r.erro});return}
- if(!PERMITIDAS.includes(r.acao)){$('lei').textContent='ação não permitida';return}
+ if(!PERMITIDAS.includes(r.acao)){$('lei').textContent='Fora do escopo de hoje (só movimento): '+r.acao;reg({estado:'recusado',txt:'fora do escopo: '+r.acao});return}
+ if(!liberada){$('lei').textContent='Execução bloqueada. Toque em LIBERAR EXECUÇÃO (3 confirmações).';reg({estado:'bloqueado',txt:r.txt});return}
  pend=r;$('lei').textContent='Entendi: '+r.txt+'. Executo?';$('ok').hidden=$('nao').hidden=false;ind('aguardando o seu ok',true);reg({estado:'lido',txt:r.txt})}
 function exec(){if(!pend||parado)return;const r=pend;pend=null;$('ok').hidden=$('nao').hidden=true;ind('executando: '+r.acao,true);
  if(r.acao==='mover'){pos={x:r.x,y:r.y};$('cur').style.left=(r.x*100)+'%';$('cur').style.top=(r.y*100)+'%'}
@@ -57,7 +60,51 @@ function exec(){if(!pend||parado)return;const r=pend;pend=null;$('ok').hidden=$(
  reg({estado:'feito',txt:r.txt});$('lei').textContent='Feito: '+r.txt;$('cmd').value='';setTimeout(()=>ind('parado · aguardando comando',false),400)}
 $('env').onclick=ler;$('cmd').onkeydown=e=>{if(e.key==='Enter')ler()};$('ok').onclick=exec;
 $('nao').onclick=()=>{pend=null;$('ok').hidden=$('nao').hidden=true;$('lei').textContent='Cancelado.';ind('parado · aguardando comando',false);reg({estado:'cancelado'})};
-$('stop').onclick=()=>{parado=!parado;pend=null;$('ok').hidden=$('nao').hidden=true;$('stop').textContent=parado?'RETOMAR':'PARAR';ind(parado?'PARADO pelo botão':'parado · aguardando comando',parado);reg({estado:parado?'parada':'retomada'})};
+$('stop').onclick=()=>{parado=!parado;if(parado){liberada=false;nconf=0;$('lib').textContent='2 · LIBERAR EXECUÇÃO (0/3)'}else{$('voz').textContent='Retomado. Libere a execução de novo (3 confirmações).'};pend=null;$('ok').hidden=$('nao').hidden=true;$('stop').textContent=parado?'RETOMAR':'PARAR';ind(parado?'PARADO pelo botão':'parado · aguardando comando',parado);reg({estado:parado?'parada':'retomada'})};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){$('mic').onclick=()=>{const s=new SR();s.lang='pt-BR';s.onresult=e=>{$('cmd').value=e.results[0][0].transcript;ler()};try{s.start()}catch(e){}}}else $('mic').hidden=true;
+$('mic').hidden=true;
+/* ---- VOZ: calibra o ambiente, escuta, alinha à palavra mais parecida, só envia ao desligar o mic ---- */
+const sem=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+const VOC=['cima','baixo','esquerda','direita','quadrante','mover','parar','sub'];
+const NUM={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100};
+function maisParecida(w,lista){let best=null,bd=9;for(const c of lista){const d=lev(w,c);if(d<bd){bd=d;best=c}}return best&&bd<=Math.max(1,Math.floor(best.length*0.4))?best:null}
+function alinhar(texto){ /* devolve {cmd, notas} ou {erro} */
+ const toks=sem(texto).split(' ').filter(Boolean);if(!toks.length)return{erro:'não ouvi nada'};
+ const notas=[];const out=[];
+ for(const w of toks){ if(w==='e')continue; if(/^\d+$/.test(w)){out.push({n:w});continue}
+  const cn=maisParecida(w,Object.keys(NUM));const cv=maisParecida(w,VOC);
+  if(NUM[w]!==undefined||(cn&&!cv)){const k=NUM[w]!==undefined?w:cn;if(k!==w)notas.push(w+'→'+k);out.push({n:String(NUM[k])});continue}
+  if(cv){if(cv!==w)notas.push(w+'→'+cv);out.push({v:cv});continue}
+  return{erro:'palavra desconhecida: "'+w+'"'}}
+ // junta dezenas e unidades faladas ("vinte e cinco" → 25) quando vierem em sequência após direção
+ let cmd='';const dir=out.find(o=>o.v&&['cima','baixo','esquerda','direita'].includes(o.v));
+ if(out.some(o=>o.v==='parar'))return{cmd:'parar',notas};
+ if(dir){let ns=out.filter(o=>o.n!==undefined).map(o=>+o.n);const v=ns.reduce((a,b)=>a+b,0);if(!ns.length)return{erro:'faltou o valor do ajuste'};return{cmd:dir.v+' '+v,notas}}
+ const ds=out.filter(o=>o.n!==undefined).map(o=>o.n).join('');
+ if(ds&&/^[1-9]{1,6}$/.test(ds))return{cmd:ds,notas};
+ return{erro:'não achei comando conhecido (código de quadrante, cima/baixo/esquerda/direita N)'}}
+// calibração do ambiente
+$('cal').onclick=async()=>{try{$('voz').textContent='Calibrando o ambiente… fique em silêncio por 3 s.';const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize),v=[];
+ const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;v.push(20*Math.log10(Math.sqrt(q/buf.length)+1e-9))},100);
+ await new Promise(r=>setTimeout(r,3000));clearInterval(iv);st.getTracks().forEach(t=>t.stop());ac.close();v.sort((a,b)=>a-b);base=v[Math.floor(v.length/2)];
+ $('voz').textContent='Ambiente calibrado: piso '+base.toFixed(1)+' dB. Agora libere a execução e fale.';reg({estado:'calibrado',txt:'piso '+base.toFixed(1)+' dB'});$('fal').disabled=false}catch(e){$('voz').textContent='Sem acesso ao microfone: '+e.message;reg({estado:'erro',txt:'microfone'})}};
+// 3 confirmações para liberar
+const PERG=['1 de 3: liberar execução de MOVIMENTO só nesta tela de teste?','2 de 3: confirma de novo? Nada sai desta tela.','3 de 3: última confirmação. Você pode parar a qualquer momento.'];
+$('lib').onclick=()=>{if(parado)return;if(liberada){return}if(nconf<3){$('voz').textContent='Confirmação '+PERG[nconf];nconf++;$('lib').textContent='2 · LIBERAR EXECUÇÃO ('+nconf+'/3)';reg({estado:'confirmacao',txt:nconf+' de 3'})}
+ if(nconf===3){const b=$('lib');b.textContent='2 · EXECUÇÃO LIBERADA ✓';liberada=true;ind('execução liberada (só movimento)',true);reg({estado:'liberada',txt:'3 confirmações'})}};
+// escuta: só envia ao desligar o mic
+let rec=null,ouvindo='';
+$('fal').onclick=()=>{if(!SR){$('voz').textContent='Este navegador não tem reconhecimento de voz; digite o comando.';return}
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;ouvindo='';
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)ouvindo+=e.results[i][0].transcript+' '};
+ rec.onend=()=>{rec=null;$('fal').textContent='3 · FALAR';enviarVoz(ouvindo)};
+ try{rec.start();$('fal').textContent='3 · PARAR DE FALAR (envia ao desligar)';$('voz').textContent='Ouvindo… toque de novo para desligar o mic e enviar.'}catch(e){rec=null}};
+function enviarVoz(t){const a=alinhar(t);reg({estado:'voz',txt:'"'+t.trim()+'"'});
+ if(a.erro){$('voz').textContent='Ouvi "'+t.trim()+'": '+a.erro;return}
+ if(a.cmd==='parar'){$('stop').click();return}
+ $('voz').textContent='Ouvi "'+t.trim()+'"'+(a.notas.length?' (alinhei: '+a.notas.join(', ')+')':'')+' → comando: '+a.cmd;$('cmd').value=a.cmd;ler()}
+window.__alinhar=alinhar;
+
 </script></body></html>
