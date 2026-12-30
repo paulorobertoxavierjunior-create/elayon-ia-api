@@ -34,7 +34,7 @@ function interpretar(t){
  if(m=t.match(/^digitar\s+(.{1,40})$/))return{acao:'digitar',texto:m[1],txt:`digitar "${m[1]}" no campo de teste`};
  return{erro:'não entendi; use: mover X Y · clicar · digitar TEXTO'}}
 const reg=(o)=>{log.push({n:log.length+1,t:new Date().toISOString(),...o});$('log').textContent=log.map(l=>`${String(l.n).padStart(3,'0')} ${l.t.slice(11,19)} ${l.estado} ${l.txt||''}`).join('\n')};
-const ind=(s,at)=>{$('ind').textContent='● '+s;$('ind').className=at?'at':''};
+const ind=(s,at)=>{$('ind').textContent='● '+s+' · cursor x='+pos.x+' y='+pos.y;$('ind').className=at?'at':''};
 function ler(){if(parado)return;const r=interpretar($('cmd').value);
  if(r.erro){$('lei').textContent='⚠ '+r.erro;pend=null;$('ok').hidden=$('nao').hidden=true;reg({estado:'recusado',txt:r.erro});return}
  if(!PERMITIDAS.includes(r.acao)){$('lei').textContent='ação não permitida';return}
