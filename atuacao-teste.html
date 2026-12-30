@@ -20,14 +20,16 @@ pre{margin:10px 14px;font-size:12px;color:#8fa7b1;white-space:pre-wrap;max-heigh
 <header><b>Tela de teste · atuação</b><small>Só esta tela. Não controla o PC nem outro aparelho. Uma ação por vez, com o seu ok.</small></header>
 <div id="ind">● parado · aguardando comando</div>
 <div id="tela"><div class="alvo" id="a1" style="left:12%;top:14%">ALVO 1</div><div class="alvo" id="a2" style="left:62%;top:42%">ALVO 2</div><div id="campo"></div><div id="cur"></div></div>
-<div class="box"><input id="cmd" placeholder='mover 0,35 0,60 · mover quadrante 5 · clicar · digitar olá' autocomplete="off"><button class="p" id="env">Ler</button><button class="g" id="mic" type="button">🎤</button></div>
+<div class="box"><input id="cmd" placeholder='555 · 321 · cima 10 · baixo 30 · esquerda 5 · clicar · digitar olá' autocomplete="off"><button class="p" id="env">Ler</button><button class="g" id="mic" type="button">🎤</button></div>
 <div id="lei" aria-live="polite"></div>
 <div class="box"><button class="v" id="ok" hidden>OK, executar</button><button class="g" id="nao" hidden>Cancelar</button><button class="r" id="stop">PARAR</button></div>
 <pre id="log"></pre>
 <script>
 /* Ações permitidas (lista curta). Coordenadas em % da tela de teste. Nada sai deste aparelho. */
 /* Mesmo sistema do Vibes8: x e y de 0 a 1 (vírgula decimal), grade 3x3, quadrantes 1 a 9 em linhas (1 canto superior esquerdo, 5 centro, 9 canto inferior direito). */
-const f2=n=>n.toFixed(2).replace('.',',');
+const f2=n=>n.toFixed(3).replace('.',',');
+/* Código de quadrantes em níveis: cada dígito (1 a 9) entra no quadrante dentro do anterior. 555 = meio do meio do meio; 321 = quadrante 3, sub 2, sub 1. */
+function codigo(ds){let x0=0,y0=0,w=1,h=1;for(const c of ds){const d=+c;w/=3;h/=3;x0+=((d-1)%3)*w;y0+=Math.floor((d-1)/3)*h}return{x:x0+w/2,y:y0+h/2}}
 const quad=(x,y)=>Math.min(2,Math.floor(y*3))*3+Math.min(2,Math.floor(x*3))+1;
 const num=v=>parseFloat(v.replace(',','.'));
 const PERMITIDAS=['mover','clicar','digitar'];
@@ -36,11 +38,12 @@ for(let q=1;q<=9;q++){const d=document.createElement('div');d.className='q';d.te
 let pend=null,pos={x:0.5,y:0.5},log=[],parado=false;
 function interpretar(t){
  t=t.trim().toLowerCase();let m;
- if(m=t.match(/^mover(?: para)? quadrante (\d)$/)){const q=+m[1];if(q<1||q>9)return{erro:'quadrante de 1 a 9'};const x=((q-1)%3+0.5)/3,y=(Math.floor((q-1)/3)+0.5)/3;return{acao:'mover',x,y,txt:`mover o cursor para o centro do quadrante ${q} (x ${f2(x)} · y ${f2(y)})`}}
+ if(m=t.match(/^(?:mover(?: para)? )?(?:quadrante )?([1-9]{1,6})$/)||t.match(/^(?:mover(?: para)? )?quadrante ([1-9](?:\s*sub\s*[1-9]){0,5})$/)){const ds=m[1].replace(/[^1-9]/g,'');const c=codigo(ds);return{acao:'mover',x:c.x,y:c.y,txt:`mover o cursor para o quadrante ${ds.split('').join(' sub ')} (x ${f2(c.x)} · y ${f2(c.y)})`}}
+ if(m=t.match(/^(cima|baixo|esquerda|direita)\s+(\d{1,3})$/)){const n=+m[2];if(n>100)return{erro:'ajuste de 1 a 100 (% da tela)'};const dx=m[1]==='esquerda'?-n/100:m[1]==='direita'?n/100:0,dy=m[1]==='cima'?-n/100:m[1]==='baixo'?n/100:0;const x=Math.min(1,Math.max(0,pos.x+dx)),y=Math.min(1,Math.max(0,pos.y+dy));return{acao:'mover',x,y,txt:`ajustar ${m[1]} ${n}% (x ${f2(x)} · y ${f2(y)} · quadrante ${quad(x,y)})`}}
  if(m=t.match(/^mover(?: para)?\s+(\d(?:[.,]\d{1,3})?)\s+(\d(?:[.,]\d{1,3})?)$/)){const x=num(m[1]),y=num(m[2]);if(x>1||y>1)return{erro:'coordenada de 0 a 1 (ex.: 0,35 0,60)'};return{acao:'mover',x,y,txt:`mover o cursor para x ${f2(x)} · y ${f2(y)} (quadrante ${quad(x,y)})`}}
  if(/^clicar$/.test(t))return{acao:'clicar',txt:`clicar na posição atual (x ${f2(pos.x)} · y ${f2(pos.y)} · quadrante ${quad(pos.x,pos.y)})`};
  if(m=t.match(/^digitar\s+(.{1,40})$/))return{acao:'digitar',texto:m[1],txt:`digitar "${m[1]}" no campo de teste`};
- return{erro:'não entendi; use: mover X Y (0 a 1) · mover quadrante N · clicar · digitar TEXTO'}}
+ return{erro:'não entendi; use: código (ex.: 555, 321) · cima/baixo/esquerda/direita N · mover X Y (0 a 1) · clicar · digitar TEXTO'}}
 const reg=(o)=>{log.push({n:log.length+1,t:new Date().toISOString(),...o});$('log').textContent=log.map(l=>`${String(l.n).padStart(3,'0')} ${l.t.slice(11,19)} ${l.estado} ${l.txt||''}`).join('\n')};
 const ind=(s,at)=>{$('ind').textContent='● '+s+' · x '+f2(pos.x)+' · y '+f2(pos.y)+' · quadrante '+quad(pos.x,pos.y);$('ind').className=at?'at':''};
 function ler(){if(parado)return;const r=interpretar($('cmd').value);
