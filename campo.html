@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elayon · Sensor de campo</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f2f8fa;color:#10303a;padding:14px;max-width:520px;margin:auto}
+h1{font-size:19px;margin:4px 0}small,.m{color:#4a6a74;font-size:13px}.c{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0001}
+button{width:100%;padding:16px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#0891b2;color:#fff;margin-top:8px}
+button.of{background:#c2410c}button.sc{background:#e2eef2;color:#10303a;font-weight:600;font-size:15px;padding:12px}
+#bar{height:14px;background:#e2eef2;border-radius:7px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#0891b2;transition:width .08s}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0 0}input{width:100%;padding:12px;border:1px solid #b9d0d8;border-radius:10px;font-size:15px}
+</style></head><body>
+<h1>🛰️ Sensor de campo</h1><small>Mede o ambiente enquanto você fala em outro aparelho. Só números: nenhum áudio e nenhum texto sai deste celular.</small>
+
+<div class="c"><div id="bar"><i></i></div><pre id="live">Desligado.</pre>
+<button id="bLig">LIGAR O MICROFONE</button></div>
+
+<div class="c"><b>Envio</b><div class="m">Chave de acesso do GitHub (só para o repositório elayon-campo). Fica guardada apenas neste aparelho.</div>
+<input id="tk" type="password" placeholder="cole aqui a chave (uma vez)" autocomplete="off">
+<button class="sc" id="bTeste">TESTAR A CONEXÃO</button><pre id="env">—</pre></div>
+
+<div class="c"><b>Último relatório</b><pre id="rel">—</pre><button class="sc" id="bBaixa" hidden>BAIXAR O RELATÓRIO</button></div>
+
+<script>
+var REPO='paulorobertoxavierjunior-create/elayon-campo',$=function(i){return document.getElementById(i)};
+var SB=supabase.createClient('https://hjgyycxwoygkcxgtcllk.supabase.co','sb_publishable_Z3CocLvFjJVaM97y2QfeQQ_CP94PfFN'),UID=null,EMAIL_OK=false;
+(async function(){try{var s=await SB.auth.getSession();if(!s.data.session){location.href='/app-usuario.html';return}UID=s.data.session.user.id}catch(e){$('env').textContent='Não consegui confirmar o seu login.'}})();
+try{$('tk').value=localStorage.getItem('elx_campo_tk')||''}catch(e){}
+$('tk').onchange=function(){try{localStorage.setItem('elx_campo_tk',$('tk').value.trim())}catch(e){}};
+
+var AC=null,AN=null,ST=null,TM=null,TK=[],T0=null,fl=[],ON=false,ultimo=null;
+function db_(b){var e=0;for(var i=0;i<b.length;i++)e+=b[i]*b[i];return 20*Math.log10(Math.sqrt(e/b.length)+1e-6)}
+$('bLig').onclick=async function(){if(ON)return desliga();
+ try{ST=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){$('live').textContent='Sem acesso ao microfone: '+(e&&e.message||e);return}
+ AC=new (window.AudioContext||window.webkitAudioContext)();await AC.resume();AN=AC.createAnalyser();AN.fftSize=2048;AC.createMediaStreamSource(ST).connect(AN);
+ var buf=new Float32Array(2048);TK=[];fl=[];T0=new Date();ON=true;$('bLig').textContent='DESLIGAR E ENVIAR O RELATÓRIO';$('bLig').className='of';
+ TM=setInterval(function(){AN.getFloatTimeDomainData(buf);var d=db_(buf),pk=0;for(var i=0;i<buf.length;i++){var a=Math.abs(buf[i]);if(a>pk)pk=a}
+  fl.push(d);if(fl.length>80)fl.shift();var fo=Math.min.apply(null,fl);TK.push({db:d,fo:fo,pk:pk});
+  $('bar').firstChild.style.width=Math.max(0,Math.min(100,(d+70)/60*100))+'%';
+  $('live').textContent='GRAVANDO · '+((Date.now()-T0)/1000).toFixed(0)+' s · nível '+d.toFixed(0)+' dB · piso '+fo.toFixed(0)+' dB'},50)};
+function desliga(){clearInterval(TM);ON=false;try{ST.getTracks().forEach(function(t){t.stop()})}catch(e){}try{AC.close()}catch(e){}
+ $('bLig').textContent='LIGAR O MICROFONE';$('bLig').className='';$('bar').firstChild.style.width='0';var t1=new Date();
+ ultimo=relatorio(TK,T0,t1);$('rel').textContent=JSON.stringify(ultimo,null,1);$('bBaixa').hidden=false;$('live').textContent='Desligado. Enviando…';enviar(ultimo,'relatorios/')}
+function r2(x){return +(+x).toFixed(2)}
+function relatorio(tk,t0,t1){var n=tk.length,dt=.05;if(n<20)return{tipo:'campo',erro:'gravação curta demais (<1 s)',inicio:t0.toISOString(),fim:t1.toISOString()};
+ var a0=tk.map(function(k){return k.db>k.fo+9?1:0}),at=a0.map(function(v,i){return((a0[i-1]||0)+v+(a0[i+1]||0))>=2});
+ var runs=[],i=0;while(i<n){var j=i;while(j<n&&at[j]===at[i])j++;runs.push({a:at[i],d:(j-i)*dt});i=j}
+ var pd=runs.filter(function(r){return!r.a&&r.d>=.10}).map(function(r){return r.d}),fala=runs.filter(function(r){return r.a}).map(function(r){return r.d});
+ var m=function(a){return a.length?a.reduce(function(s,x){return s+x},0)/a.length:0},act=tk.filter(function(k,i){return at[i]}),lv=act.map(function(k){return k.db-k.fo}),per=60,jan=[];
+ for(var q=0;(q+1)*per<=n;q++){var s=q*per,ac=0,ons=0;for(var z=s;z<s+per;z++){if(at[z]){ac++;if(z>0&&!at[z-1])ons++}}jan.push({t:r2(s*dt),ptr:r2(ac/per),ritmo:r2(ons/3)})}
+ return{tipo:'campo',versao:1,sessao:UID?UID.slice(0,8):null,inicio:t0.toISOString(),fim:t1.toISOString(),duracao_s:r2(n*dt),
+  atividade_pct:r2(at.filter(Boolean).length/n*100),pausas:pd.length,pausa_media_s:r2(m(pd)),pausa_max_s:r2(pd.length?Math.max.apply(null,pd):0),fala_media_s:r2(m(fala)),
+  nivel_ativo_db:r2(act.length?m(act.map(function(k){return k.db})):-90),piso_ruido_db:r2(m(tk.map(function(k){return k.fo}))),snr_db:r2(lv.length?m(lv):0),
+  saturacao_pct:r2(tk.filter(function(k){return k.pk>=.99}).length/n*100),janelas_3s:jan,aviso:'Só números de ambiente e ritmo. Sem áudio, sem texto, sem rótulo emocional.'}}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+async function enviar(obj,pasta){var tk=($('tk').value||'').trim(),st=$('env');
+ if(!tk){st.textContent='Sem chave: use BAIXAR O RELATÓRIO e me mande o arquivo.';$('live').textContent='Pronto (não enviado).';return false}
+ var nome=pasta+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+ try{var r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+nome,{method:'PUT',headers:{Authorization:'Bearer '+tk,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'campo: '+nome,content:b64(JSON.stringify(obj))})});
+  if(r.ok){st.textContent='✅ Enviado: '+nome;$('live').textContent='Pronto. Relatório enviado.';return true}
+  st.textContent='❌ GitHub respondeu '+r.status+(r.status===401||r.status===403||r.status===404?' (confira a chave e o repositório)':'');}
+ catch(e){st.textContent='❌ Sem conexão: '+(e&&e.message||e)}
+ $('live').textContent='Pronto (não enviado).';return false}
+$('bTeste').onclick=function(){enviar({tipo:'teste_conexao',em:new Date().toISOString(),sessao:UID?UID.slice(0,8):null},'testes/')};
+$('bBaixa').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ultimo,null,1)],{type:'application/json'}));a.download='campo-'+Date.now()+'.json';a.click()};
+</script></body></html>
