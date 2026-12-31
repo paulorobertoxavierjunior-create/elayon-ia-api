@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Viewer · apresentação</title>
+<style>:root{--bg:#0b141a;--p:#0f1d24;--l:#1f3340;--tx:#e6f6fa;--mu:#8fb0bb;--ac:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:12px}
+h1{font-size:16px;margin:0 0 4px}.mu{color:var(--mu)}#st{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;background:#3a2a05;color:#f59e0b}#st.ao{background:#064e3b;color:#34d399}#st.fim{background:#4c1010;color:#f87171}
+#pc{position:relative;width:100%;max-width:900px;aspect-ratio:16/10;background:#e8f1f5;border-radius:10px;overflow:hidden;border:2px solid var(--l);margin:8px 0}
+.el{position:absolute;border:2px solid #6b8794;border-radius:6px;background:#fff;color:#123;font-size:max(11px,1.6vw);font-weight:700;display:flex;align-items:center;padding:2px 6px;overflow:hidden;white-space:nowrap}
+.el.btn{justify-content:center;background:#dbeafe}.el.proibido{background:#fde2e2;border-color:#f87171;color:#7f1d1d}.el.feito{background:#c9f5e0;border-color:#10b981}
+#cur{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #e11d48;border-radius:50%;background:#e11d4833}
+#bolha{background:var(--p);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;max-width:900px;min-height:44px}</style></head><body>
+<h1>Viewer · só para assistir</h1><span id="st">aguardando</span> <span class="mu" id="via"></span>
+<div id="pc"></div><div id="bolha" class="mu">–</div>
+<p class="mu" id="aviso">Esta tela só mostra. Não controla nada. Quando a apresentação for encerrada, este link deixa de funcionar e a tela se apaga.</p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="canal.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const ELS=[{id:'campo1',rot:'Campo 1',x:.06,y:.1,w:.55,h:.16},{id:'campo2',rot:'Campo 2',x:.06,y:.32,w:.55,h:.16},{id:'enviar',rot:'Enviar',btn:1,x:.67,y:.1,w:.26,h:.16},{id:'limpar',rot:'Limpar',btn:1,x:.67,y:.32,w:.26,h:.16},{id:'res',rot:'Resultado',x:.06,y:.56,w:.87,h:.14},{id:'senha',rot:'Senha',proibido:1,x:.06,y:.78,w:.55,h:.16}];
+let canal=null,ultimo=0,encerrado=false;
+function desenha(s){const p=$('pc');p.innerHTML='';for(const e of ELS){const d=document.createElement('div');d.className='el'+(e.btn?' btn':'')+(e.proibido?' proibido':'');d.style.cssText=`left:${e.x*100}%;top:${e.y*100}%;width:${e.w*100}%;height:${e.h*100}%`;
+ let t=e.rot;if(e.id==='campo1'||e.id==='campo2')t=(s.pc&&s.pc[e.id])||e.rot;if(e.id==='senha')t='Senha (bloqueado)';
+ if(e.id==='res'){const v=s.pc&&s.pc.enviado;t=v?'enviado · '+v.campos+' campo(s) · '+v.chars+' caracteres':'Resultado';if(v)d.classList.add('feito')}d.textContent=t;p.appendChild(d)}
+ if(s.pc&&s.pc.cur){const c=document.createElement('div');c.id='cur';c.style.left=s.pc.cur.x*100+'%';c.style.top=s.pc.cur.y*100+'%';p.appendChild(c)}
+ $('bolha').textContent=s.bolha!=null?s.bolha:'(conversa não compartilhada)'}
+function fim(){encerrado=true;try{canal&&canal.fechar()}catch(e){}canal=null;$('pc').innerHTML='';$('bolha').textContent='';$('st').textContent='apresentação encerrada';$('st').className='fim';$('via').textContent='';$('aviso').textContent='Este link não funciona mais.';try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function recebe(m){if(encerrado||!m)return;ultimo=Date.now();if(m.t==='fim')return fim();if(m.t==='estado'){$('st').textContent='ao vivo';$('st').className='ao';desenha(m)}}
+(async()=>{const id=(location.hash.match(/s=([a-z0-9]{6,32})/)||[])[1];if(!id){$('st').textContent='sem link de apresentação';$('aviso').textContent='Abra o link completo que o apresentador enviou.';return}
+ canal=await ElxCanal.abrir(id,recebe);$('via').textContent='canal: '+canal.via();canal.enviar({t:'oi'});
+ setInterval(()=>{if(encerrado)return;if(ultimo&&Date.now()-ultimo>45000){$('st').textContent='sem sinal';$('st').className=''}},5000);setInterval(()=>{if(!encerrado&&!ultimo)canal&&canal.enviar({t:'oi'})},4000)})();
+</script></body></html>

@@ -15,19 +15,37 @@ button{font-weight:700;min-height:44px}.pri{background:var(--ac);color:#04222b;b
 canvas{width:100%;height:80px;background:#06100d;border-radius:8px;display:block}
 pre{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:10px;font-size:12px;overflow:auto;max-height:160px;white-space:pre-wrap;word-break:break-all;margin:6px 0}
 ol{margin:6px 0 6px 18px;padding:0}a{color:var(--ac)}.tag{display:inline-block;background:#3a2a05;color:var(--am);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
-#fab{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-#fab button{width:62px;height:62px;border-radius:50%;border:2px solid var(--ac);font-size:24px;padding:0;background:#0f1d24}
-#fab button.on{background:var(--ac)}#fab #fs{border-color:var(--er);color:var(--er)}#fab button.dica{animation:v .6s infinite;border-color:var(--am);box-shadow:0 0 0 4px #f59e0b44}
+body{padding:0!important}#cont{padding:12px 12px 240px}
+#app{min-height:100vh}
+#app.d1,#app.d2{position:fixed;top:0;left:0;width:100vh;height:100vw;min-height:0;overflow:hidden;transform-origin:top left;background:var(--bg);z-index:1}
+#app.d1{transform:rotate(90deg) translateY(-100%)}#app.d2{transform:rotate(-90deg) translateX(-100%)}
+#app.d1 #cont,#app.d2 #cont{height:100%;overflow:auto;padding-bottom:130px}
+#app.d1 .cols,#app.d2 .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:start}
+#rot{display:flex;gap:6px;margin:0 0 8px}#rot button{flex:1;min-height:36px;font-size:12px;padding:6px}#rot button.on{background:var(--ac);color:#04222b}
+@media (orientation:landscape) and (min-width:600px){.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:start}}
+#fab{position:fixed;right:12px;bottom:12px;z-index:2147483000;display:flex;gap:10px;align-items:center}
+#app.d1 #fab,#app.d2 #fab{position:absolute}
+#mais{width:72px;height:72px;border-radius:50%;background:#000;color:#fff;border:2px solid #fff3;font-size:40px;font-weight:300;line-height:1;padding:0;box-shadow:0 4px 14px #000a}
+#mais.dica{animation:v .6s infinite;border-color:var(--am)}#fs{width:52px;height:52px;border-radius:50%;border:2px solid var(--er);color:var(--er);background:#000;font-size:20px;padding:0}
+#chat{position:fixed;right:12px;bottom:96px;width:min(340px,calc(100vw - 24px));height:min(60vh,420px);z-index:2147483000;background:#0b1217;border:1px solid var(--ac);border-radius:14px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 8px 24px #000c}
+#chat.ab{display:flex}#app.d1 #chat,#app.d2 #chat{position:absolute;height:min(70%,360px)}
+#ch-h{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--l)}#ch-h b{flex:1;font-size:13px}#ch-h button{min-height:38px;min-width:38px;padding:4px 8px;font-size:18px;border-radius:10px;background:var(--p)}
+#ch-h button.on{background:var(--ac);color:#04222b}#ch-h button.dica{animation:v .6s infinite;border-color:var(--am)}
+#ch-l{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:85%;padding:6px 9px;border-radius:12px;font-size:13px;word-break:break-word}.m.eu{align-self:flex-end;background:#134e5e}.m.ad{align-self:flex-start;background:#1b2a33}
+#ch-f{display:flex;gap:6px;padding:6px;border-top:1px solid var(--l)}#ch-f input{flex:1;min-width:0;padding:9px}#ch-f button{min-height:40px;padding:6px 12px}
 @keyframes v{0%,100%{box-shadow:0 0 0 2px #f59e0b66}50%{box-shadow:0 0 0 9px #f59e0b33}}
-</style></head><body>
+input[readonly]{width:100%}
+</style></head><body><div id="app" class=""><div id="cont">
+<div id="rot"><button data-r="">em pé</button><button data-r="d1">deitado ↻</button><button data-r="d2">deitado ↺</button></div>
 <h1>Conexão Simbiótica · H&amp;IA&amp;M</h1>
 <small>Humano · IA (Ad-Elayon) · Máquina. PC <b>simulado</b>. Nada sai deste aparelho.</small>
 
-<div id="pc"></div>
+<div class="cols"><div class="a"><div id="pc"></div>
 <div id="bolha">Ad-Elayon: em standby. Defina uma wordwork abaixo, ou me chame no 🎙.</div>
 
 <div class="row"><select id="modo"><option value="solo">SOLO · eu mexo, você só orienta por vibração</option><option value="chamar">CHAMAR · converse comigo</option></select>
-<label class="mu" style="flex:1 1 140px;align-self:center"><input type="checkbox" id="saida" checked style="width:auto"> saída real: vibrar e apitar</label></div>
+<label class="mu" style="flex:1 1 140px;align-self:center"><input type="checkbox" id="saida" checked style="width:auto"> saída real: vibrar e apitar</label></div></div><div class="b">
 
 <div class="card"><b>Wordwork</b> <small>(o que o Ad-Elayon preenche, em comandos)</small><br>
 <small>Uma linha por passo: <code>código texto</code> (ex.: 244 olá). Ou JSON: <code>{"wordwork":"nome","passos":[{"codigo":"244","texto":"olá"}]}</code>. De 1 a 6 passos.</small>
@@ -43,6 +61,12 @@ ol{margin:6px 0 6px 18px;padding:0}a{color:var(--ac)}.tag{display:inline-block;b
 <div class="card"><b>Traço de fluxo</b> <span class="tag">SIMULADO · mostra o fluxo de comandos, não resultado de saúde</span>
 <canvas id="cv" width="600" height="160"></canvas></div>
 
+<div class="card"><b>Apresentação (Viewer)</b> <span class="tag">link fechado · morre ao encerrar</span><br>
+<small>Gera um link novo a cada sessão. Quem abre só assiste. Ao encerrar, o link deixa de funcionar e a tela do Viewer se apaga.</small>
+<label class="mu" style="display:block;margin-top:6px"><input type="checkbox" id="vc" style="width:auto"> mostrar também a conversa no Viewer</label>
+<div class="row"><button id="bAI" class="pri">INICIAR APRESENTAÇÃO</button><button id="bAE">ENCERRAR</button></div>
+<input id="lk" readonly placeholder="o link aparece aqui (inteiro, para copiar)"><div id="apst" class="mu">sem apresentação</div></div>
+
 <details><summary><b>Metadados (tudo que existe deste uso)</b></summary>
 <small>Só tipo do evento, tempo, quantidade e resultado. Sem texto digitado, sem imagem, sem rede.</small>
 <div class="row"><button id="bD">baixar metadados</button></div><pre id="log">–</pre></details>
@@ -51,7 +75,12 @@ ol{margin:6px 0 6px 18px;padding:0}a{color:var(--ac)}.tag{display:inline-block;b
 <p class="mu">Paulo: decide e aprova · Ad-Elayon (Muse): wordworks e standby · Claude: backend, código e testes · Motor: só mouse, teclado e toque por JSON validado · Sensores: só reportam.<br>
 <a href="programar.html">programar</a> · <a href="ciclo.html">ciclo</a> · <a href="motor-demo.html">motor</a> · <a href="campo.html">sensor de campo</a> · <a href="atuacao-teste.html">bolinhas e print</a></p></details>
 
-<div id="fab"><button id="fm" title="chamar o Ad-Elayon">🎙</button><button id="fy" title="aprovar">✔</button><button id="fn" title="recusar">✖</button><button id="fs" title="PARAR">■</button></div>
+</div></div>
+<div id="chat"><div id="ch-h"><b>Ad-Elayon</b><button id="fm" title="chamar o Ad-Elayon">🎙</button><button id="fy" title="aprovar">✔</button><button id="fn" title="recusar">✖</button><button id="cx" title="fechar">×</button></div>
+<div id="ch-l"></div><div id="ch-f"><input id="ci" placeholder="fale ou escreva…" autocomplete="off"><button id="cs" class="pri">→</button></div>
+<div style="padding:0 8px 6px"><button id="cb" style="min-height:30px;font-size:11px;padding:3px 8px;width:100%">baixar conversa completa (fica só neste aparelho)</button></div></div>
+<div id="fab"><button id="fs" title="PARAR">■</button><button id="mais" title="chamar e abrir o chat">+</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="canal.js"></script>
 <script>
 const $=i=>document.getElementById(i),dorme=ms=>new Promise(r=>setTimeout(r,ms));
 const SEGREDO=/(ghp_|github_pat_|sk-[a-z0-9]|eyj[a-z0-9]|akia[a-z0-9]|senha|password|token|chave)/i;
@@ -62,13 +91,13 @@ function codigo(ds){let x0=0,y0=0,w=1,h=1;for(const c of ds){const d=+c;w/=3;h/=
 const codDe=id=>{const e=ELS.find(e=>e.id===id),x=e.x+e.w/2,y=e.y+e.h/2,c=Math.min(26,Math.floor(x*27)),r=Math.min(26,Math.floor(y*27));let s='';for(let l=0;l<3;l++){const p=Math.pow(3,2-l);s+=(Math.floor(r/p)%3*3+Math.floor(c/p)%3+1)}return s};
 function pinta(){const p=$('pc');p.innerHTML='';for(const e of ELS){const d=document.createElement('div');d.className='el'+(e.btn?' btn':'')+(e.proibido?' proibido':'');d.style.cssText=`left:${e.x*100}%;top:${e.y*100}%;width:${e.w*100}%;height:${e.h*100}%`;
  let t=e.rot;if(e.id==='campo1'||e.id==='campo2')t=PC[e.id]||e.rot;if(e.id==='senha')t='Senha (bloqueado)';if(e.id==='res'){t=PC.enviado?'enviado · '+PC.enviado.campos+' campo(s) · '+PC.enviado.chars+' caracteres':'Resultado';if(PC.enviado)d.classList.add('feito')}d.textContent=t;p.appendChild(d)}
- const c=document.createElement('div');c.id='cur';c.style.left=PC.cur.x*100+'%';c.style.top=PC.cur.y*100+'%';p.appendChild(c)}
+ const c=document.createElement('div');c.id='cur';c.style.left=PC.cur.x*100+'%';c.style.top=PC.cur.y*100+'%';p.appendChild(c);emite()}
 const solo=()=>$('modo').value==='solo';
-function diz(t){$('bolha').textContent='Ad-Elayon: '+t;if(!solo()&&!parado&&window.speechSynthesis&&0){}}
+function diz(t){$('bolha').textContent='Ad-Elayon: '+t;chatAdd('ad',t);emite()}
 function log(o){LOG.push({n:LOG.length+1,...o,ms:Date.now()-t0});EV.push(Date.now());$('log').textContent=LOG.map(x=>JSON.stringify(x)).join('\n')}
 /* ---- botões que vibram: orientação do próximo comando ---- */
 const PADRAO={fm:[220],fy:[60],fn:[60,90,60]};
-function cue(id){for(const b of ['fm','fy','fn'])$(b).classList.remove('dica');cueAtual=id||'';if(!id||parado)return;$(id).classList.add('dica');
+function cue(id){for(const b of ['fm','fy','fn','mais'])$(b).classList.remove('dica');cueAtual=id||'';if(!id||parado)return;$(id).classList.add('dica');if(!$('chat').classList.contains('ab'))$('mais').classList.add('dica');
  if($('saida').checked&&navigator.vibrate)try{navigator.vibrate(PADRAO[id])}catch(e){}}
 function toc(freq,ms){if(!$('saida').checked||parado)return;try{aud=aud||new (window.AudioContext||window.webkitAudioContext)();const o=aud.createOscillator(),g=aud.createGain();o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(aud.destination);o.start();o.stop(aud.currentTime+ms/1000)}catch(e){}}
 function vib(p){if($('saida').checked&&navigator.vibrate&&!parado)try{navigator.vibrate(p)}catch(e){}}
@@ -105,12 +134,37 @@ $('fm').onclick=async()=>{if(parado)return;cue('');if(solo()){$('modo').value='c
  if(ouve){ouve=false;$('fm').classList.remove('on');try{rec&&rec.stop()}catch(e){}return diz('mic desligado, volto ao standby.')}
  try{if(navigator.mediaDevices){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}}catch(e){return diz('mic negado.')}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;ouve=true;$('fm').classList.add('on');diz('pode falar a wordwork, ou diga aprova / não.');if(!SR)return;
- rec=new SR();rec.lang='pt-BR';rec.continuous=false;rec.interimResults=false;rec.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.toLowerCase();
-  if(/^(sim|aprova|aprovo|pode)/.test(t))aprovar();else if(/^(nao|não|recusa|descarta)/.test(t))recusar();else{$('ww').value=t;propor()}};
+ rec=new SR();rec.lang='pt-BR';rec.continuous=false;rec.interimResults=false;rec.onresult=e=>entrada(e.results[e.results.length-1][0].transcript);
  rec.onend=()=>{if(ouve&&!parado)try{rec.start()}catch(e){}};try{rec.start()}catch(e){}};
 $('modo').onchange=()=>{diz(solo()?'standby: só oriento por vibração.':'estou aqui, pode chamar.');log({tipo:'modo',resp:solo()?'solo':'chamar'})};
-$('fs').onclick=()=>{parado=!parado;if(parado){ouve=false;$('fm').classList.remove('on');try{rec&&rec.stop()}catch(e){}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}cue('');WW=null;$('bolha').textContent='■ PARADO. Toque ■ de novo para liberar.'}else $('bolha').textContent='Ad-Elayon: liberado.'};
+$('fs').onclick=()=>{parado=!parado;if(parado){ouve=false;$('fm').classList.remove('on');try{rec&&rec.stop()}catch(e){}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}cue('');WW=null;$('bolha').textContent='■ PARADO. Toque ■ de novo para liberar.';encerrarApres()}else $('bolha').textContent='Ad-Elayon: liberado.'};
 $('bD').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'simbiotica',versao:1,metadados:LOG,aviso:'só metadados; sem texto, sem imagem; traço simulado'})],{type:'application/json'}));a.download='simbiotica-'+Date.now()+'.json';a.click()};
-window.ElxSimb={propor,aprovar,recusar,lerHR,estado:()=>({...PC,parado,rodando,cue:cueAtual,hr:hrAtual}),log:()=>LOG,codDe};
+
+/* ---- chat pequeno: mostra as últimas 10 falas de cada lado; tudo é gravado no aparelho ---- */
+let CH=[];try{CH=JSON.parse(localStorage.getItem('elx_chat_full')||'[]')}catch(e){}
+function chatAdd(q,t){CH.push({i:(CH.length?CH[CH.length-1].i+1:1),q,t:String(t).slice(0,600),ts:Date.now()});if(CH.length>2000)CH=CH.slice(-2000);try{localStorage.setItem('elx_chat_full',JSON.stringify(CH))}catch(e){}desenhaChat()}
+function desenhaChat(){const l=$('ch-l');if(!l)return;const eu=CH.filter(m=>m.q==='eu').slice(-10),ad=CH.filter(m=>m.q==='ad').slice(-10),todos=[...eu,...ad].sort((a,b)=>a.i-b.i);
+ l.innerHTML='';todos.forEach(m=>{const d=document.createElement('div');d.className='m '+m.q;d.textContent=m.t;l.appendChild(d)});l.scrollTop=l.scrollHeight}
+function entrada(t){t=String(t||'').trim();if(!t)return;chatAdd('eu',t);const n=t.toLowerCase();
+ if(/^(sim|aprova|aprovo|pode)\b/.test(n))return aprovar();if(/^(nao|não|recusa|descarta)\b/.test(n))return recusar();
+ if(/^\d{3}\s+\S/.test(t)||t[0]==='{'){$('ww').value=t;return propor()}
+ diz('não entendi. Escreva "código texto" (ex.: 244 olá), ou diga aprova / não.')}
+function abreChat(v){const c=$('chat');c.classList.toggle('ab',v);if(v){desenhaChat();setTimeout(()=>$('ci').focus&&0,0);if(cueAtual)cue(cueAtual)}}
+$('mais').onclick=()=>{if(parado)return;const ab=$('chat').classList.contains('ab');abreChat(!ab);if(!ab&&cueAtual==='fm')cue('')};
+$('cx').onclick=()=>abreChat(false);$('cs').onclick=()=>{const v=$('ci').value;$('ci').value='';entrada(v)};$('ci').onkeydown=e=>{if(e.key==='Enter')$('cs').click()};
+$('cb').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'conversa_completa',versao:1,mensagens:CH,aviso:'contém suas falas; você decide para quem enviar'})],{type:'application/json'}));a.download='conversa-'+Date.now()+'.json';a.click()};
+/* ---- tela em pé ou deitada ---- */
+function girar(m){$('app').className=m;document.querySelectorAll('#rot button').forEach(b=>b.classList.toggle('on',b.dataset.r===m));try{localStorage.setItem('elx_rot',m)}catch(e){}}
+document.querySelectorAll('#rot button').forEach(b=>b.onclick=()=>girar(b.dataset.r));
+try{girar(localStorage.getItem('elx_rot')||'')}catch(e){girar('')}
+/* ---- apresentação: link novo por sessão, só transmite, morre ao encerrar ---- */
+let SES=null;
+function emite(force){if(!SES)return;const n=Date.now();if(!force&&n-SES.t<120)return;SES.t=n;SES.canal.enviar({t:'estado',pc:{campo1:PC.campo1,campo2:PC.campo2,cur:PC.cur,enviado:PC.enviado},bolha:$('vc').checked?$('bolha').textContent:null})}
+async function iniciarApres(){if(SES||parado)return;const id=ElxCanal.novoId();$('apst').textContent='abrindo canal…';
+ const canal=await ElxCanal.abrir(id,m=>{if(m&&m.t==='oi')emite(true)});SES={id,canal,t:0};
+ const base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');$('lk').value=base+'viewer.html#s='+id;$('apst').textContent='no ar · canal: '+canal.via()+' · link novo desta sessão';log({tipo:'apresentacao',resp:'iniciada'});emite(true)}
+function encerrarApres(){if(!SES)return;try{SES.canal.enviar({t:'fim'})}catch(e){}setTimeout(()=>{},0);SES.canal.fechar();SES=null;$('lk').value='';$('apst').textContent='encerrada: o link não funciona mais';log({tipo:'apresentacao',resp:'encerrada'})}
+$('bAI').onclick=iniciarApres;$('bAE').onclick=encerrarApres;addEventListener('pagehide',()=>{if(SES){try{SES.canal.enviar({t:'fim'})}catch(e){}}});
+window.ElxSimb={propor,aprovar,recusar,lerHR,entrada,girar,iniciarApres,encerrarApres,chat:()=>CH,estado:()=>({...PC,parado,rodando,cue:cueAtual,hr:hrAtual}),log:()=>LOG,codDe};
 pinta();requestAnimationFrame(traco);
 </script></body></html>
