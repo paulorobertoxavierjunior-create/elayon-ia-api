@@ -1,114 +1,105 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tela de teste · atuação</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tela de execução · teste</title>
 <style>
-body{margin:0;font:16px system-ui;background:#0f1b22;color:#e8f1f4}
-header{padding:10px 14px;border-bottom:1px solid #243842}header small{display:block;color:#8fa7b1}
-#ind{margin:10px 14px;padding:8px 10px;border-radius:8px;background:#16262f;border-left:4px solid #22c55e;font-size:14px}
+:root{--bg:#0f1b22;--c:#16262f;--t:#e8f1f4;--m:#8fa7b1;--a:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui}
+header{padding:10px 14px;border-bottom:1px solid #243842}header small{display:block;color:var(--m)}
+#ind{margin:10px 14px;padding:8px 10px;border-radius:8px;background:var(--c);border-left:4px solid #22c55e;font-size:14px}
 #ind.at{border-color:#f59e0b}
-#tela{position:relative;margin:0 14px;height:240px;background:#fff;border-radius:10px;overflow:hidden;background-image:linear-gradient(#e5edf0 1px,transparent 1px),linear-gradient(90deg,#e5edf0 1px,transparent 1px);}
-.q{position:absolute;width:33.333%;height:33.333%;border:1px solid #c9d8de;box-sizing:border-box;color:#9bb;font-size:12px;padding:2px 4px}
-#cur{position:absolute;width:16px;height:16px;border-radius:50%;background:#0e7490;border:2px solid #fff;transform:translate(-50%,-50%);left:50%;top:50%;transition:left .25s,top .25s}
-.alvo{position:absolute;width:64px;height:34px;border-radius:8px;background:#22d3ee;color:#042;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
-.alvo.ok{background:#86efac}
-#campo{position:absolute;left:8%;bottom:8%;width:60%;height:30px;border:1px solid #9bb;border-radius:6px;color:#123;padding:4px 8px;box-sizing:border-box;font-size:14px;background:#fff}
+#tela{position:relative;margin:0 14px;height:260px;background:#fff;border-radius:10px;overflow:hidden;touch-action:manipulation}
+.q{position:absolute;width:33.333%;height:33.333%;border:1px solid #c9d8de;box-sizing:border-box;color:#b4c6cc;font-size:12px;padding:2px 4px}
+#cur{position:absolute;width:18px;height:18px;border-radius:50%;background:#0e7490;border:2px solid #fff;transform:translate(-50%,-50%);left:50%;top:50%;transition:left .25s,top .25s;z-index:3}
+.pt{position:absolute;width:26px;height:26px;border-radius:50%;background:#f59e0b;border:3px solid #fff;transform:translate(-50%,-50%);z-index:2;color:#000;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pt i{position:absolute;top:28px;font-style:normal;background:#10303a;color:#fff;border-radius:6px;padding:1px 5px;font-size:11px;white-space:nowrap}
 .box{margin:10px 14px;display:flex;gap:8px;flex-wrap:wrap}
-input{flex:1;min-width:0;background:#16262f;border:1px solid #2c4651;color:#e8f1f4;border-radius:10px;padding:12px;font-size:16px}
+input{flex:1;min-width:0;background:var(--c);border:1px solid #2c4651;color:var(--t);border-radius:10px;padding:12px;font-size:16px}
 button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px}
-.p{background:#22d3ee;color:#042}.g{background:#16262f;color:#e8f1f4;border:1px solid #2c4651}.v{background:#22c55e;color:#042}.r{background:#ef4444;color:#fff;width:100%}
-#lei{margin:0 14px;min-height:40px;color:#fbbf24}
-pre{margin:10px 14px;font-size:12px;color:#8fa7b1;white-space:pre-wrap;max-height:120px;overflow:auto}
+.p{background:var(--a);color:#042}.g{background:var(--c);color:var(--t);border:1px solid #2c4651}.r{background:#ef4444;color:#fff;width:100%}
+.f{flex:1}
+#voz,#lei{margin:0 14px 6px;min-height:20px;font-size:14px}#voz{color:var(--m)}#lei{color:#fbbf24}
+pre{margin:10px 14px;font-size:12px;color:var(--m);white-space:pre-wrap;max-height:130px;overflow:auto}
 </style></head><body>
-<header><b>Tela de teste · atuação</b><small>Só esta tela. Não controla o PC nem outro aparelho. Uma ação por vez, com o seu ok.</small></header>
-<div id="ind">● parado · aguardando comando</div>
-<div id="tela"><div class="alvo" id="a1" style="left:12%;top:14%">ALVO 1</div><div class="alvo" id="a2" style="left:62%;top:42%">ALVO 2</div><div id="campo"></div><div id="cur"></div></div>
-<div class="box"><button class="g" id="cal" type="button">1 · CALIBRAR AMBIENTE</button><button class="g" id="lib" type="button">3 · LIBERAR EXECUÇÃO (0/3)</button><button class="p" id="fal" type="button" disabled>4 · FALAR</button></div>
-<div class="box"><input id="sete" inputmode="numeric" maxlength="1" placeholder="2 · digite 7" style="max-width:130px"><button class="g" id="cfg" type="button">CONFIRMAR CONFIGURAÇÃO</button></div>
-<div id="voz" style="margin:0 14px;color:#8fa7b1;font-size:14px;min-height:20px"></div>
-<div class="box"><input id="cmd" placeholder='555 · 321 · cima 10 · baixo 30 · esquerda 5 · clicar · digitar olá' autocomplete="off"><button class="p" id="env">Ler</button><button class="g" id="mic" type="button">🎤</button></div>
-<div id="lei" aria-live="polite"></div>
-<div class="box"><button class="v" id="ok" hidden>OK, executar</button><button class="g" id="nao" hidden>Cancelar</button><button class="r" id="stop">PARAR</button></div>
+<header><b>Tela de execução · teste</b><small>Simulação isolada: só mexe nesta tela. Calibra, fala, faz. Só movimento e clique em pontos de teste.</small></header>
+<div id="ind">● parado</div>
+<div id="tela"><div id="cur"></div></div>
+<div class="box"><button class="g f" id="cal" type="button">1 · CALIBRAR AMBIENTE</button><button class="p f" id="fal" type="button" disabled>2 · FALAR</button></div>
+<div class="box"><button class="g f" id="acu" type="button">CALIBRAR ACURÁCIA (3 pontos)</button><button class="g f" id="fim" type="button" disabled>TERMINAR</button></div>
+<div id="voz"></div><div id="lei"></div>
+<div class="box"><input id="cmd" placeholder="ou escreva: 555 · 321 · esquerda 30 · cima 10 · clica" autocomplete="off"><button class="p" id="env">Enviar</button></div>
+<div class="box"><button class="r" id="stop">PARAR</button></div>
+<div class="box"><button class="g f" id="baixa">Baixar registro (JSON)</button></div>
 <pre id="log"></pre>
 <script>
-/* Ações permitidas (lista curta). Coordenadas em % da tela de teste. Nada sai deste aparelho. */
-/* Mesmo sistema do Vibes8: x e y de 0 a 1 (vírgula decimal), grade 3x3, quadrantes 1 a 9 em linhas (1 canto superior esquerdo, 5 centro, 9 canto inferior direito). */
+/* Sem confirmações: a voz executa direto. Segurança que fica: tela isolada, só movimento e clique em pontos de teste, PARAR, registro. */
+const $=i=>document.getElementById(i);const T=$('tela');
+for(let q=1;q<=9;q++){const d=document.createElement('div');d.className='q';d.textContent=q;d.style.left=((q-1)%3*33.333)+'%';d.style.top=(Math.floor((q-1)/3)*33.333)+'%';T.prepend(d)}
+let pos={x:.5,y:.5},base=null,parado=false,FIFO=[],pts=[],acu=null;
 const f2=n=>n.toFixed(3).replace('.',',');
-/* Código de quadrantes em níveis: cada dígito (1 a 9) entra no quadrante dentro do anterior. 555 = meio do meio do meio; 321 = quadrante 3, sub 2, sub 1. */
-function codigo(ds){let x0=0,y0=0,w=1,h=1;for(const c of ds){const d=+c;w/=3;h/=3;x0+=((d-1)%3)*w;y0+=Math.floor((d-1)/3)*h}return{x:x0+w/2,y:y0+h/2}}
 const quad=(x,y)=>Math.min(2,Math.floor(y*3))*3+Math.min(2,Math.floor(x*3))+1;
-const num=v=>parseFloat(v.replace(',','.'));
-const PERMITIDAS=['mover']; /* escopo de hoje: só movimento. clicar e digitar ficam desligados até o Paulo liberar. */
-const $=i=>document.getElementById(i);
-for(let q=1;q<=9;q++){const d=document.createElement('div');d.className='q';d.textContent=q;d.style.left=((q-1)%3*33.333)+'%';d.style.top=(Math.floor((q-1)/3)*33.333)+'%';$('tela').prepend(d)}
-let cfgOk=false,liberada=false,nconf=0,base=null,pend=null,pos={x:0.5,y:0.5},log=[],parado=false;
-function interpretar(t){
+/* Código de 3 níveis (grade 27): cada dígito refina o quadrante anterior. */
+function codigo(ds){let x0=0,y0=0,w=1,h=1;for(const c of ds){const d=+c;w/=3;h/=3;x0+=((d-1)%3)*w;y0+=Math.floor((d-1)/3)*h}return{x:x0+w/2,y:y0+h/2}}
+function cod3(x,y){const c=Math.min(26,Math.floor(x*27)),r=Math.min(26,Math.floor(y*27));let s='';for(let l=0;l<3;l++){const p=Math.pow(3,2-l);s+=(Math.floor(r/p)%3*3+Math.floor(c/p)%3+1)}return s}
+const reg=(estado,txt)=>{FIFO.push({t:new Date().toISOString(),estado,txt});if(FIFO.length>200)FIFO.shift();$('log').textContent=FIFO.slice(-8).map(l=>l.t.slice(11,19)+' '+l.estado+' '+(l.txt||'')).join('\n')};
+const ind=(s,at)=>{$('ind').textContent='● '+s+' · x '+f2(pos.x)+' · y '+f2(pos.y)+' · código '+cod3(pos.x,pos.y)+' · quadrante '+quad(pos.x,pos.y);$('ind').className=at?'at':''};
+const mover=(x,y)=>{pos={x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y))};$('cur').style.left=(pos.x*100)+'%';$('cur').style.top=(pos.y*100)+'%'};
+/* ---- interpretar e executar direto ---- */
+function executar(t){if(parado){$('lei').textContent='PARADO. Toque em PARAR para retomar.';return}
  t=t.trim().toLowerCase();let m;
- if(m=t.match(/^(?:mover(?: para)? )?(?:quadrante )?([1-9]{1,6})$/)||t.match(/^(?:mover(?: para)? )?quadrante ([1-9](?:\s*sub\s*[1-9]){0,5})$/)){const ds=m[1].replace(/[^1-9]/g,'');const c=codigo(ds);return{acao:'mover',x:c.x,y:c.y,txt:`mover o cursor para o quadrante ${ds.split('').join(' sub ')} (x ${f2(c.x)} · y ${f2(c.y)})`}}
- if(m=t.match(/^(cima|baixo|esquerda|direita)\s+(\d{1,3})$/)){const n=+m[2];if(n>100)return{erro:'ajuste de 1 a 100 (% da tela)'};const dx=m[1]==='esquerda'?-n/100:m[1]==='direita'?n/100:0,dy=m[1]==='cima'?-n/100:m[1]==='baixo'?n/100:0;const x=Math.min(1,Math.max(0,pos.x+dx)),y=Math.min(1,Math.max(0,pos.y+dy));return{acao:'mover',x,y,txt:`ajustar ${m[1]} ${n}% (x ${f2(x)} · y ${f2(y)} · quadrante ${quad(x,y)})`}}
- if(m=t.match(/^mover(?: para)?\s+(\d(?:[.,]\d{1,3})?)\s+(\d(?:[.,]\d{1,3})?)$/)){const x=num(m[1]),y=num(m[2]);if(x>1||y>1)return{erro:'coordenada de 0 a 1 (ex.: 0,35 0,60)'};return{acao:'mover',x,y,txt:`mover o cursor para x ${f2(x)} · y ${f2(y)} (quadrante ${quad(x,y)})`}}
- if(/^clicar$/.test(t))return{acao:'clicar',txt:`clicar na posição atual (x ${f2(pos.x)} · y ${f2(pos.y)} · quadrante ${quad(pos.x,pos.y)})`};
- if(m=t.match(/^digitar\s+(.{1,40})$/))return{acao:'digitar',texto:m[1],txt:`digitar "${m[1]}" no campo de teste`};
- return{erro:'não entendi; use: código (ex.: 555, 321) · cima/baixo/esquerda/direita N · mover X Y (0 a 1) · clicar · digitar TEXTO'}}
-const reg=(o)=>{log.push({n:log.length+1,t:new Date().toISOString(),...o});$('log').textContent=log.map(l=>`${String(l.n).padStart(3,'0')} ${l.t.slice(11,19)} ${l.estado} ${l.txt||''}`).join('\n')};
-const ind=(s,at)=>{$('ind').textContent='● '+s+' · x '+f2(pos.x)+' · y '+f2(pos.y)+' · quadrante '+quad(pos.x,pos.y);$('ind').className=at?'at':''};
-function ler(){if(parado)return;const r=interpretar($('cmd').value);
- if(r.erro){$('lei').textContent='⚠ '+r.erro;pend=null;$('ok').hidden=$('nao').hidden=true;reg({estado:'recusado',txt:r.erro});return}
- if(!PERMITIDAS.includes(r.acao)){$('lei').textContent='Fora do escopo de hoje (só movimento): '+r.acao;reg({estado:'recusado',txt:'fora do escopo: '+r.acao});return}
- if(!liberada){$('lei').textContent='Execução bloqueada. Toque em 3 · LIBERAR EXECUÇÃO (depois de calibrar e digitar 7).';reg({estado:'bloqueado',txt:r.txt});return}
- pend=r;$('lei').textContent='Entendi: '+r.txt+'. Executo?';$('ok').hidden=$('nao').hidden=false;ind('aguardando o seu ok',true);reg({estado:'lido',txt:r.txt})}
-function exec(){if(!pend||parado)return;const r=pend;pend=null;$('ok').hidden=$('nao').hidden=true;ind('executando: '+r.acao,true);
- if(r.acao==='mover'){pos={x:r.x,y:r.y};$('cur').style.left=(r.x*100)+'%';$('cur').style.top=(r.y*100)+'%'}
- if(r.acao==='clicar'){const c=$('cur').getBoundingClientRect();document.querySelectorAll('.alvo').forEach(a=>{const b=a.getBoundingClientRect();if(c.left+8>=b.left&&c.left+8<=b.right&&c.top+8>=b.top&&c.top+8<=b.bottom)a.classList.add('ok')})}
- if(r.acao==='digitar')$('campo').textContent=r.texto;
- reg({estado:'feito',txt:r.txt});$('lei').textContent='Feito: '+r.txt;$('cmd').value='';setTimeout(()=>ind('parado · aguardando comando',false),400)}
-$('env').onclick=ler;$('cmd').onkeydown=e=>{if(e.key==='Enter')ler()};$('ok').onclick=exec;
-$('nao').onclick=()=>{pend=null;$('ok').hidden=$('nao').hidden=true;$('lei').textContent='Cancelado.';ind('parado · aguardando comando',false);reg({estado:'cancelado'})};
-$('stop').onclick=()=>{parado=!parado;if(parado){liberada=false;nconf=0;cfgOk=false;$('sete').value='';$('cfg').textContent='CONFIRMAR CONFIGURAÇÃO';$('lib').textContent='3 · LIBERAR EXECUÇÃO (0/3)'}else{$('voz').textContent='Retomado. Calibre se precisar, digite 7 e libere de novo.'};pend=null;$('ok').hidden=$('nao').hidden=true;$('stop').textContent=parado?'RETOMAR':'PARAR';ind(parado?'PARADO pelo botão':'parado · aguardando comando',parado);reg({estado:parado?'parada':'retomada'})};
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-$('mic').hidden=true;
-/* ---- VOZ: calibra o ambiente, escuta, alinha à palavra mais parecida, só envia ao desligar o mic ---- */
+ if(m=t.match(/^(?:mouse |ir |vai )?([1-9]{3})$/)){const c=codigo(m[1]);mover(c.x,c.y);$('lei').textContent='Fui para '+m[1];reg('mover',m[1]);ind('feito');return}
+ if(m=t.match(/^(cima|baixo|esquerda|direita)\s+(\d{1,4})$/)){const n=+m[2],W=T.clientWidth,H=T.clientHeight;mover(pos.x+(m[1]==='esquerda'?-n/W:m[1]==='direita'?n/W:0),pos.y+(m[1]==='cima'?-n/H:m[1]==='baixo'?n/H:0));$('lei').textContent='Ajustei '+m[1]+' '+n+' px';reg('ajuste',m[1]+' '+n+' px');ind('feito');return}
+ if(/^(clica|clique)$/.test(t)){clicar();return}
+ $('lei').textContent='Não entendi: "'+t+'" (use código de 3 dígitos, cima/baixo/esquerda/direita N, clica)';reg('recusado',t)}
+/* ---- acurácia: 3 pontos que somem ao tocar ---- */
+function iniciaAcu(){fimAcu(true);acu={hits:0,miss:0,erros:[]};const usados=new Set();
+ while(pts.length<3){const x=Math.floor(Math.random()*27),y=Math.floor(Math.random()*27),k=x+','+y;if(usados.has(k))continue;usados.add(k);
+  const px=(x+.5)/27,py=(y+.5)/27,d=document.createElement('div');d.className='pt';d.style.left=(px*100)+'%';d.style.top=(py*100)+'%';d.innerHTML=(pts.length+1)+'<i>'+cod3(px,py)+'</i>';T.append(d);pts.push({x:px,y:py,el:d,cod:cod3(px,py)})}
+ $('fim').disabled=false;$('lei').textContent='Leve o cursor a cada ponto pelo código dele e diga "clica".';reg('acuracia','início: '+pts.map(p=>p.cod).join(' '))}
+function clicar(){if(!pts.length){$('lei').textContent='Clique em '+cod3(pos.x,pos.y)+' (sem pontos de teste ativos)';reg('clique',cod3(pos.x,pos.y));return}
+ const W=T.clientWidth,H=T.clientHeight;let bi=-1,bd=1e9;pts.forEach((p,i)=>{const d=Math.hypot((p.x-pos.x)*W,(p.y-pos.y)*H);if(d<bd){bd=d;bi=i}});
+ const lim=Math.min(W,H)/27*1.2; /* tolerância: cerca de uma célula da grade 27 */
+ if(bd<=lim){pts[bi].el.remove();const pc=pts.splice(bi,1)[0];acu.hits++;acu.erros.push(bd);reg('acerto',pc.cod+' · erro '+bd.toFixed(1)+' px');$('lei').textContent='Acertou '+pc.cod+' (erro '+bd.toFixed(1)+' px). Faltam '+pts.length+'.'}
+ else{acu.miss++;reg('erro','clique a '+bd.toFixed(0)+' px do ponto mais perto');$('lei').textContent='Errou: ficou a '+bd.toFixed(0)+' px do ponto mais perto.'}
+ if(!pts.length)fimAcu(false)}
+function fimAcu(silencio){pts.forEach(p=>p.el.remove());const faltam=pts.length;pts=[];$('fim').disabled=true;if(!acu)return;
+ if(!silencio){const e=acu.erros,med=e.length?e.reduce((a,b)=>a+b,0)/e.length:0;const r='Acurácia: '+acu.hits+' acertos, '+acu.miss+' erros, erro médio '+med.toFixed(1)+' px'+(faltam?' (terminou com '+faltam+' pontos sem tocar)':'')+'. Toque em CALIBRAR ACURÁCIA para recomeçar.';$('lei').textContent=r;reg('acuracia','fim · '+r)}acu=null}
+/* ---- voz: calibra o ambiente, escuta, alinha à palavra mais parecida, executa ao fim da fala ---- */
 const sem=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
-const VOC=['cima','baixo','esquerda','direita','quadrante','mover','parar','sub'];
+const VOC=['cima','baixo','esquerda','direita','mouse','clica','clique','parar'];
 const NUM={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100};
-function maisParecida(w,lista){let best=null,bd=9;for(const c of lista){const d=lev(w,c);if(d<bd){bd=d;best=c}}return best&&bd<=Math.max(1,Math.floor(best.length*0.4))?best:null}
-function alinhar(texto){ /* devolve {cmd, notas} ou {erro} */
- const toks=sem(texto).split(' ').filter(Boolean);if(!toks.length)return{erro:'não ouvi nada'};
- const notas=[];const out=[];
- for(const w of toks){ if(w==='e')continue; if(/^\d+$/.test(w)){out.push({n:w});continue}
-  const cn=maisParecida(w,Object.keys(NUM));const cv=maisParecida(w,VOC);
+const mp=(w,l)=>{let b=null,bd=9;for(const c of l){const d=lev(w,c);if(d<bd){bd=d;b=c}}return b&&bd<=Math.max(1,Math.floor(b.length*.4))?b:null};
+function alinhar(texto){const toks=sem(texto).split(' ').filter(Boolean);if(!toks.length)return{erro:'não ouvi nada'};const out=[],notas=[];
+ for(const w of toks){if(w==='e')continue;if(/^\d+$/.test(w)){out.push({n:w});continue}
+  const cn=mp(w,Object.keys(NUM)),cv=mp(w,VOC);
   if(NUM[w]!==undefined||(cn&&!cv)){const k=NUM[w]!==undefined?w:cn;if(k!==w)notas.push(w+'→'+k);out.push({n:String(NUM[k])});continue}
   if(cv){if(cv!==w)notas.push(w+'→'+cv);out.push({v:cv});continue}
   return{erro:'palavra desconhecida: "'+w+'"'}}
- // junta dezenas e unidades faladas ("vinte e cinco" → 25) quando vierem em sequência após direção
- let cmd='';const dir=out.find(o=>o.v&&['cima','baixo','esquerda','direita'].includes(o.v));
  if(out.some(o=>o.v==='parar'))return{cmd:'parar',notas};
- if(dir){let ns=out.filter(o=>o.n!==undefined).map(o=>+o.n);const v=ns.reduce((a,b)=>a+b,0);if(!ns.length)return{erro:'faltou o valor do ajuste'};return{cmd:dir.v+' '+v,notas}}
+ if(out.some(o=>o.v==='clica'||o.v==='clique'))return{cmd:'clica',notas};
+ const dir=out.find(o=>o.v&&['cima','baixo','esquerda','direita'].includes(o.v)),ns=out.filter(o=>o.n!==undefined).map(o=>+o.n);
+ if(dir){if(!ns.length)return{erro:'faltou o valor do ajuste (px)'};return{cmd:dir.v+' '+ns.reduce((a,b)=>a+b,0),notas}}
  const ds=out.filter(o=>o.n!==undefined).map(o=>o.n).join('');
- if(ds&&/^[1-9]{1,6}$/.test(ds))return{cmd:ds,notas};
- return{erro:'não achei comando conhecido (código de quadrante, cima/baixo/esquerda/direita N)'}}
-// calibração do ambiente
-$('cal').onclick=async()=>{try{$('voz').textContent='Calibrando o ambiente… fique em silêncio por 3 s.';const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize),v=[];
+ if(/^[1-9]{3}$/.test(ds))return{cmd:ds,notas};
+ if(ds)return{erro:'o código tem 3 dígitos (1 a 9); ouvi "'+ds+'"'};
+ return{erro:'não achei comando conhecido'}}
+window.__alinhar=alinhar;window.__estado=()=>({pos,pts:pts.length,acu});window.__executar=executar;
+$('cal').onclick=async()=>{try{$('voz').textContent='Calibrando o ambiente… fique em silêncio por 3 s.';const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize),v=[];
  const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;v.push(20*Math.log10(Math.sqrt(q/buf.length)+1e-9))},100);
  await new Promise(r=>setTimeout(r,3000));clearInterval(iv);st.getTracks().forEach(t=>t.stop());ac.close();v.sort((a,b)=>a-b);base=v[Math.floor(v.length/2)];
- $('voz').textContent='Ambiente calibrado: piso '+base.toFixed(1)+' dB. Agora libere a execução e fale.';reg({estado:'calibrado',txt:'piso '+base.toFixed(1)+' dB'});$('fal').disabled=false;resumo()}catch(e){$('voz').textContent='Sem acesso ao microfone: '+e.message;reg({estado:'erro',txt:'microfone'})}};
-// resumo da configuração + confirmação digitando 7
-function resumo(){$('voz').textContent='Configuração: calibração '+(base===null?'NÃO feita':'feita (piso '+base.toFixed(1)+' dB)')+' · escopo: só movimento · este aparelho executa · sensor de campo em outro aparelho · nada sai desta tela. Digite 7 para confirmar.'}
-$('cfg').onclick=()=>{if(parado)return;if(base===null){$('voz').textContent='Calibre o ambiente antes (botão 1).';return}resumo();if($('sete').value.trim()!=='7'){$('voz').textContent+=' (falta digitar 7)';return}cfgOk=true;$('voz').textContent='Configuração confirmada com o 7. Agora libere a execução (botão 3, três confirmações).';reg({estado:'config',txt:'confirmada com 7; piso '+base.toFixed(1)+' dB'});$('cfg').textContent='CONFIGURAÇÃO CONFIRMADA ✓'};
-// 3 confirmações para liberar
-const PERG=['1 de 3: liberar execução de MOVIMENTO só nesta tela de teste?','2 de 3: confirma de novo? Nada sai desta tela.','3 de 3: última confirmação. Você pode parar a qualquer momento.'];
-$('lib').onclick=()=>{if(parado)return;if(liberada){return}if(!cfgOk){$('voz').textContent='Primeiro confirme a configuração: calibre (1) e digite 7 (2).';return}if(nconf<3){$('voz').textContent='Confirmação '+PERG[nconf];nconf++;$('lib').textContent='3 · LIBERAR EXECUÇÃO ('+nconf+'/3)';reg({estado:'confirmacao',txt:nconf+' de 3'})}
- if(nconf===3){const b=$('lib');b.textContent='3 · EXECUÇÃO LIBERADA ✓';liberada=true;ind('execução liberada (só movimento)',true);reg({estado:'liberada',txt:'3 confirmações'})}};
-// escuta: só envia ao desligar o mic
-let rec=null,ouvindo='';
-$('fal').onclick=()=>{if(!SR){$('voz').textContent='Este navegador não tem reconhecimento de voz; digite o comando.';return}
+ $('voz').textContent='Ambiente calibrado: piso '+base.toFixed(1)+' dB. Toque em FALAR e diga o comando.';reg('calibrado','piso '+base.toFixed(1)+' dB');$('fal').disabled=false}catch(e){$('voz').textContent='Sem acesso ao microfone: '+e.message;reg('erro','microfone')}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,ouvindo='';
+$('fal').onclick=()=>{if(!SR){$('voz').textContent='Este navegador não tem reconhecimento de voz; escreva o comando.';return}
  if(rec){rec.stop();return}
- rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;ouvindo='';
+ rec=new SR();rec.lang='pt-BR';rec.continuous=false;rec.interimResults=false;ouvindo='';
  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)ouvindo+=e.results[i][0].transcript+' '};
- rec.onend=()=>{rec=null;$('fal').textContent='4 · FALAR';enviarVoz(ouvindo)};
- try{rec.start();$('fal').textContent='4 · PARAR DE FALAR (envia ao desligar)';$('voz').textContent='Ouvindo… toque de novo para desligar o mic e enviar.'}catch(e){rec=null}};
-function enviarVoz(t){const a=alinhar(t);reg({estado:'voz',txt:'"'+t.trim()+'"'});
+ rec.onend=()=>{rec=null;$('fal').textContent='2 · FALAR';enviarVoz(ouvindo)};
+ try{rec.start();$('fal').textContent='■ OUVINDO (toque para encerrar)';$('voz').textContent='Ouvindo… fale o comando.'}catch(e){rec=null}};
+function enviarVoz(t){const a=alinhar(t);reg('voz','"'+t.trim()+'"');
  if(a.erro){$('voz').textContent='Ouvi "'+t.trim()+'": '+a.erro;return}
- if(a.cmd==='parar'){$('stop').click();return}
- $('voz').textContent='Ouvi "'+t.trim()+'"'+(a.notas.length?' (alinhei: '+a.notas.join(', ')+')':'')+' → comando: '+a.cmd;$('cmd').value=a.cmd;ler()}
-window.__alinhar=alinhar;
-
+ $('voz').textContent='Ouvi "'+t.trim()+'"'+(a.notas.length?' (alinhei: '+a.notas.join(', ')+')':'')+' → '+a.cmd;
+ if(a.cmd==='parar'){$('stop').click();return}executar(a.cmd)}
+$('env').onclick=()=>{const v=$('cmd').value;$('cmd').value='';if(v.trim())executar(v)};$('cmd').onkeydown=e=>{if(e.key==='Enter')$('env').onclick()};
+$('acu').onclick=()=>{if(parado)return;iniciaAcu()};$('fim').onclick=()=>fimAcu(false);
+$('stop').onclick=()=>{parado=!parado;$('stop').textContent=parado?'RETOMAR':'PARAR';ind(parado?'PARADO':'parado',parado);reg(parado?'parada':'retomada')};
+$('baixa').onclick=()=>{const b=new Blob([JSON.stringify({registro:FIFO},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='registro-execucao.json';a.click()};
+ind('parado');
 </script></body></html>
