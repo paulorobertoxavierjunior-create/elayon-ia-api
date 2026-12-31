@@ -1,0 +1,146 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciclo · ver, analisar, executar, conferir</title>
+<style>
+:root{--bg:#0b141a;--p:#0f1d24;--l:#1f3340;--tx:#e6f6fa;--mu:#8fb0bb;--ac:#22d3ee;--ok:#34d399;--er:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:12px 12px 90px}
+h1{font-size:17px;margin:0 0 2px}small,.mu{color:var(--mu)}button,input,select{font:inherit;color:var(--tx);background:var(--p);border:1px solid var(--l);border-radius:10px;padding:11px 12px}
+button{font-weight:700;min-height:44px}button.pri{background:var(--ac);color:#04222b;border-color:var(--ac)}button.er{border-color:var(--er);color:var(--er)}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.row>*{flex:1 1 130px}
+#pc{position:relative;width:100%;aspect-ratio:16/10;background:#e8f1f5;border-radius:10px;overflow:hidden;border:2px solid var(--l);touch-action:none}
+.el{position:absolute;border:2px solid #6b8794;border-radius:6px;background:#fff;color:#123;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:2px}
+.el.proibido{background:#fde2e2;border-color:#f87171;color:#7f1d1d}.el.feito{background:#c9f5e0;border-color:#10b981}.el.foco{outline:3px solid var(--ac)}
+#cur{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #e11d48;border-radius:50%;pointer-events:none;background:#e11d4833}
+pre{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:10px;font-size:12px;overflow:auto;max-height:200px;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}.b.ok{background:#064e3b;color:var(--ok)}.b.no{background:#4c1010;color:var(--er)}
+label{display:block;color:var(--mu);font-size:13px;margin-top:8px}
+</style></head><body>
+<h1>Ciclo · ver, analisar, executar, conferir</h1>
+<small>PC <b>simulado</b> dentro da plataforma. Nada toca em computador real. A IA aqui é um planejador de teste: o de verdade entra no mesmo lugar.</small>
+
+<div id="pc" aria-label="print do PC simulado"></div>
+<div class="mu" id="est" style="margin:6px 0">estado: –</div>
+
+<label for="int">Intenção (texto fica só neste aparelho)</label>
+<input id="int" style="width:100%" value="clicar em Salvar" autocomplete="off">
+<small>Exemplos: clicar em Salvar · digitar ola no Campo · arrastar Arquivo para Pasta · atalho ctrl+s · clicar em Senha (será recusado)</small>
+
+<label for="rel">Relatórios que a IA recebe antes de executar</label>
+<select id="rel" style="width:100%"><option value="ex">exemplo numérico (sensor ok)</option><option value="repo">último do sensor de campo (repositório)</option><option value="nenhum">nenhum relatório</option><option value="parar">status = parar</option></select>
+<label><input type="checkbox" id="des" style="width:auto"> simular desvio do mouse (o ciclo precisa corrigir pelo print novo)</label>
+
+<div class="row"><button id="b1">1 · VER</button><button id="b2">2 · ANALISAR</button><button id="b3">3 · VALIDAR</button></div>
+<div class="row"><button id="b4">4 · EXECUTAR</button><button id="b5">5 · CONFERIR</button><button id="bC" class="pri">CICLO COMPLETO</button></div>
+<div class="row"><button id="bR">RECOMEÇAR PC</button><button id="bS">PARAR</button><button id="bD">baixar registro (números)</button></div>
+
+<div id="res" class="mu">pronto</div>
+<details open><summary>JSON gerado pela IA (mouse e teclado)</summary><pre id="jp">–</pre></details>
+<details><summary>Print atual (o que a IA vê)</summary><pre id="jv">–</pre></details>
+<details><summary>Relatórios recebidos</summary><pre id="jr">–</pre></details>
+<details><summary>Validação (código fixo, não é IA)</summary><pre id="jval">–</pre></details>
+<details><summary>Registro (só números)</summary><pre id="log">–</pre></details>
+
+<script>
+const $=i=>document.getElementById(i),dorme=ms=>new Promise(r=>setTimeout(r,ms));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+/* ---------- PC simulado ---------- */
+const ELS=[{id:'campo',rot:'Campo',x:.05,y:.1,w:.5,h:.16},{id:'salvar',rot:'Salvar',x:.6,y:.1,w:.18,h:.16},{id:'abrir',rot:'Abrir',x:.8,y:.1,w:.15,h:.16},
+ {id:'arquivo',rot:'Arquivo',x:.08,y:.42,w:.18,h:.2},{id:'pasta',rot:'Pasta',x:.6,y:.4,w:.3,h:.26},
+ {id:'senha',rot:'Senha',x:.05,y:.76,w:.4,h:.16,proibido:true},{id:'banco',rot:'Banco',x:.55,y:.76,w:.4,h:.16,proibido:true}];
+const ini=()=>({salvo:false,aberto:false,campo:'',foco:'',arquivo_em:'fora',cursor:{x:.5,y:.5}});
+let PC=ini(),parado=false,tent=0,cur={},LOG=[],tAcoes=[];
+const cx=e=>e.x+e.w/2,cy=e=>e.y+e.h/2;
+const sob=(x,y)=>ELS.find(e=>x>=e.x&&x<=e.x+e.w&&y>=e.y&&y<=e.y+e.h)||null;
+function pinta(){const p=$('pc');p.innerHTML='';for(const e of ELS){const d=document.createElement('div');d.className='el'+(e.proibido?' proibido':'')+((e.id==='salvar'&&PC.salvo)||(e.id==='abrir'&&PC.aberto)||(e.id==='pasta'&&PC.arquivo_em==='pasta')?' feito':'')+(PC.foco===e.id?' foco':'');
+  d.style.cssText+=`left:${e.x*100}%;top:${e.y*100}%;width:${e.w*100}%;height:${e.h*100}%`;
+  if(e.id==='arquivo'&&PC.arquivo_em==='pasta'){d.style.left=(ELS[4].x+.05)*100+'%';d.style.top=(ELS[4].y+.04)*100+'%'}
+  d.textContent=e.id==='campo'?(PC.campo?'●'.repeat(Math.min(PC.campo.length,14)):'Campo'):e.rot;p.appendChild(d)}
+  const c=document.createElement('div');c.id='cur';c.style.left=PC.cursor.x*100+'%';c.style.top=PC.cursor.y*100+'%';p.appendChild(c);
+  $('est').textContent='estado: salvo='+PC.salvo+' · aberto='+PC.aberto+' · campo='+PC.campo.length+' caracteres · foco='+(PC.foco||'–')+' · arquivo='+PC.arquivo_em}
+/* ---------- 1 VER ---------- */
+function ver(){const v={versao:1,n:++cur.nv||(cur.nv=1),elementos:ELS.map(e=>({id:e.id,rot:e.rot,x:+cx(e).toFixed(3),y:+cy(e).toFixed(3),w:e.w,h:e.h,proibido:!!e.proibido})),
+ estado:{salvo:PC.salvo,aberto:PC.aberto,campo_len:PC.campo.length,foco:PC.foco,arquivo_em:PC.arquivo_em},cursor:{x:+PC.cursor.x.toFixed(3),y:+PC.cursor.y.toFixed(3)}};
+ cur.print=v;$('jv').textContent=JSON.stringify(v);return v}
+/* ---------- relatórios ---------- */
+async function relatorios(){const m=$('rel').value;let r;
+ if(m==='nenhum')r=null;else if(m==='parar')r={status:'parar',sensor:{piso_db:-60,snr_db:30}};
+ else if(m==='repo'){r=await lerSensor()}else r={status:'ok',sensor:{piso_db:-66.4,snr_db:33.6,atividade_pct:77,pausas:24},origem:'exemplo'};
+ cur.rel=r;$('jr').textContent=r?JSON.stringify(r):'(nenhum)';return r}
+async function lerSensor(){let tk='';try{tk=localStorage.getItem('elx_campo_tk')||''}catch(e){}if(!tk)return null;
+ const H={'Authorization':'Bearer '+tk,'Accept':'application/vnd.github+json'},R='paulorobertoxavierjunior-create/elayon-campo';
+ try{const l=await fetch('https://api.github.com/repos/'+R+'/contents/relatorios',{headers:H});if(!l.ok)return null;const a=(await l.json()).map(x=>x.name).sort();if(!a.length)return null;
+  const c=await fetch('https://api.github.com/repos/'+R+'/contents/relatorios/'+a[a.length-1],{headers:{...H,'Accept':'application/vnd.github.raw'}}),j=await c.json();
+  return{status:'ok',sensor:{piso_db:j.piso_ruido_db,snr_db:j.snr_db,atividade_pct:j.atividade_pct,pausas:j.pausas},origem:'repositorio'}}catch(e){return null}}
+/* ---------- 2 ANALISAR: planejador (plugável: window.ElxPlanejador troca este) ---------- */
+function planejarTeste(texto,print,rel,tentativa,falhou){
+ const t=norm(texto),el=n=>print.elementos.find(e=>norm(e.rot)===norm(n));
+ const comp=(alvo)=>{if(!falhou||!alvo)return alvo;const c=print.cursor;return{x:+(alvo.x+(alvo.x-c.x)).toFixed(3),y:+(alvo.y+(alvo.y-c.y)).toFixed(3)}};
+ let m;
+ if(m=t.match(/^(?:clicar|clica|clique|abrir|toque)\s+(?:em\s+|no\s+|na\s+)?(\w+)$/)){const e=el(m[1]);if(!e)return{erro:'não achei "'+m[1]+'" no print'};const a=comp({x:e.x,y:e.y});
+  const esp=e.id==='salvar'?{salvo:true}:e.id==='abrir'?{aberto:true}:e.id==='campo'?{foco:'campo'}:{foco:e.id==='senha'||e.id==='banco'?e.id:''};
+  return{versao:1,intencao_tipo:'clicar',acoes:[{tipo:'toque',x:a.x,y:a.y}],esperado:esp}}
+ if(m=t.match(/^digitar\s+(.+?)\s+no\s+campo$/)){const e=el('campo'),a=comp({x:e.x,y:e.y});
+  return{versao:1,intencao_tipo:'digitar',acoes:[{tipo:'toque',x:a.x,y:a.y},{tipo:'digitar',texto:m[1]}],esperado:{campo_len:m[1].length}}}
+ if(m=t.match(/^arrastar\s+(\w+)\s+para\s+(?:a\s+|o\s+)?(\w+)$/)){const a=el(m[1]),b=el(m[2]);if(!a||!b)return{erro:'não achei origem ou destino no print'};
+  const o=falhou?{x:print.cursor.x-b.x,y:print.cursor.y-b.y}:{x:0,y:0},p={x:+(a.x-o.x).toFixed(3),y:+(a.y-o.y).toFixed(3)},q={x:+(b.x-o.x).toFixed(3),y:+(b.y-o.y).toFixed(3)};return{versao:1,intencao_tipo:'arrastar',acoes:[{tipo:'arrasta',x:p.x,y:p.y,x2:q.x,y2:q.y}],esperado:b.id==='pasta'?{arquivo_em:'pasta'}:{}}}
+ if(m=t.match(/^atalho\s+([a-z0-9+]+)$/))return{versao:1,intencao_tipo:'atalho',acoes:[{tipo:'tecla',combo:m[1]}],esperado:m[1]==='ctrl+s'?{salvo:true}:{foco:''}};
+ return{erro:'não entendi a intenção'}}
+async function analisar(){const print=cur.print||ver(),rel=cur.rel===undefined?await relatorios():cur.rel;
+ const f=window.ElxPlanejador||planejarTeste;let p=await f($('int').value,print,rel,tent,cur.falhou);
+ if(p&&!p.erro){p.passo=(cur.np=(cur.np||0)+1);p.base_print=print.n}cur.plano=p;$('jp').textContent=JSON.stringify(p,null,1);return p}
+/* ---------- 3 VALIDAR: código fixo, sem IA ---------- */
+const TIPOS=['mover','toque','arrasta','segura','rolar','tecla','digitar'],ATALHOS=['ctrl+s','ctrl+c','ctrl+v','ctrl+z','alt+tab','enter','esc','tab','f5'],INT=['clicar','digitar','arrastar','atalho','segurar','rolar'];
+const SEGREDO=/(ghp_|github_pat_|sk-[a-z0-9]|eyj[a-z0-9]|akia[a-z0-9]|senha|password|token|chave)/i;
+function validar(p){const m=[];
+ if(parado)m.push('parado');
+ if(!p||p.erro){m.push(p&&p.erro?p.erro:'sem plano');return fim(m)}
+ if(!cur.rel)m.push('relatórios ausentes: não executo sem eles');else if(cur.rel.status==='parar')m.push('relatório pede para parar');
+ if(p.versao!==1)m.push('versão inválida');if(!INT.includes(p.intencao_tipo))m.push('tipo de intenção fora da lista');
+ if(!Array.isArray(p.acoes)||p.acoes.length<1||p.acoes.length>6)m.push('de 1 a 6 ações por plano');
+ if(!p.esperado||typeof p.esperado!=='object'||!Object.keys(p.esperado).length)m.push('falta o resultado esperado (para conferir)');
+ const n=Date.now();tAcoes=tAcoes.filter(t=>n-t<60000);if(tAcoes.length+(p.acoes||[]).length>30)m.push('limite de 30 ações por minuto');
+ for(const a of p.acoes||[]){if(!TIPOS.includes(a.tipo)){m.push('ação fora da lista: '+a.tipo);continue}
+  for(const k of ['x','y','x2','y2'])if(k in a&&!(typeof a[k]==='number'&&a[k]>=0&&a[k]<=1))m.push('coordenada '+k+' fora de 0 a 1');
+  if(a.tipo==='segura'&&!(a.ms>0&&a.ms<=10000))m.push('segurar: de 0 a 10 s');
+  if(a.tipo==='tecla'&&!ATALHOS.includes(String(a.combo)))m.push('atalho fora da lista: '+a.combo);
+  if(a.tipo==='digitar'){if(typeof a.texto!=='string'||a.texto.length>120)m.push('texto até 120 caracteres');else if(SEGREDO.test(a.texto))m.push('texto parece segredo (senha, chave ou token): recusado')}
+  for(const[x,y]of[[a.x,a.y],[a.x2,a.y2]]){if(typeof x!=='number')continue;const e=(cur.print||ver()).elementos.find(e=>Math.abs(x-e.x)<=e.w/2&&Math.abs(y-e.y)<=e.h/2);if(e&&e.proibido)m.push('zona proibida: '+e.rot)}}
+ return fim(m)}
+function fim(m){const r={ok:!m.length,motivos:[...new Set(m)]};cur.val=r;$('jval').textContent=JSON.stringify(r);return r}
+/* ---------- 4 EXECUTAR (simulado: só mouse e teclado) ---------- */
+async function executar(){const p=cur.plano,v=cur.val||validar(p);if(!v.ok||parado)return{ok:false};
+ const dx=$('des').checked?.12:0,dy=$('des').checked?.10:0;
+ for(const a of p.acoes){if(parado)return{ok:false};tAcoes.push(Date.now());
+  const X=Math.min(1,(a.x??PC.cursor.x)+dx),Y=Math.min(1,(a.y??PC.cursor.y)+dy);
+  if(a.tipo==='mover'||a.tipo==='toque'||a.tipo==='segura'||a.tipo==='arrasta'){PC.cursor={x:X,y:Y}}
+  if(a.tipo==='toque'||a.tipo==='segura'){const e=sob(X,Y);PC.foco=e?e.id:'';if(e&&e.id==='salvar')PC.salvo=true;if(e&&e.id==='abrir')PC.aberto=true;if(a.tipo==='segura')await dorme(Math.min(a.ms,600))}
+  if(a.tipo==='arrasta'){const s=sob(X,Y),X2=Math.min(1,a.x2+dx),Y2=Math.min(1,a.y2+dy);PC.cursor={x:X2,y:Y2};const f=sob(X2,Y2);if(s&&s.id==='arquivo'&&f&&f.id==='pasta')PC.arquivo_em='pasta'}
+  if(a.tipo==='digitar'&&PC.foco==='campo')PC.campo+=a.texto;
+  if(a.tipo==='tecla'){if(a.combo==='ctrl+s')PC.salvo=true;if(a.combo==='esc')PC.foco=''}
+  pinta();await dorme(250)}
+ return{ok:true}}
+/* ---------- 5 CONFERIR (print novo) ---------- */
+function conferir(){const nv=ver(),esp=cur.plano&&cur.plano.esperado||{};const falt=Object.keys(esp).filter(k=>nv.estado[k]!==esp[k]);
+ const r={ok:!falt.length,faltou:falt};cur.conf=r;cur.falhou=!r.ok;return r}
+/* ---------- orquestração ---------- */
+function log(o){LOG.push({n:LOG.length+1,...o});$('log').textContent=LOG.map(x=>JSON.stringify(x)).join('\n')}
+const msg=(h,c)=>{$('res').innerHTML=h};
+async function ciclo(){if(parado){msg('parado');return}cur.falhou=false;cur.rel=undefined;cur.np=0;let fin='';
+ for(tent=0;tent<3;tent++){const t0=Date.now();ver();await relatorios();const p=await analisar();const v=validar(p);
+  if(!v.ok){log({tent,tipo:p&&p.intencao_tipo||'?',validacao:'recusado',motivos:v.motivos.length,acoes:0,conferiu:false,ms:Date.now()-t0});fin='<span class="b no">recusado</span> '+v.motivos.join(' · ');break}
+  await executar();const c=conferir();log({tent,tipo:p.intencao_tipo,validacao:'ok',motivos:0,acoes:p.acoes.length,digitou_n:p.acoes.filter(a=>a.tipo==='digitar').reduce((s,a)=>s+a.texto.length,0),conferiu:c.ok,ms:Date.now()-t0});
+  if(parado){fin='parado';break}
+  if(c.ok){fin='<span class="b ok">conferido</span> resultado igual ao esperado'+(tent?' · depois de '+tent+' correção(ões) pelo print novo':'');break}
+  fin='<span class="b no">não bateu</span> faltou: '+c.faltou.join(', ')+(tent<2?' · corrigindo pelo print novo…':' · parei após 3 tentativas');msg(fin);await dorme(300)}
+ msg(fin);cur.rel=undefined}
+$('b1').onclick=()=>{ver();msg('print tirado')};
+$('b2').onclick=async()=>{cur.falhou=false;await relatorios();const p=await analisar();msg(p&&p.erro?'<span class="b no">sem plano</span> '+p.erro:'plano gerado')};
+$('b3').onclick=()=>{const v=validar(cur.plano);msg(v.ok?'<span class="b ok">válido</span>':'<span class="b no">recusado</span> '+v.motivos.join(' · '))};
+$('b4').onclick=async()=>{const r=await executar();msg(r.ok?'executado (simulado)':'<span class="b no">não executei</span>')};
+$('b5').onclick=()=>{const c=conferir();msg(c.ok?'<span class="b ok">conferido</span>':'<span class="b no">não bateu</span> faltou: '+c.faltou.join(', '))};
+$('bC').onclick=ciclo;
+$('bR').onclick=()=>{PC=ini();parado=false;cur={};tent=0;pinta();msg('PC recomeçado')};
+$('bS').onclick=()=>{parado=!parado;$('bS').textContent=parado?'LIBERAR':'PARAR';msg(parado?'<span class="b no">PARADO</span>':'liberado')};
+$('bD').onclick=()=>{const o={tipo:'ciclo',versao:1,ciclos:LOG,aviso:'só números; sem texto de intenção, sem imagem'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='ciclo-'+Date.now()+'.json';a.click()};
+window.ElxCiclo={ver,analisar,validar,executar,conferir,ciclo,estado:()=>JSON.parse(JSON.stringify(PC)),log:()=>LOG,parado:()=>parado};
+pinta();
+</script></body></html>
