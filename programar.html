@@ -1,0 +1,158 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modo programar · Elayon</title>
+<style>
+:root{--bg:#0b141a;--p:#0f1d24;--l:#1f3340;--tx:#e6f6fa;--mu:#8fb0bb;--ac:#22d3ee;--ok:#34d399;--er:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:12px 12px 150px}
+h1{font-size:17px;margin:0 0 2px}small,.mu{color:var(--mu)}button,input,select{font:inherit;color:var(--tx);background:var(--p);border:1px solid var(--l);border-radius:10px;padding:11px 12px}
+button{font-weight:700;min-height:44px}.pri{background:var(--ac);color:#04222b;border-color:var(--ac)}.er{border-color:var(--er);color:var(--er)}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.row>*{flex:1 1 120px}
+#pc{position:relative;width:100%;aspect-ratio:16/10;background:#e8f1f5;border-radius:10px;overflow:hidden;border:2px solid var(--l);touch-action:manipulation}
+.el{position:absolute;border:2px solid #6b8794;border-radius:6px;background:#fff;color:#123;font-size:12px;font-weight:700;display:flex;align-items:center;padding:2px 6px;overflow:hidden;white-space:nowrap}
+.el.btn{justify-content:center;background:#dbeafe}.el.proibido{background:#fde2e2;border-color:#f87171;color:#7f1d1d}.el.alvo{outline:3px solid var(--ac)}.el.prev{color:#6b7280;font-style:italic}.el.feito{background:#c9f5e0;border-color:#10b981}
+#cur{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #e11d48;border-radius:50%;pointer-events:none;background:#e11d4833}
+.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#f59e0b;color:#111;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;animation:p 1s infinite}.mk.ok{background:#10b981;animation:none}
+@keyframes p{50%{transform:scale(1.2)}}
+#bolha{background:var(--p);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;margin:8px 0;min-height:48px}
+pre{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:10px;font-size:12px;overflow:auto;max-height:180px;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--l);padding:5px;text-align:left;vertical-align:top}a{color:var(--ac)}
+#fab{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#fab button{width:60px;height:60px;border-radius:50%;border:2px solid var(--ac);font-size:24px;padding:0;background:#0f1d24}#fab button.on{background:var(--ac)}#fab #fs{border-color:var(--er);color:var(--er)}
+</style></head><body>
+<h1>Modo programar</h1>
+<small>PC <b>simulado</b>. A IA de conversa move e digita <b>sem ver a tela</b>; você vê e responde sim ou não. Senha: nunca aqui.</small>
+
+<div id="pc"></div>
+<div class="mu" id="est" style="margin:6px 0">cursor: –</div>
+<div id="bolha">Diga um código de 3 dígitos (ex.: 676) para eu levar o mouse até lá.</div>
+
+<div class="row"><input id="cmd" placeholder="código, ou: preenche olá" autocomplete="off" style="flex:3 1 200px"><button id="env" class="pri" style="flex:1 1 90px">enviar</button></div>
+<div class="row"><button id="sim" class="pri" disabled>SIM</button><button id="nao" disabled>NÃO</button></div>
+<label class="mu" style="display:block"><input type="checkbox" id="fala" style="width:auto"> falar o que está escrito (opcional)</label>
+
+<details><summary><b>Marcar e clicar juntos</b></summary>
+<small>A IA marca pontos numerados; você toca em cada um com o dedo. A página vê onde você tocou e conta acerto e erro, sem print.</small>
+<div class="row"><input id="mkc" placeholder="códigos: 676 321 555" style="flex:3 1 180px"><button id="mkb" style="flex:1 1 90px">marcar</button></div><div class="mu" id="mkr"></div></details>
+
+<details><summary><b>Etapa, contexto e rotina</b></summary>
+<div class="row"><button id="bSal">SALVAR ETAPA</button><button id="bNov">NOVA ETAPA</button><button id="bSen">LER SENSOR</button></div>
+<div class="row"><button id="bGr">GRAVAR ROTINA (passos com sim)</button><button id="bRo">RODAR ROTINA</button><button id="bEn">ENVIAR ETAPA (números)</button></div>
+<div class="row"><input id="tk" type="password" placeholder="chave do GitHub (só neste aparelho)" data-elx-bloquear autocomplete="off"><button id="tkS">salvar chave</button></div>
+<pre id="ctx">–</pre></details>
+
+<details><summary><b>Papéis e links</b></summary>
+<table><tr><th>Quem</th><th>Faz</th></tr>
+<tr><td>Paulo</td><td>camada humana: decide, diz o código, responde sim ou não e toca junto</td></tr>
+<tr><td>Muse (Ad)</td><td>IA global e de conversa, fica no botão 🎙; marca os toques, acompanha, grava o contexto da etapa; a segurança vem do validador fixo, não da promessa de uma IA</td></tr>
+<tr><td>Claude (Ad)</td><td>backend: programa e testa; não executa sozinho</td></tr>
+<tr><td>Siri + iPhone</td><td>sensor de campo (som bruto, só números)</td></tr>
+<tr><td>Motor</td><td>só mouse, teclado e toque, por JSON validado</td></tr>
+<tr><td>Função</td><td>só reporta</td></tr>
+<tr><td>IA 3 (ChatGPT)</td><td>entra pelo mesmo formato: cole o JSON dela abaixo e passa pelo mesmo validador</td></tr></table>
+<p class="mu">Links:<br><a href="campo.html">campo.html</a> sensor (iPhone) · <a href="atuacao-teste.html">atuacao-teste.html</a> bolinhas e print · <a href="motor-demo.html">motor-demo.html</a> motor e botão flutuante · <a href="ciclo.html">ciclo.html</a> ver, JSON, conferir · programar.html (esta)</p>
+<textarea id="js" rows="3" style="width:100%;background:var(--p);color:var(--tx);border:1px solid var(--l);border-radius:10px;padding:8px" placeholder='JSON de outra IA: {"codigo":"676","texto":"olá"}'></textarea>
+<button id="bJs" style="width:100%">propor este JSON</button></details>
+
+<details><summary>Registro (só números)</summary><div class="row"><button id="bD">baixar registro</button></div><pre id="log">–</pre></details>
+
+<div id="fab"><button id="fm" title="IA de conversa (microfone)">🎙</button><button id="fs" title="PARAR">■</button></div>
+<script>
+const $=i=>document.getElementById(i),dorme=ms=>new Promise(r=>setTimeout(r,ms));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const SEGREDO=/(ghp_|github_pat_|sk-[a-z0-9]|eyj[a-z0-9]|akia[a-z0-9]|senha|password|token|chave)/i;
+const ELS=[{id:'campo1',rot:'Campo 1',campo:1,x:.06,y:.1,w:.55,h:.16},{id:'campo2',rot:'Campo 2',campo:1,x:.06,y:.32,w:.55,h:.16},
+ {id:'enviar',rot:'Enviar',btn:1,x:.67,y:.1,w:.26,h:.16},{id:'limpar',rot:'Limpar',btn:1,x:.67,y:.32,w:.26,h:.16},
+ {id:'res',rot:'Resultado',x:.06,y:.56,w:.87,h:.14},{id:'senha',rot:'Senha',campo:1,proibido:1,x:.06,y:.78,w:.55,h:.16}];
+const ini=()=>({campo1:'',campo2:'',cur:{x:.5,y:.5},enviado:null,prev:null});
+let PC=ini(),parado=false,est='livre',pend=null,LOG=[],etapa=1,rot=[],passos=[],t0=Date.now(),sensor=null,marcas=[],toques=[],falar=false;
+const sob=(x,y)=>ELS.find(e=>x>=e.x&&x<=e.x+e.w&&y>=e.y&&y<=e.y+e.h)||null;
+function codigo(ds){let x0=0,y0=0,w=1,h=1;for(const c of ds){const d=+c;w/=3;h/=3;x0+=((d-1)%3)*w;y0+=Math.floor((d-1)/3)*h}return{x:x0+w/2,y:y0+h/2}}
+function cod3(x,y){const c=Math.min(26,Math.floor(x*27)),r=Math.min(26,Math.floor(y*27));let s='';for(let l=0;l<3;l++){const p=Math.pow(3,2-l);s+=(Math.floor(r/p)%3*3+Math.floor(c/p)%3+1)}return s}
+const codDe=id=>{const e=ELS.find(e=>e.id===id);return cod3(e.x+e.w/2,e.y+e.h/2)};
+function pinta(){const p=$('pc');p.innerHTML='';const al=sob(PC.cur.x,PC.cur.y);
+ for(const e of ELS){const d=document.createElement('div');d.className='el'+(e.btn?' btn':'')+(e.proibido?' proibido':'')+(al&&al.id===e.id?' alvo':'');
+  d.style.cssText=`left:${e.x*100}%;top:${e.y*100}%;width:${e.w*100}%;height:${e.h*100}%`;
+  let t=e.rot;if(e.id==='campo1'||e.id==='campo2'){const v=PC[e.id];if(v)t=v;else if(PC.prev&&PC.prev.campo===e.id){t=PC.prev.texto;d.classList.add('prev')}else t=e.rot}
+  if(e.id==='senha')t='Senha (bloqueado)';
+  if(e.id==='res'){t=PC.enviado?'enviado · '+PC.enviado.campos+' campo(s) · '+PC.enviado.chars+' caracteres':'Resultado';if(PC.enviado)d.classList.add('feito')}
+  d.textContent=t;p.appendChild(d)}
+ marcas.forEach((m,i)=>{const d=document.createElement('div');d.className='mk'+(m.ok?' ok':'');d.textContent=i+1;d.style.left=m.x*100+'%';d.style.top=m.y*100+'%';p.appendChild(d)});
+ const c=document.createElement('div');c.id='cur';c.style.left=PC.cur.x*100+'%';c.style.top=PC.cur.y*100+'%';p.appendChild(c);
+ $('est').textContent='cursor: '+cod3(PC.cur.x,PC.cur.y)+(al?' · sobre '+al.rot:'')+' · etapa '+etapa+' · '+passos.length+' passo(s) com sim'}
+/* ---- IA de conversa: fala na tela e, se ligado, em voz ---- */
+function diz(t){$('bolha').textContent='IA: '+t;if(falar&&window.speechSynthesis&&!parado){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}}}
+function log(o){LOG.push({n:LOG.length+1,etapa,...o,ms:Date.now()-t0});$('log').textContent=LOG.map(x=>JSON.stringify(x)).join('\n');pinta()}
+function botoes(on){$('sim').disabled=!on;$('nao').disabled=!on}
+const PAL={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9};
+function numeros(t){const ps=norm(t).split(/\s+/);let s='';for(const p of ps){if(/^\d+$/.test(p))s+=p;else if(p in PAL)s+=PAL[p]}return s}
+/* ---- propor: qualquer IA (conversa, Muse, ChatGPT) usa esta porta; o validador é o mesmo ---- */
+function propor({codigo:cd,texto}){
+ if(parado)return diz('parado.');
+ if(est==='perguntando')return diz('responda sim ou não antes de outro pedido.');
+ if(cd){if(!/^[1-9]{3}$/.test(cd))return diz('código precisa ter 3 dígitos de 1 a 9.');const p=codigo(cd);PC.cur={x:p.x,y:p.y};pinta();log({tipo:'mover',cod:cd,resp:''})}
+ if(texto==null)return diz('mouse em '+cod3(PC.cur.x,PC.cur.y)+(sob(PC.cur.x,PC.cur.y)?' · sobre '+sob(PC.cur.x,PC.cur.y).rot:' · sem nada embaixo')+'. E agora?');
+ const e=sob(PC.cur.x,PC.cur.y);
+ if(!e||!e.campo){log({tipo:'preencher',cod:cod3(PC.cur.x,PC.cur.y),resp:'recusado',motivo:'sem campo'});return diz('aqui não tem campo. Me diga outro código.')}
+ if(e.proibido){log({tipo:'preencher',cod:cod3(PC.cur.x,PC.cur.y),resp:'recusado',motivo:'senha'});return diz('é campo de senha: não faço aqui. Use o gerenciador de senhas do seu aparelho (Google e outros).')}
+ if(typeof texto!=='string'||!texto.length||texto.length>120){log({tipo:'preencher',resp:'recusado',motivo:'tamanho'});return diz('texto de 1 a 120 caracteres.')}
+ if(SEGREDO.test(texto)){log({tipo:'preencher',resp:'recusado',motivo:'segredo'});return diz('isso parece senha, chave ou token: recusado.')}
+ pend={campo:e.id,texto,cod:cod3(PC.cur.x,PC.cur.y)};PC.prev={campo:e.id,texto};est='perguntando';botoes(true);pinta();
+ diz('aqui? Vou escrever "'+texto+'" em '+e.rot+' ('+texto.length+' caracteres). Sim ou não?')}
+function interpreta(t){const n=norm(t);
+ if(est==='perguntando'){if(/^(sim|s|ok|pode|isso)$/.test(n))return sim();if(/^(nao|n|errado|volta)$/.test(n))return nao();return diz('aqui? responda sim ou não.')}
+ let m;if(m=t.match(/^\s*(?:preenche|preencha|escreve|escreva|digita|digite)\s+(.+)$/i))return propor({texto:m[1].trim()});
+ if(/^(limpa|limpar)$/.test(n)){PC.campo1=PC.campo2='';PC.enviado=null;pinta();log({tipo:'limpar',resp:''});return diz('campos limpos.')}
+ if(/^(fim|terminei|acabou)$/.test(n))return diz('fim da etapa. Toque em SALVAR ETAPA para guardar o contexto.');
+ const d=numeros(t);if(d.length>=3&&/^[1-9]{3}$/.test(d.slice(0,3))){const resto=t.replace(/[\d\s]|zero|um|uma|dois|duas|tres|três|quatro|cinco|seis|sete|oito|nove/gi,'');return propor({codigo:d.slice(0,3)})}
+ diz('não entendi. Diga 3 dígitos, ou "preenche ...", ou "limpa".')}
+function sim(){if(est!=='perguntando'||!pend||parado)return;const e=ELS.find(x=>x.id===pend.campo);
+ if(e.proibido||SEGREDO.test(pend.texto)){return nao()}
+ PC[pend.campo]=pend.texto;PC.prev=null;passos.push({cod:pend.cod,campo:pend.campo,texto:pend.texto});
+ const ch=(PC.campo1.length+PC.campo2.length),cp=(PC.campo1?1:0)+(PC.campo2?1:0);PC.enviado={campos:cp,chars:ch};
+ log({tipo:'preencher+enviar',cod:pend.cod,resp:'sim',campo:pend.campo,chars:pend.texto.length});est='livre';pend=null;botoes(false);pinta();diz('feito: preenchi e cliquei em Enviar. E agora? Outro código, ou "fim".')}
+function nao(){if(est!=='perguntando')return;const c=pend&&pend.campo;log({tipo:'preencher',cod:pend&&pend.cod,resp:'nao',campo:c});
+ if(c)PC[c]='';PC.prev=null;PC.cur={x:.5,y:.5};est='livre';pend=null;botoes(false);pinta();diz('limpei o campo e abri de novo. Qual o código certo?')}
+/* ---- marcar e clicar juntos ---- */
+$('mkb').onclick=()=>{marcas=($('mkc').value.match(/[1-9]{3}/g)||[]).slice(0,8).map(c=>({...codigo(c),c,ok:false}));toques=[];pinta();$('mkr').textContent=marcas.length?'toque em 1, depois 2…':'digite códigos de 3 dígitos';diz(marcas.length?'toque nos pontos numerados, em ordem. Eu acompanho.':'sem códigos.')};
+$('pc').addEventListener('pointerdown',ev=>{if(parado)return;const r=$('pc').getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
+ const cod=cod3(Math.max(0,Math.min(1,x)),Math.max(0,Math.min(1,y)));$('est').textContent='você tocou em '+cod+' · etapa '+etapa;
+ const i=marcas.findIndex(m=>!m.ok);if(i<0)return;const m=marcas[i],dpx=Math.round(Math.hypot((x-m.x)*r.width,(y-m.y)*r.height));
+ if(dpx<=28){m.ok=true;toques.push({n:i+1,erro_px:dpx});log({tipo:'marca',n:i+1,resp:'acertou',erro_px:dpx});pinta();$('mkr').textContent=(i+1<marcas.length?'ok '+(i+1)+' · toque em '+(i+2):'terminou: '+toques.length+' acertos · erro médio '+Math.round(toques.reduce((s,t)=>s+t.erro_px,0)/toques.length)+' px')}
+ else{log({tipo:'marca',n:i+1,resp:'errou',erro_px:dpx});$('mkr').textContent='errou o '+(i+1)+' por '+dpx+' px · tente de novo'}});
+/* ---- etapa, contexto, rotina ---- */
+function contexto(){const l=LOG.filter(x=>x.etapa===etapa),s=l.filter(x=>x.resp==='sim').length,n=l.filter(x=>x.resp==='nao').length,r=l.filter(x=>x.resp==='recusado').length;
+ return{tipo:'etapa',versao:1,etapa,passos:l.length,sim:s,nao:n,recusados:r,marcas_acertos:l.filter(x=>x.resp==='acertou').length,marcas_erros:l.filter(x=>x.resp==='errou').length,
+  sensor:sensor?{piso_db:sensor.piso_db,snr_db:sensor.snr_db,atividade_pct:sensor.atividade_pct,pausas:sensor.pausas}:null,
+  resumo:'etapa '+etapa+': '+l.length+' passos, '+s+' sim, '+n+' não, '+r+' recusados'+(sensor?', SNR '+sensor.snr_db+' dB':', sem relatório do sensor'),aviso:'só números; sem texto digitado, sem imagem'}}
+$('bSal').onclick=()=>{const c=contexto();$('ctx').textContent=JSON.stringify(c,null,1);try{const a=JSON.parse(localStorage.getItem('elx_etapas')||'[]');a.push(c);localStorage.setItem('elx_etapas',JSON.stringify(a.slice(-20)))}catch(e){}diz('etapa '+etapa+' guardada neste aparelho. '+c.resumo)};
+$('bNov').onclick=()=>{etapa++;passos=[];pinta();diz('etapa '+etapa+' começou.')};
+$('bGr').onclick=()=>{if(!passos.length)return diz('ainda não há passos com sim.');try{const a=JSON.parse(localStorage.getItem('elx_rotinas')||'[]');a.push({nome:'rotina '+(a.length+1),passos});localStorage.setItem('elx_rotinas',JSON.stringify(a.slice(-10)))}catch(e){}diz('rotina gravada neste aparelho com '+passos.length+' passo(s). Ela guarda seus textos: não sobe ao GitHub.')};
+$('bRo').onclick=async()=>{let a=[];try{a=JSON.parse(localStorage.getItem('elx_rotinas')||'[]')}catch(e){}const r=a[a.length-1];if(!r)return diz('nenhuma rotina gravada.');
+ PC=ini();pinta();let ok=0,rec=0;for(const p of r.passos){if(parado)break;const q=codigo(p.cod);PC.cur={x:q.x,y:q.y};pinta();await dorme(350);
+  const e=sob(q.x,q.y);if(!e||!e.campo||e.proibido||SEGREDO.test(p.texto)){rec++;log({tipo:'rotina',cod:p.cod,resp:'recusado'});continue}
+  PC[e.id]=p.texto;PC.enviado={campos:(PC.campo1?1:0)+(PC.campo2?1:0),chars:PC.campo1.length+PC.campo2.length};ok++;log({tipo:'rotina',cod:p.cod,resp:'sim',campo:e.id,chars:p.texto.length});pinta();await dorme(350)}
+ diz('rotina rodada: '+ok+' passo(s) feitos, '+rec+' recusados.')};
+let tk='';try{tk=localStorage.getItem('elx_campo_tk')||''}catch(e){}
+$('tkS').onclick=()=>{const v=$('tk').value.trim();if(!v)return;tk=v;try{localStorage.setItem('elx_campo_tk',v)}catch(e){}$('tk').value='';$('tk').placeholder='chave salva neste aparelho'};
+const R='paulorobertoxavierjunior-create/elayon-campo',H=()=>({'Authorization':'Bearer '+tk,'Accept':'application/vnd.github+json'});
+$('bSen').onclick=async()=>{if(!tk)return diz('sem chave neste aparelho: cole em "chave do GitHub".');
+ try{const l=await fetch('https://api.github.com/repos/'+R+'/contents/relatorios',{headers:H()});if(!l.ok)return diz('não consegui ler o sensor ('+l.status+').');const a=(await l.json()).map(x=>x.name).sort();if(!a.length)return diz('sem relatório do sensor ainda.');
+  const c=await fetch('https://api.github.com/repos/'+R+'/contents/relatorios/'+a[a.length-1],{headers:{...H(),'Accept':'application/vnd.github.raw'}}),j=await c.json();
+  sensor={piso_db:j.piso_ruido_db,snr_db:j.snr_db,atividade_pct:j.atividade_pct,pausas:j.pausas};diz('sensor lido: piso '+sensor.piso_db+' dB, SNR '+sensor.snr_db+' dB. Entra no contexto da etapa.')}catch(e){diz('sem rede: '+e.message)}};
+$('bEn').onclick=async()=>{if(!tk)return diz('sem chave neste aparelho: o contexto fica só aqui (use SALVAR ETAPA).');const o=contexto(),nome=new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+ try{const r=await fetch('https://api.github.com/repos/'+R+'/contents/etapas/'+nome,{method:'PUT',headers:{'Content-Type':'application/json',...H()},body:JSON.stringify({message:'etapa '+etapa,content:btoa(unescape(encodeURIComponent(JSON.stringify(o))))})});
+  diz(r.ok?'contexto da etapa enviado (só números): etapas/'+nome:'não consegui enviar ('+r.status+').')}catch(e){diz('sem rede: '+e.message)}};
+$('bD').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'programar',versao:1,registro:LOG,aviso:'só números'})],{type:'application/json'}));a.download='programar-'+Date.now()+'.json';a.click()};
+$('bJs').onclick=()=>{try{const j=JSON.parse($('js').value);propor({codigo:j.codigo,texto:j.texto})}catch(e){diz('JSON inválido.')}};
+/* ---- entrada: texto e voz (fab) ---- */
+$('env').onclick=()=>{const t=$('cmd').value;$('cmd').value='';if(t.trim())interpreta(t)};$('cmd').onkeydown=e=>{if(e.key==='Enter')$('env').click()};
+$('sim').onclick=sim;$('nao').onclick=nao;$('fala').onchange=e=>{falar=e.target.checked};
+let rec=null,ouve=false;
+$('fm').onclick=async()=>{if(parado)return;if(ouve){ouve=false;$('fm').classList.remove('on');try{rec&&rec.stop()}catch(e){}return diz('mic desligado.')}
+ try{if(navigator.mediaDevices){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}}catch(e){return diz('mic negado.')}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;ouve=true;$('fm').classList.add('on');diz('ouvindo. Diga o código, "preenche …", sim ou não.');if(!SR)return;
+ rec=new SR();rec.lang='pt-BR';rec.continuous=false;rec.interimResults=false;rec.onresult=e=>interpreta(e.results[e.results.length-1][0].transcript);
+ rec.onend=()=>{if(ouve&&!parado)try{rec.start()}catch(e){}};try{rec.start()}catch(e){}};
+$('fs').onclick=()=>{parado=!parado;if(parado){ouve=false;$('fm').classList.remove('on');try{rec&&rec.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}est='livre';pend=null;PC.prev=null;botoes(false);pinta();$('bolha').textContent='■ PARADO. Toque ■ de novo para liberar.'}else $('bolha').textContent='liberado.'};
+window.ElxProg={interpreta,propor,codDe,estado:()=>({...PC,est,parado,etapa,passos:passos.length}),log:()=>LOG,contexto};
+pinta();
+</script></body></html>
