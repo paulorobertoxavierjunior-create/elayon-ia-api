@@ -6,7 +6,7 @@ header{padding:10px 14px;border-bottom:1px solid #243842}header small{display:bl
 #ind{margin:10px 14px;padding:8px 10px;border-radius:8px;background:var(--c);border-left:4px solid #22c55e;font-size:14px}
 #ind.at{border-color:#f59e0b}
 #tela{position:relative;margin:0 14px;height:260px;background:#fff;border-radius:10px;overflow:hidden;touch-action:manipulation}
-.q{position:absolute;width:33.333%;height:33.333%;border:1px solid #c9d8de;box-sizing:border-box;color:#b4c6cc;font-size:12px;padding:2px 4px}
+.q{position:absolute;z-index:1;pointer-events:none;width:33.333%;height:33.333%;border:1px solid #c9d8de;box-sizing:border-box;color:#b4c6cc;font-size:12px;padding:2px 4px}
 #cur{position:absolute;width:18px;height:18px;border-radius:50%;background:#0e7490;border:2px solid #fff;transform:translate(-50%,-50%);left:50%;top:50%;transition:left .25s,top .25s;z-index:3}
 .pt{position:absolute;width:26px;height:26px;border-radius:50%;background:#f59e0b;border:3px solid #fff;transform:translate(-50%,-50%);z-index:2;color:#000;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .pt i{position:absolute;top:28px;font-style:normal;background:#10303a;color:#fff;border-radius:6px;padding:1px 5px;font-size:11px;white-space:nowrap}
@@ -16,15 +16,31 @@ button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:1
 .p{background:var(--a);color:#042}.g{background:var(--c);color:var(--t);border:1px solid #2c4651}.r{background:#ef4444;color:#fff;width:100%}
 .f{flex:1}
 #voz,#lei{margin:0 14px 6px;min-height:20px;font-size:14px}#voz{color:var(--m)}#lei{color:#fbbf24}
+#fundo{position:absolute;z-index:0;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+#dedo{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #ef4444;background:rgba(239,68,68,.25);transform:translate(-50%,-50%);z-index:4;display:none;transition:left .55s,top .55s}
+.mk{position:absolute;transform:translate(-50%,-50%);background:#10303a;color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;z-index:2}
+details{margin:0 14px 10px;background:var(--c);border-radius:10px;padding:8px 10px}summary{font-weight:700}
+#acoes{font-size:13px;color:var(--m);margin:6px 0}
 pre{margin:10px 14px;font-size:12px;color:var(--m);white-space:pre-wrap;max-height:130px;overflow:auto}
 </style></head><body>
 <header><b>Tela de execução · teste</b><small>Simulação isolada: só mexe nesta tela. Calibra, fala, faz. Só movimento e clique em pontos de teste.</small></header>
 <div id="ind">● parado</div>
-<div id="tela"><div id="cur"></div></div>
+<div id="tela"><div id="fundo"></div><div id="dedo"></div><div id="cur"></div></div>
 <div class="box"><button class="g f" id="cal" type="button">1 · CALIBRAR AMBIENTE</button><button class="p f" id="fal" type="button" disabled>2 · FALAR</button></div>
 <div class="box"><button class="g f" id="acu" type="button">CALIBRAR ACURÁCIA (3 pontos)</button><button class="g f" id="fim" type="button" disabled>TERMINAR</button></div>
+<div class="box"><button class="g f" id="bol" type="button">BOLINHAS (toque, sem número)</button></div>
 <div id="voz"></div><div id="lei"></div>
 <div class="box"><input id="cmd" placeholder="ou escreva: 555 · 321 · esquerda 30 · cima 10 · clica" autocomplete="off"><button class="p" id="env">Enviar</button></div>
+<details id="pnl"><summary>PRINT DA TELA · posicionar toques (clica, arrasta, segura)</summary>
+<div class="box"><input id="png" type="file" accept="image/*"></div>
+<div class="box"><button class="g f" id="aTq" type="button">TOQUE (clica)</button><button class="g f" id="aAr" type="button">ARRASTA</button><button class="g f" id="aSo" type="button">SOLTA</button></div>
+<div class="box"><input id="segs" type="number" min="0.2" max="10" step="0.1" value="1" style="flex:0 0 70px;min-width:70px"><button class="g f" id="aSe" type="button">SEGURA (s)</button><button class="p f" id="aRo" type="button">RODAR</button><button class="g f" id="aLi" type="button">LIMPAR</button></div>
+<div id="acoes">Escolha um print. Toque nele (ou diga um código) para posicionar; depois TOQUE, ARRASTA/SOLTA ou SEGURA. Tudo simulado: nenhum toque real.</div>
+<div class="box"><button class="g f" id="aBx" type="button">Baixar toques (JSON)</button></div></details>
+<details id="rep"><summary>Repositório · sensor de campo e registro</summary>
+<div class="box"><input id="tk" type="password" placeholder="chave do GitHub (fica só neste aparelho)" autocomplete="off"><button class="g" id="tkS" type="button">Salvar</button></div>
+<div class="box"><button class="g f" id="bSens" type="button">LER SENSOR DE CAMPO</button><button class="g f" id="bEnv" type="button">ENVIAR REGISTRO</button></div>
+<small style="color:var(--m)">Só números (sem áudio, sem texto, sem imagem). Pasta execucao/ do repositório privado.</small></details>
 <div class="box"><button class="r" id="stop">PARAR</button></div>
 <div class="box"><button class="g f" id="baixa">Baixar registro (JSON)</button></div>
 <pre id="log"></pre>
@@ -32,7 +48,7 @@ pre{margin:10px 14px;font-size:12px;color:var(--m);white-space:pre-wrap;max-heig
 /* Sem confirmações: a voz executa direto. Segurança que fica: tela isolada, só movimento e clique em pontos de teste, PARAR, registro. */
 const $=i=>document.getElementById(i);const T=$('tela');
 for(let q=1;q<=9;q++){const d=document.createElement('div');d.className='q';d.textContent=q;d.style.left=((q-1)%3*33.333)+'%';d.style.top=(Math.floor((q-1)/3)*33.333)+'%';T.prepend(d)}
-let pos={x:.5,y:.5},base=null,parado=false,FIFO=[],pts=[],acu=null;
+let pos={x:.5,y:.5},base=null,parado=false,FIFO=[],pts=[],acu=null,modo='cursor',bol=null,acoes=[],arr=null,imgInfo=null;
 const f2=n=>n.toFixed(3).replace('.',',');
 const quad=(x,y)=>Math.min(2,Math.floor(y*3))*3+Math.min(2,Math.floor(x*3))+1;
 /* Código de 3 níveis (grade 27): cada dígito refina o quadrante anterior. */
@@ -46,25 +62,70 @@ function executar(t){if(parado){$('lei').textContent='PARADO. Toque em PARAR par
  t=t.trim().toLowerCase();let m;
  if(m=t.match(/^(?:mouse |ir |vai )?([1-9]{3})$/)){const c=codigo(m[1]);mover(c.x,c.y);$('lei').textContent='Fui para '+m[1];reg('mover',m[1]);ind('feito');return}
  if(m=t.match(/^(cima|baixo|esquerda|direita)\s+(\d{1,4})$/)){const n=+m[2],W=T.clientWidth,H=T.clientHeight;mover(pos.x+(m[1]==='esquerda'?-n/W:m[1]==='direita'?n/W:0),pos.y+(m[1]==='cima'?-n/H:m[1]==='baixo'?n/H:0));$('lei').textContent='Ajustei '+m[1]+' '+n+' px';reg('ajuste',m[1]+' '+n+' px');ind('feito');return}
- if(/^(clica|clique)$/.test(t)){clicar();return}
+ if(/^(clica|clique|toque)$/.test(t)){clicar();return}
+ if(t==='arrasta'){iniciaArr();return}
+ if(t==='solta'){soltaArr();return}
+ if(m=t.match(/^segura(?:\s+(\d{1,2}))?$/)){segura(m[1]?+m[1]:1);return}
  $('lei').textContent='Não entendi: "'+t+'" (use código de 3 dígitos, cima/baixo/esquerda/direita N, clica)';reg('recusado',t)}
 /* ---- acurácia: 3 pontos que somem ao tocar ---- */
 function iniciaAcu(){fimAcu(true);acu={hits:0,miss:0,erros:[]};const usados=new Set();
  while(pts.length<3){const x=Math.floor(Math.random()*27),y=Math.floor(Math.random()*27),k=x+','+y;if(usados.has(k))continue;usados.add(k);
   const px=(x+.5)/27,py=(y+.5)/27,d=document.createElement('div');d.className='pt';d.style.left=(px*100)+'%';d.style.top=(py*100)+'%';d.innerHTML=(pts.length+1)+'<i>'+cod3(px,py)+'</i>';T.append(d);pts.push({x:px,y:py,el:d,cod:cod3(px,py)})}
  $('fim').disabled=false;$('lei').textContent='Leve o cursor a cada ponto pelo código dele e diga "clica".';reg('acuracia','início: '+pts.map(p=>p.cod).join(' '))}
-function clicar(){if(!pts.length){$('lei').textContent='Clique em '+cod3(pos.x,pos.y)+' (sem pontos de teste ativos)';reg('clique',cod3(pos.x,pos.y));return}
+function clicar(){if(modo==='bolinhas'){toqueBol(pos.x*T.clientWidth,pos.y*T.clientHeight);return}if(modo==='print'){addAcao({acao:'toque',ms:80});return}if(!pts.length){$('lei').textContent='Clique em '+cod3(pos.x,pos.y)+' (sem pontos de teste ativos)';reg('clique',cod3(pos.x,pos.y));return}
  const W=T.clientWidth,H=T.clientHeight;let bi=-1,bd=1e9;pts.forEach((p,i)=>{const d=Math.hypot((p.x-pos.x)*W,(p.y-pos.y)*H);if(d<bd){bd=d;bi=i}});
  const lim=Math.min(W,H)/27*1.2; /* tolerância: cerca de uma célula da grade 27 */
  if(bd<=lim){pts[bi].el.remove();const pc=pts.splice(bi,1)[0];acu.hits++;acu.erros.push(bd);reg('acerto',pc.cod+' · erro '+bd.toFixed(1)+' px');$('lei').textContent='Acertou '+pc.cod+' (erro '+bd.toFixed(1)+' px). Faltam '+pts.length+'.'}
  else{acu.miss++;reg('erro','clique a '+bd.toFixed(0)+' px do ponto mais perto');$('lei').textContent='Errou: ficou a '+bd.toFixed(0)+' px do ponto mais perto.'}
  if(!pts.length)fimAcu(false)}
 function fimAcu(silencio){pts.forEach(p=>p.el.remove());const faltam=pts.length;pts=[];$('fim').disabled=true;if(!acu)return;
- if(!silencio){const e=acu.erros,med=e.length?e.reduce((a,b)=>a+b,0)/e.length:0;const r='Acurácia: '+acu.hits+' acertos, '+acu.miss+' erros, erro médio '+med.toFixed(1)+' px'+(faltam?' (terminou com '+faltam+' pontos sem tocar)':'')+'. Toque em CALIBRAR ACURÁCIA para recomeçar.';$('lei').textContent=r;reg('acuracia','fim · '+r)}acu=null}
+ if(!silencio){const e=acu.erros,med=e.length?e.reduce((a,b)=>a+b,0)/e.length:0;const r='Acurácia: '+acu.hits+' acertos, '+acu.miss+' erros, erro médio '+med.toFixed(1)+' px'+(faltam?' (terminou com '+faltam+' pontos sem tocar)':'')+'. Toque em CALIBRAR ACURÁCIA para recomeçar.';$('lei').textContent=r;reg('acuracia','fim · '+r);enviarNum('execucao',{tipo:'acuracia_3_pontos',versao:1,em:new Date().toISOString(),acertos:acu.hits,erros:acu.miss,erro_medio_px:+med.toFixed(1),aviso:'só números'})}acu=null}
+
+/* ---- bolinhas: uma some ao tocar e aparece outra, sem número, para aferir a precisão ---- */
+function iniciaBol(){fimAcu(true);fimBol(true);modo='bolinhas';bol={n:0,tot:10,hits:0,miss:0,erros:[],tempos:[],el:null,x:0,y:0,t0:0};proxBol();$('fim').disabled=false;$('lei').textContent='Toque na bolinha com o dedo (ou leve o cursor e diga clica). 10 bolinhas.';reg('bolinhas','início')}
+function proxBol(){if(bol.el){bol.el.remove();bol.el=null}if(bol.n>=bol.tot){fimBol(false);return}const W=T.clientWidth,H=T.clientHeight,m=24,x=m+Math.random()*(W-2*m),y=m+Math.random()*(H-2*m),d=document.createElement('div');d.className='pt';d.style.left=x+'px';d.style.top=y+'px';d.style.width=d.style.height='30px';T.append(d);bol.el=d;bol.x=x;bol.y=y;bol.t0=performance.now();bol.n++}
+function toqueBol(px,py){if(!bol)return;const d=Math.hypot(px-bol.x,py-bol.y);if(d<=18){bol.hits++;bol.erros.push(d);bol.tempos.push(performance.now()-bol.t0);reg('bolinha','acerto '+bol.hits+' · erro '+d.toFixed(1)+' px');proxBol()}else{bol.miss++;reg('erro-bolinha',d.toFixed(0)+' px')}}
+function fimBol(silencio){if(bol&&bol.el)bol.el.remove();const b=bol;bol=null;if(modo==='bolinhas')modo='cursor';$('fim').disabled=true;if(!b||silencio)return;
+ const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,r={tipo:'bolinhas',versao:1,em:new Date().toISOString(),total:b.tot,acertos:b.hits,erros:b.miss,erro_medio_px:+med(b.erros).toFixed(1),tempo_medio_ms:Math.round(med(b.tempos)),tela:{w:T.clientWidth,h:T.clientHeight},aviso:'só números'};
+ $('lei').textContent='Bolinhas: '+r.acertos+' de '+r.total+' · erros '+r.erros+' · erro médio '+r.erro_medio_px+' px · tempo médio '+r.tempo_medio_ms+' ms. Toque em BOLINHAS para recomeçar.';reg('bolinhas','fim · '+r.acertos+'/'+r.total+' · erro médio '+r.erro_medio_px+' px');enviarNum('execucao',r)}
+T.addEventListener('pointerdown',e=>{const rc=T.getBoundingClientRect(),px=e.clientX-rc.left,py=e.clientY-rc.top;if(modo==='bolinhas'){toqueBol(px,py);return}if(modo==='print'){mover(px/T.clientWidth,py/T.clientHeight);ind('posicionado',true)}});
+/* ---- print da tela: posicionar toques (clica, arrasta, segura). Tudo simulado ---- */
+$('png').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const Wmax=T.parentElement.clientWidth-28,rat=im.naturalHeight/im.naturalWidth;let H=Wmax*rat,W=Wmax;if(H>520){H=520;W=H/rat}T.style.width=W+'px';T.style.height=H+'px';T.style.marginLeft='auto';T.style.marginRight='auto';$('fundo').style.backgroundImage='url('+u+')';imgInfo={w:im.naturalWidth,h:im.naturalHeight};modo='print';acoes=[];arr=null;lista();$('acoes').textContent='Print carregado ('+imgInfo.w+'×'+imgInfo.h+'). Toque nele ou diga um código para posicionar.';reg('print','carregado '+imgInfo.w+'x'+imgInfo.h)};im.src=u};
+const C3=()=>cod3(pos.x,pos.y);
+function addAcao(o){if(modo!=='print'){$('lei').textContent='Escolha um print antes (painel PRINT DA TELA).';return}o.n=acoes.length+1;o.x=o.x??pos.x;o.y=o.y??pos.y;o.cod=o.cod??C3();acoes.push(o);lista();reg('acao',o.n+' '+o.acao+' em '+o.cod)}
+function iniciaArr(){if(modo!=='print'){$('lei').textContent='Escolha um print antes.';return}arr={x:pos.x,y:pos.y,cod:C3()};$('lei').textContent='Arrasto começa em '+arr.cod+'. Leve o cursor ao fim e diga solta.'}
+function soltaArr(){if(!arr){$('lei').textContent='Diga arrasta antes.';return}const a=arr;arr=null;addAcao({acao:'arrasta',x:a.x,y:a.y,x2:pos.x,y2:pos.y,cod:a.cod,cod2:C3(),ms:600})}
+function segura(s){addAcao({acao:'segura',ms:Math.round(s*1000)})}
+function lista(){T.querySelectorAll('.mk').forEach(m=>m.remove());acoes.forEach(a=>{const m=document.createElement('div');m.className='mk';m.style.left=(a.x*100)+'%';m.style.top=(a.y*100)+'%';m.textContent=a.n;T.append(m)});$('acoes').textContent=acoes.length?acoes.map(a=>a.n+'. '+a.acao+' '+a.cod+(a.cod2?' → '+a.cod2:'')+(a.acao==='segura'?' '+(a.ms/1000)+' s':'')).join(' · '):'Sem toques ainda.'}
+const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+async function rodar(){if(!acoes.length){$('lei').textContent='Sem toques para rodar.';return}const d=$('dedo');d.style.display='block';for(const a of acoes){if(parado)break;d.style.left=(a.x*100)+'%';d.style.top=(a.y*100)+'%';await dormir(650);if(parado)break;
+  if(a.acao==='toque'){d.style.transform='translate(-50%,-50%) scale(.6)';await dormir(150);d.style.transform='translate(-50%,-50%)'}
+  else if(a.acao==='segura'){d.style.transform='translate(-50%,-50%) scale(1.5)';await dormir(a.ms);d.style.transform='translate(-50%,-50%)'}
+  else if(a.acao==='arrasta'){d.style.transform='translate(-50%,-50%) scale(.8)';d.style.left=(a.x2*100)+'%';d.style.top=(a.y2*100)+'%';await dormir(a.ms+200);d.style.transform='translate(-50%,-50%)'}
+  reg('simulado',a.n+' '+a.acao)}d.style.display='none';$('lei').textContent=parado?'Parado.':'Simulação concluída ('+acoes.length+' toques). Nada foi tocado de verdade.'}
+$('aTq').onclick=()=>addAcao({acao:'toque',ms:80});$('aAr').onclick=iniciaArr;$('aSo').onclick=soltaArr;$('aSe').onclick=()=>segura(+$('segs').value||1);$('aRo').onclick=rodar;$('aLi').onclick=()=>{acoes=[];arr=null;lista()};
+$('aBx').onclick=()=>{const b=new Blob([JSON.stringify({tipo:'toques',versao:1,tela:{w:T.clientWidth,h:T.clientHeight},imagem:imgInfo,acoes,aviso:'só coordenadas normalizadas; sem imagem'},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='toques.json';a.click()};
+window.__acoes=()=>acoes;
+/* ---- repositório: registro da execução sobe, sensor de campo desce (só números) ---- */
+const REPO='paulorobertoxavierjunior-create/elayon-campo';let tk='';try{tk=localStorage.getItem('elx_campo_tk')||''}catch(e){}
+if(tk)$('tk').placeholder='chave salva neste aparelho';
+$('tkS').onclick=()=>{const v=$('tk').value.trim();if(!v)return;tk=v;try{localStorage.setItem('elx_campo_tk',v)}catch(e){}$('tk').value='';$('tk').placeholder='chave salva neste aparelho';$('voz').textContent='Chave salva só neste aparelho.'};
+const H=()=>({'Authorization':'Bearer '+tk,'Accept':'application/vnd.github+json'});
+async function enviarNum(pasta,obj){if(!tk){$('voz').textContent='Sem chave: resultado só na tela (use Baixar registro).';return{ok:false}}
+ const nome=new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+ try{const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+pasta+'/'+nome,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H()),body:JSON.stringify({message:'execucao: '+nome,content:btoa(unescape(encodeURIComponent(JSON.stringify(obj))))})});
+  if(!r.ok){$('voz').textContent='Não consegui enviar ('+r.status+').';return{ok:false}}reg('enviado',pasta+'/'+nome);$('voz').textContent='Enviado ao repositório: '+pasta+'/'+nome;return{ok:true}}catch(e){$('voz').textContent='Sem rede: '+e.message;return{ok:false}}}
+$('bEnv').onclick=()=>enviarNum('execucao',{tipo:'registro_execucao',versao:1,em:new Date().toISOString(),piso_calibrado_db:base,registro:FIFO.filter(l=>l.estado!=='voz'),aviso:'só números e eventos; sem áudio e sem texto falado'});
+$('bSens').onclick=async()=>{if(!tk){$('voz').textContent='Sem chave neste aparelho: cole a chave em Repositório.';return}
+ try{const l=await fetch('https://api.github.com/repos/'+REPO+'/contents/relatorios',{headers:H()});if(!l.ok){$('voz').textContent='Não consegui ler o sensor ('+l.status+').';return}
+  const arq=(await l.json()).map(x=>x.name).sort();if(!arq.length){$('voz').textContent='O sensor ainda não enviou relatório.';return}
+  const u=arq[arq.length-1],c=await fetch('https://api.github.com/repos/'+REPO+'/contents/relatorios/'+u,{headers:Object.assign({},H(),{'Accept':'application/vnd.github.raw'})}),j=await c.json();
+  $('voz').textContent='Sensor de campo ('+u.slice(0,19)+'): piso '+j.piso_ruido_db+' dB · SNR '+j.snr_db+' dB · atividade '+j.atividade_pct+'% · '+j.pausas+' pausas.';reg('sensor','piso '+j.piso_ruido_db+' dB · SNR '+j.snr_db+' dB')}catch(e){$('voz').textContent='Sem rede: '+e.message}};
+
 /* ---- voz: calibra o ambiente, escuta, alinha à palavra mais parecida, executa ao fim da fala ---- */
 const sem=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
-const VOC=['cima','baixo','esquerda','direita','mouse','clica','clique','parar'];
+const VOC=['cima','baixo','esquerda','direita','mouse','clica','clique','toque','parar','arrasta','solta','segura'];
 const NUM={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100};
 const mp=(w,l)=>{let b=null,bd=9;for(const c of l){const d=lev(w,c);if(d<bd){bd=d;b=c}}return b&&bd<=Math.max(1,Math.floor(b.length*.4))?b:null};
 function alinhar(texto){const toks=sem(texto).split(' ').filter(Boolean);if(!toks.length)return{erro:'não ouvi nada'};const out=[],notas=[];
@@ -74,7 +135,10 @@ function alinhar(texto){const toks=sem(texto).split(' ').filter(Boolean);if(!tok
   if(cv){if(cv!==w)notas.push(w+'→'+cv);out.push({v:cv});continue}
   return{erro:'palavra desconhecida: "'+w+'"'}}
  if(out.some(o=>o.v==='parar'))return{cmd:'parar',notas};
- if(out.some(o=>o.v==='clica'||o.v==='clique'))return{cmd:'clica',notas};
+ if(out.some(o=>o.v==='clica'||o.v==='clique'||o.v==='toque'))return{cmd:'clica',notas};
+ if(out.some(o=>o.v==='arrasta'))return{cmd:'arrasta',notas};
+ if(out.some(o=>o.v==='solta'))return{cmd:'solta',notas};
+ if(out.some(o=>o.v==='segura')){const n=out.filter(o=>o.n!==undefined).map(o=>+o.n).reduce((a,b)=>a+b,0);return{cmd:'segura '+(n||1),notas}}
  const dir=out.find(o=>o.v&&['cima','baixo','esquerda','direita'].includes(o.v)),ns=out.filter(o=>o.n!==undefined).map(o=>+o.n);
  if(dir){if(!ns.length)return{erro:'faltou o valor do ajuste (px)'};return{cmd:dir.v+' '+ns.reduce((a,b)=>a+b,0),notas}}
  const ds=out.filter(o=>o.n!==undefined).map(o=>o.n).join('');
@@ -98,7 +162,7 @@ function enviarVoz(t){const a=alinhar(t);reg('voz','"'+t.trim()+'"');
  $('voz').textContent='Ouvi "'+t.trim()+'"'+(a.notas.length?' (alinhei: '+a.notas.join(', ')+')':'')+' → '+a.cmd;
  if(a.cmd==='parar'){$('stop').click();return}executar(a.cmd)}
 $('env').onclick=()=>{const v=$('cmd').value;$('cmd').value='';if(v.trim())executar(v)};$('cmd').onkeydown=e=>{if(e.key==='Enter')$('env').onclick()};
-$('acu').onclick=()=>{if(parado)return;iniciaAcu()};$('fim').onclick=()=>fimAcu(false);
+$('acu').onclick=()=>{if(parado)return;modo='cursor';iniciaAcu()};$('bol').onclick=()=>{if(parado)return;iniciaBol()};$('fim').onclick=()=>{if(bol)fimBol(false);else fimAcu(false)};
 $('stop').onclick=()=>{parado=!parado;$('stop').textContent=parado?'RETOMAR':'PARAR';ind(parado?'PARADO':'parado',parado);reg(parado?'parada':'retomada')};
 $('baixa').onclick=()=>{const b=new Blob([JSON.stringify({registro:FIFO},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='registro-execucao.json';a.click()};
 ind('parado');
