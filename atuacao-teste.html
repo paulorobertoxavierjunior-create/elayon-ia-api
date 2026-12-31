@@ -20,7 +20,8 @@ pre{margin:10px 14px;font-size:12px;color:#8fa7b1;white-space:pre-wrap;max-heigh
 <header><b>Tela de teste · atuação</b><small>Só esta tela. Não controla o PC nem outro aparelho. Uma ação por vez, com o seu ok.</small></header>
 <div id="ind">● parado · aguardando comando</div>
 <div id="tela"><div class="alvo" id="a1" style="left:12%;top:14%">ALVO 1</div><div class="alvo" id="a2" style="left:62%;top:42%">ALVO 2</div><div id="campo"></div><div id="cur"></div></div>
-<div class="box"><button class="g" id="cal" type="button">1 · CALIBRAR AMBIENTE</button><button class="g" id="lib" type="button">2 · LIBERAR EXECUÇÃO (0/3)</button><button class="p" id="fal" type="button" disabled>3 · FALAR</button></div>
+<div class="box"><button class="g" id="cal" type="button">1 · CALIBRAR AMBIENTE</button><button class="g" id="lib" type="button">3 · LIBERAR EXECUÇÃO (0/3)</button><button class="p" id="fal" type="button" disabled>4 · FALAR</button></div>
+<div class="box"><input id="sete" inputmode="numeric" maxlength="1" placeholder="2 · digite 7" style="max-width:130px"><button class="g" id="cfg" type="button">CONFIRMAR CONFIGURAÇÃO</button></div>
 <div id="voz" style="margin:0 14px;color:#8fa7b1;font-size:14px;min-height:20px"></div>
 <div class="box"><input id="cmd" placeholder='555 · 321 · cima 10 · baixo 30 · esquerda 5 · clicar · digitar olá' autocomplete="off"><button class="p" id="env">Ler</button><button class="g" id="mic" type="button">🎤</button></div>
 <div id="lei" aria-live="polite"></div>
@@ -37,7 +38,7 @@ const num=v=>parseFloat(v.replace(',','.'));
 const PERMITIDAS=['mover']; /* escopo de hoje: só movimento. clicar e digitar ficam desligados até o Paulo liberar. */
 const $=i=>document.getElementById(i);
 for(let q=1;q<=9;q++){const d=document.createElement('div');d.className='q';d.textContent=q;d.style.left=((q-1)%3*33.333)+'%';d.style.top=(Math.floor((q-1)/3)*33.333)+'%';$('tela').prepend(d)}
-let liberada=false,nconf=0,base=null,pend=null,pos={x:0.5,y:0.5},log=[],parado=false;
+let cfgOk=false,liberada=false,nconf=0,base=null,pend=null,pos={x:0.5,y:0.5},log=[],parado=false;
 function interpretar(t){
  t=t.trim().toLowerCase();let m;
  if(m=t.match(/^(?:mover(?: para)? )?(?:quadrante )?([1-9]{1,6})$/)||t.match(/^(?:mover(?: para)? )?quadrante ([1-9](?:\s*sub\s*[1-9]){0,5})$/)){const ds=m[1].replace(/[^1-9]/g,'');const c=codigo(ds);return{acao:'mover',x:c.x,y:c.y,txt:`mover o cursor para o quadrante ${ds.split('').join(' sub ')} (x ${f2(c.x)} · y ${f2(c.y)})`}}
@@ -51,7 +52,7 @@ const ind=(s,at)=>{$('ind').textContent='● '+s+' · x '+f2(pos.x)+' · y '+f2(
 function ler(){if(parado)return;const r=interpretar($('cmd').value);
  if(r.erro){$('lei').textContent='⚠ '+r.erro;pend=null;$('ok').hidden=$('nao').hidden=true;reg({estado:'recusado',txt:r.erro});return}
  if(!PERMITIDAS.includes(r.acao)){$('lei').textContent='Fora do escopo de hoje (só movimento): '+r.acao;reg({estado:'recusado',txt:'fora do escopo: '+r.acao});return}
- if(!liberada){$('lei').textContent='Execução bloqueada. Toque em LIBERAR EXECUÇÃO (3 confirmações).';reg({estado:'bloqueado',txt:r.txt});return}
+ if(!liberada){$('lei').textContent='Execução bloqueada. Toque em 3 · LIBERAR EXECUÇÃO (depois de calibrar e digitar 7).';reg({estado:'bloqueado',txt:r.txt});return}
  pend=r;$('lei').textContent='Entendi: '+r.txt+'. Executo?';$('ok').hidden=$('nao').hidden=false;ind('aguardando o seu ok',true);reg({estado:'lido',txt:r.txt})}
 function exec(){if(!pend||parado)return;const r=pend;pend=null;$('ok').hidden=$('nao').hidden=true;ind('executando: '+r.acao,true);
  if(r.acao==='mover'){pos={x:r.x,y:r.y};$('cur').style.left=(r.x*100)+'%';$('cur').style.top=(r.y*100)+'%'}
@@ -60,7 +61,7 @@ function exec(){if(!pend||parado)return;const r=pend;pend=null;$('ok').hidden=$(
  reg({estado:'feito',txt:r.txt});$('lei').textContent='Feito: '+r.txt;$('cmd').value='';setTimeout(()=>ind('parado · aguardando comando',false),400)}
 $('env').onclick=ler;$('cmd').onkeydown=e=>{if(e.key==='Enter')ler()};$('ok').onclick=exec;
 $('nao').onclick=()=>{pend=null;$('ok').hidden=$('nao').hidden=true;$('lei').textContent='Cancelado.';ind('parado · aguardando comando',false);reg({estado:'cancelado'})};
-$('stop').onclick=()=>{parado=!parado;if(parado){liberada=false;nconf=0;$('lib').textContent='2 · LIBERAR EXECUÇÃO (0/3)'}else{$('voz').textContent='Retomado. Libere a execução de novo (3 confirmações).'};pend=null;$('ok').hidden=$('nao').hidden=true;$('stop').textContent=parado?'RETOMAR':'PARAR';ind(parado?'PARADO pelo botão':'parado · aguardando comando',parado);reg({estado:parado?'parada':'retomada'})};
+$('stop').onclick=()=>{parado=!parado;if(parado){liberada=false;nconf=0;cfgOk=false;$('sete').value='';$('cfg').textContent='CONFIRMAR CONFIGURAÇÃO';$('lib').textContent='3 · LIBERAR EXECUÇÃO (0/3)'}else{$('voz').textContent='Retomado. Calibre se precisar, digite 7 e libere de novo.'};pend=null;$('ok').hidden=$('nao').hidden=true;$('stop').textContent=parado?'RETOMAR':'PARAR';ind(parado?'PARADO pelo botão':'parado · aguardando comando',parado);reg({estado:parado?'parada':'retomada'})};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('mic').hidden=true;
 /* ---- VOZ: calibra o ambiente, escuta, alinha à palavra mais parecida, só envia ao desligar o mic ---- */
@@ -88,19 +89,22 @@ function alinhar(texto){ /* devolve {cmd, notas} ou {erro} */
 $('cal').onclick=async()=>{try{$('voz').textContent='Calibrando o ambiente… fique em silêncio por 3 s.';const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize),v=[];
  const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;v.push(20*Math.log10(Math.sqrt(q/buf.length)+1e-9))},100);
  await new Promise(r=>setTimeout(r,3000));clearInterval(iv);st.getTracks().forEach(t=>t.stop());ac.close();v.sort((a,b)=>a-b);base=v[Math.floor(v.length/2)];
- $('voz').textContent='Ambiente calibrado: piso '+base.toFixed(1)+' dB. Agora libere a execução e fale.';reg({estado:'calibrado',txt:'piso '+base.toFixed(1)+' dB'});$('fal').disabled=false}catch(e){$('voz').textContent='Sem acesso ao microfone: '+e.message;reg({estado:'erro',txt:'microfone'})}};
+ $('voz').textContent='Ambiente calibrado: piso '+base.toFixed(1)+' dB. Agora libere a execução e fale.';reg({estado:'calibrado',txt:'piso '+base.toFixed(1)+' dB'});$('fal').disabled=false;resumo()}catch(e){$('voz').textContent='Sem acesso ao microfone: '+e.message;reg({estado:'erro',txt:'microfone'})}};
+// resumo da configuração + confirmação digitando 7
+function resumo(){$('voz').textContent='Configuração: calibração '+(base===null?'NÃO feita':'feita (piso '+base.toFixed(1)+' dB)')+' · escopo: só movimento · este aparelho executa · sensor de campo em outro aparelho · nada sai desta tela. Digite 7 para confirmar.'}
+$('cfg').onclick=()=>{if(parado)return;if(base===null){$('voz').textContent='Calibre o ambiente antes (botão 1).';return}resumo();if($('sete').value.trim()!=='7'){$('voz').textContent+=' (falta digitar 7)';return}cfgOk=true;$('voz').textContent='Configuração confirmada com o 7. Agora libere a execução (botão 3, três confirmações).';reg({estado:'config',txt:'confirmada com 7; piso '+base.toFixed(1)+' dB'});$('cfg').textContent='CONFIGURAÇÃO CONFIRMADA ✓'};
 // 3 confirmações para liberar
 const PERG=['1 de 3: liberar execução de MOVIMENTO só nesta tela de teste?','2 de 3: confirma de novo? Nada sai desta tela.','3 de 3: última confirmação. Você pode parar a qualquer momento.'];
-$('lib').onclick=()=>{if(parado)return;if(liberada){return}if(nconf<3){$('voz').textContent='Confirmação '+PERG[nconf];nconf++;$('lib').textContent='2 · LIBERAR EXECUÇÃO ('+nconf+'/3)';reg({estado:'confirmacao',txt:nconf+' de 3'})}
- if(nconf===3){const b=$('lib');b.textContent='2 · EXECUÇÃO LIBERADA ✓';liberada=true;ind('execução liberada (só movimento)',true);reg({estado:'liberada',txt:'3 confirmações'})}};
+$('lib').onclick=()=>{if(parado)return;if(liberada){return}if(!cfgOk){$('voz').textContent='Primeiro confirme a configuração: calibre (1) e digite 7 (2).';return}if(nconf<3){$('voz').textContent='Confirmação '+PERG[nconf];nconf++;$('lib').textContent='3 · LIBERAR EXECUÇÃO ('+nconf+'/3)';reg({estado:'confirmacao',txt:nconf+' de 3'})}
+ if(nconf===3){const b=$('lib');b.textContent='3 · EXECUÇÃO LIBERADA ✓';liberada=true;ind('execução liberada (só movimento)',true);reg({estado:'liberada',txt:'3 confirmações'})}};
 // escuta: só envia ao desligar o mic
 let rec=null,ouvindo='';
 $('fal').onclick=()=>{if(!SR){$('voz').textContent='Este navegador não tem reconhecimento de voz; digite o comando.';return}
  if(rec){rec.stop();return}
  rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;ouvindo='';
  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)ouvindo+=e.results[i][0].transcript+' '};
- rec.onend=()=>{rec=null;$('fal').textContent='3 · FALAR';enviarVoz(ouvindo)};
- try{rec.start();$('fal').textContent='3 · PARAR DE FALAR (envia ao desligar)';$('voz').textContent='Ouvindo… toque de novo para desligar o mic e enviar.'}catch(e){rec=null}};
+ rec.onend=()=>{rec=null;$('fal').textContent='4 · FALAR';enviarVoz(ouvindo)};
+ try{rec.start();$('fal').textContent='4 · PARAR DE FALAR (envia ao desligar)';$('voz').textContent='Ouvindo… toque de novo para desligar o mic e enviar.'}catch(e){rec=null}};
 function enviarVoz(t){const a=alinhar(t);reg({estado:'voz',txt:'"'+t.trim()+'"'});
  if(a.erro){$('voz').textContent='Ouvi "'+t.trim()+'": '+a.erro;return}
  if(a.cmd==='parar'){$('stop').click();return}
