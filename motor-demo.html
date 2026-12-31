@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motor · demo</title><style>body{font-family:sans-serif;margin:0;padding:12px;background:#0b141a;color:#e6f6fa}
+button,input{font-size:16px;padding:12px;margin:6px 0;border-radius:8px}.blk{height:700px;border-top:1px dashed #345;padding-top:8px}#zona{height:90px;border:1px dashed #22d3ee;position:relative}#bola{position:absolute;left:10px;top:25px;width:40px;height:40px;border-radius:50%;background:#22d3ee;touch-action:none}</style>
+<h3>Motor · demo (tela longa)</h3><button id="b1" onclick="n.textContent=+n.textContent+1">somar</button> <b id="n">0</b>
+<div class="blk">bloco 1 · role para baixo</div>
+<label><input id="ck" type="checkbox"> marcar</label><br><input id="txt" placeholder="campo de texto">
+<div class="blk">bloco 2</div>
+<div id="zona"><div id="bola"></div></div>
+<p>Senha de teste (bloqueada): <input id="senha" type="password" value="123"></p>
+<div class="blk">bloco 3 · fim</div><button id="b3" onclick="n.textContent='fim'">botão do fim</button>
+<script>let d=0,ox=0;const b=document.getElementById('bola');
+b.addEventListener('pointerdown',e=>{d=1;ox=e.clientX-b.offsetLeft});addEventListener('pointermove',e=>{if(d)b.style.left=Math.max(0,e.clientX-ox)+'px'});addEventListener('pointerup',()=>d=0);</script>
+<script src="motor.js"></script></html>
