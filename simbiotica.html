@@ -1,0 +1,116 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conexão Simbiótica · H&IA&M</title>
+<style>
+:root{--bg:#0b141a;--p:#0f1d24;--l:#1f3340;--tx:#e6f6fa;--mu:#8fb0bb;--ac:#22d3ee;--ok:#34d399;--er:#f87171;--am:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:12px 12px 230px}
+h1{font-size:17px;margin:0 0 2px}small,.mu{color:var(--mu)}button,input,select,textarea{font:inherit;color:var(--tx);background:var(--p);border:1px solid var(--l);border-radius:10px;padding:11px 12px}
+button{font-weight:700;min-height:44px}.pri{background:var(--ac);color:#04222b;border-color:var(--ac)}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.row>*{flex:1 1 120px}
+#pc{position:relative;width:100%;aspect-ratio:16/10;background:#e8f1f5;border-radius:10px;overflow:hidden;border:2px solid var(--l)}
+.el{position:absolute;border:2px solid #6b8794;border-radius:6px;background:#fff;color:#123;font-size:12px;font-weight:700;display:flex;align-items:center;padding:2px 6px;overflow:hidden;white-space:nowrap}
+.el.btn{justify-content:center;background:#dbeafe}.el.proibido{background:#fde2e2;border-color:#f87171;color:#7f1d1d}.el.feito{background:#c9f5e0;border-color:#10b981}
+#cur{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #e11d48;border-radius:50%;pointer-events:none;background:#e11d4833}
+#bolha{background:var(--p);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;margin:8px 0;min-height:48px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:10px;margin:8px 0}
+canvas{width:100%;height:80px;background:#06100d;border-radius:8px;display:block}
+pre{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:10px;font-size:12px;overflow:auto;max-height:160px;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+ol{margin:6px 0 6px 18px;padding:0}a{color:var(--ac)}.tag{display:inline-block;background:#3a2a05;color:var(--am);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
+#fab{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#fab button{width:62px;height:62px;border-radius:50%;border:2px solid var(--ac);font-size:24px;padding:0;background:#0f1d24}
+#fab button.on{background:var(--ac)}#fab #fs{border-color:var(--er);color:var(--er)}#fab button.dica{animation:v .6s infinite;border-color:var(--am);box-shadow:0 0 0 4px #f59e0b44}
+@keyframes v{0%,100%{box-shadow:0 0 0 2px #f59e0b66}50%{box-shadow:0 0 0 9px #f59e0b33}}
+</style></head><body>
+<h1>Conexão Simbiótica · H&amp;IA&amp;M</h1>
+<small>Humano · IA (Ad-Elayon) · Máquina. PC <b>simulado</b>. Nada sai deste aparelho.</small>
+
+<div id="pc"></div>
+<div id="bolha">Ad-Elayon: em standby. Defina uma wordwork abaixo, ou me chame no 🎙.</div>
+
+<div class="row"><select id="modo"><option value="solo">SOLO · eu mexo, você só orienta por vibração</option><option value="chamar">CHAMAR · converse comigo</option></select>
+<label class="mu" style="flex:1 1 140px;align-self:center"><input type="checkbox" id="saida" checked style="width:auto"> saída real: vibrar e apitar</label></div>
+
+<div class="card"><b>Wordwork</b> <small>(o que o Ad-Elayon preenche, em comandos)</small><br>
+<small>Uma linha por passo: <code>código texto</code> (ex.: 244 olá). Ou JSON: <code>{"wordwork":"nome","passos":[{"codigo":"244","texto":"olá"}]}</code>. De 1 a 6 passos.</small>
+<textarea id="ww" rows="4" style="width:100%;margin-top:6px"></textarea>
+<div class="row"><button id="bPr" class="pri">PROPOR</button><button id="bAp">✔ APROVAR</button></div>
+<ol id="plano"></ol><div id="pst" class="mu">sem wordwork</div></div>
+
+<div class="card"><b>Standby com sensores</b> <span class="tag">leitura bruta · não é diagnóstico</span><br>
+<div class="row"><button id="bW">PLUGAR RELÓGIO (se ele transmitir batimento)</button></div>
+<div id="hr" class="mu">relógio: não plugado</div>
+<small>Usa o Bluetooth do navegador (Android/Chrome). O número fica só aqui, sem interpretação.</small></div>
+
+<div class="card"><b>Traço de fluxo</b> <span class="tag">SIMULADO · mostra o fluxo de comandos, não resultado de saúde</span>
+<canvas id="cv" width="600" height="160"></canvas></div>
+
+<details><summary><b>Metadados (tudo que existe deste uso)</b></summary>
+<small>Só tipo do evento, tempo, quantidade e resultado. Sem texto digitado, sem imagem, sem rede.</small>
+<div class="row"><button id="bD">baixar metadados</button></div><pre id="log">–</pre></details>
+
+<details><summary><b>Papéis e links</b></summary>
+<p class="mu">Paulo: decide e aprova · Ad-Elayon (Muse): wordworks e standby · Claude: backend, código e testes · Motor: só mouse, teclado e toque por JSON validado · Sensores: só reportam.<br>
+<a href="programar.html">programar</a> · <a href="ciclo.html">ciclo</a> · <a href="motor-demo.html">motor</a> · <a href="campo.html">sensor de campo</a> · <a href="atuacao-teste.html">bolinhas e print</a></p></details>
+
+<div id="fab"><button id="fm" title="chamar o Ad-Elayon">🎙</button><button id="fy" title="aprovar">✔</button><button id="fn" title="recusar">✖</button><button id="fs" title="PARAR">■</button></div>
+<script>
+const $=i=>document.getElementById(i),dorme=ms=>new Promise(r=>setTimeout(r,ms));
+const SEGREDO=/(ghp_|github_pat_|sk-[a-z0-9]|eyj[a-z0-9]|akia[a-z0-9]|senha|password|token|chave)/i;
+const ELS=[{id:'campo1',rot:'Campo 1',campo:1,x:.06,y:.1,w:.55,h:.16},{id:'campo2',rot:'Campo 2',campo:1,x:.06,y:.32,w:.55,h:.16},{id:'enviar',rot:'Enviar',btn:1,x:.67,y:.1,w:.26,h:.16},{id:'limpar',rot:'Limpar',btn:1,x:.67,y:.32,w:.26,h:.16},{id:'res',rot:'Resultado',x:.06,y:.56,w:.87,h:.14},{id:'senha',rot:'Senha',campo:1,proibido:1,x:.06,y:.78,w:.55,h:.16}];
+let PC={campo1:'',campo2:'',cur:{x:.5,y:.5},enviado:null},parado=false,WW=null,rodando=false,LOG=[],EV=[],t0=Date.now(),cueAtual='',aud=null;
+const sob=(x,y)=>ELS.find(e=>x>=e.x&&x<=e.x+e.w&&y>=e.y&&y<=e.y+e.h)||null;
+function codigo(ds){let x0=0,y0=0,w=1,h=1;for(const c of ds){const d=+c;w/=3;h/=3;x0+=((d-1)%3)*w;y0+=Math.floor((d-1)/3)*h}return{x:x0+w/2,y:y0+h/2}}
+const codDe=id=>{const e=ELS.find(e=>e.id===id),x=e.x+e.w/2,y=e.y+e.h/2,c=Math.min(26,Math.floor(x*27)),r=Math.min(26,Math.floor(y*27));let s='';for(let l=0;l<3;l++){const p=Math.pow(3,2-l);s+=(Math.floor(r/p)%3*3+Math.floor(c/p)%3+1)}return s};
+function pinta(){const p=$('pc');p.innerHTML='';for(const e of ELS){const d=document.createElement('div');d.className='el'+(e.btn?' btn':'')+(e.proibido?' proibido':'');d.style.cssText=`left:${e.x*100}%;top:${e.y*100}%;width:${e.w*100}%;height:${e.h*100}%`;
+ let t=e.rot;if(e.id==='campo1'||e.id==='campo2')t=PC[e.id]||e.rot;if(e.id==='senha')t='Senha (bloqueado)';if(e.id==='res'){t=PC.enviado?'enviado · '+PC.enviado.campos+' campo(s) · '+PC.enviado.chars+' caracteres':'Resultado';if(PC.enviado)d.classList.add('feito')}d.textContent=t;p.appendChild(d)}
+ const c=document.createElement('div');c.id='cur';c.style.left=PC.cur.x*100+'%';c.style.top=PC.cur.y*100+'%';p.appendChild(c)}
+const solo=()=>$('modo').value==='solo';
+function diz(t){$('bolha').textContent='Ad-Elayon: '+t;if(!solo()&&!parado&&window.speechSynthesis&&0){}}
+function log(o){LOG.push({n:LOG.length+1,...o,ms:Date.now()-t0});EV.push(Date.now());$('log').textContent=LOG.map(x=>JSON.stringify(x)).join('\n')}
+/* ---- botões que vibram: orientação do próximo comando ---- */
+const PADRAO={fm:[220],fy:[60],fn:[60,90,60]};
+function cue(id){for(const b of ['fm','fy','fn'])$(b).classList.remove('dica');cueAtual=id||'';if(!id||parado)return;$(id).classList.add('dica');
+ if($('saida').checked&&navigator.vibrate)try{navigator.vibrate(PADRAO[id])}catch(e){}}
+function toc(freq,ms){if(!$('saida').checked||parado)return;try{aud=aud||new (window.AudioContext||window.webkitAudioContext)();const o=aud.createOscillator(),g=aud.createGain();o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(aud.destination);o.start();o.stop(aud.currentTime+ms/1000)}catch(e){}}
+function vib(p){if($('saida').checked&&navigator.vibrate&&!parado)try{navigator.vibrate(p)}catch(e){}}
+/* ---- wordwork: propor, validar tudo, aprovar, executar ---- */
+function ler(t){t=t.trim();if(!t)return null;if(t[0]==='{'){try{const j=JSON.parse(t);return{nome:String(j.wordwork||'wordwork').slice(0,40),passos:(j.passos||[]).map(p=>({codigo:String(p.codigo||''),texto:p.texto}))}}catch(e){return{erro:'JSON inválido'}}}
+ return{nome:'wordwork',passos:t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{3})\s+(.+)$/);return m?{codigo:m[1],texto:m[2]}:{codigo:'',texto:l}})}}
+function validaPasso(p){if(!/^[1-9]{3}$/.test(p.codigo))return'código de 3 dígitos (1 a 9)';const q=codigo(p.codigo),e=sob(q.x,q.y);if(!e||!e.campo)return'sem campo nesse código';if(e.proibido)return'campo de senha: não faço aqui';
+ if(typeof p.texto!=='string'||!p.texto.length||p.texto.length>120)return'texto de 1 a 120 caracteres';if(SEGREDO.test(p.texto))return'texto parece senha, chave ou token';return''}
+function propor(){if(parado)return diz('parado.');if(rodando)return;const w=ler($('ww').value);if(!w)return diz('escreva a wordwork.');if(w.erro){WW=null;$('pst').textContent=w.erro;return diz(w.erro)}
+ const m=[];if(w.passos.length<1||w.passos.length>6)m.push('de 1 a 6 passos');w.passos.forEach((p,i)=>{const r=validaPasso(p);if(r)m.push('passo '+(i+1)+': '+r)});
+ $('plano').innerHTML='';w.passos.forEach(p=>{const li=document.createElement('li');li.textContent=p.codigo+' → '+(p.texto||'').slice(0,40);$('plano').appendChild(li)});
+ if(m.length){WW=null;$('pst').innerHTML='<span class="tag" style="background:#4c1010;color:#f87171">recusada</span> '+m.join(' · ');log({tipo:'wordwork',resp:'recusada',passos:w.passos.length,motivos:m.length});cue('');return diz('não posso fazer essa wordwork: '+m[0])}
+ WW=w;$('pst').textContent='"'+w.nome+'" · '+w.passos.length+' passo(s) · aguardando seu ✔';log({tipo:'wordwork',resp:'proposta',passos:w.passos.length});diz('montei a wordwork com '+w.passos.length+' passo(s). Aprova?');cue('fy')}
+async function aprovar(){if(!WW||rodando||parado)return;rodando=true;cue('');const w=WW;log({tipo:'wordwork',resp:'aprovada',passos:w.passos.length});diz('executando…');
+ PC.campo1=PC.campo2='';PC.enviado=null;let ok=0;
+ for(const p of w.passos){if(parado)break;if(validaPasso(p))break;const q=codigo(p.codigo);PC.cur={x:q.x,y:q.y};pinta();await dorme(350);const e=sob(q.x,q.y);PC[e.id]=p.texto;ok++;log({tipo:'passo',cod:p.codigo,resp:'feito',campo:e.id,chars:p.texto.length});pinta();vib([40]);toc(660,60);await dorme(350)}
+ if(!parado&&ok===w.passos.length){PC.enviado={campos:(PC.campo1?1:0)+(PC.campo2?1:0),chars:PC.campo1.length+PC.campo2.length};pinta();log({tipo:'enviar',resp:'feito',campos:PC.enviado.campos});vib([80,60,80]);toc(880,140);diz('pronto: preenchi '+ok+' passo(s) e enviei. E agora?');cue('fm')}
+ rodando=false;WW=null;$('pst').textContent=parado?'parado':'concluída'}
+function recusar(){if(WW&&!rodando){WW=null;$('plano').innerHTML='';$('pst').textContent='recusada por você';log({tipo:'wordwork',resp:'nao'});diz('ok, descartei. Defina outra.');cue('')}}
+/* ---- relógio: Web Bluetooth, batimento (serviço padrão), só número bruto ---- */
+function lerHR(dv){const f=dv.getUint8(0);return f&1?dv.getUint16(1,true):dv.getUint8(1)}
+let hrAtual=null;
+async function plugar(){if(!navigator.bluetooth){$('hr').textContent='este navegador não tem Bluetooth web (no iPhone não existe). Use Android/Chrome.';return log({tipo:'relogio',resp:'indisponivel'})}
+ try{const d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]}),s=await d.gatt.connect(),sv=await s.getPrimaryService('heart_rate'),c=await sv.getCharacteristic('heart_rate_measurement');
+  await c.startNotifications();c.addEventListener('characteristicvaluechanged',e=>{hrAtual=lerHR(e.target.value);$('hr').textContent='relógio: '+hrAtual+' bpm (leitura bruta, sem interpretação)'});log({tipo:'relogio',resp:'plugado'});$('hr').textContent='relógio plugado, aguardando leitura…'}
+ catch(e){$('hr').textContent='não consegui plugar ('+(e.name||'erro')+'). O relógio precisa transmitir batimento por Bluetooth (modo de transmissão).';log({tipo:'relogio',resp:'falhou'})}}
+/* ---- traço de fluxo (simulado): linha de base + picos nos eventos; não vem de nenhum sensor do corpo ---- */
+function traco(){const c=$('cv'),g=c.getContext('2d'),W=c.width,H=c.height,agora=Date.now();g.clearRect(0,0,W,H);g.strokeStyle='#10b981';g.lineWidth=2;g.beginPath();
+ for(let x=0;x<W;x++){const t=agora-(W-x)*40;let y=H/2+Math.sin(t/900)*4;for(const e of EV){const d=(t-e)/1000;if(d>=0&&d<1.2)y-=Math.sin(d*Math.PI*3)*Math.exp(-d*2.2)*H*.4}x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();requestAnimationFrame(traco)}
+/* ---- botões ---- */
+$('bPr').onclick=propor;$('bAp').onclick=aprovar;$('fy').onclick=aprovar;$('fn').onclick=recusar;$('bW').onclick=plugar;
+let rec=null,ouve=false;
+$('fm').onclick=async()=>{if(parado)return;cue('');if(solo()){$('modo').value='chamar'}
+ if(ouve){ouve=false;$('fm').classList.remove('on');try{rec&&rec.stop()}catch(e){}return diz('mic desligado, volto ao standby.')}
+ try{if(navigator.mediaDevices){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}}catch(e){return diz('mic negado.')}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;ouve=true;$('fm').classList.add('on');diz('pode falar a wordwork, ou diga aprova / não.');if(!SR)return;
+ rec=new SR();rec.lang='pt-BR';rec.continuous=false;rec.interimResults=false;rec.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.toLowerCase();
+  if(/^(sim|aprova|aprovo|pode)/.test(t))aprovar();else if(/^(nao|não|recusa|descarta)/.test(t))recusar();else{$('ww').value=t;propor()}};
+ rec.onend=()=>{if(ouve&&!parado)try{rec.start()}catch(e){}};try{rec.start()}catch(e){}};
+$('modo').onchange=()=>{diz(solo()?'standby: só oriento por vibração.':'estou aqui, pode chamar.');log({tipo:'modo',resp:solo()?'solo':'chamar'})};
+$('fs').onclick=()=>{parado=!parado;if(parado){ouve=false;$('fm').classList.remove('on');try{rec&&rec.stop()}catch(e){}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}cue('');WW=null;$('bolha').textContent='■ PARADO. Toque ■ de novo para liberar.'}else $('bolha').textContent='Ad-Elayon: liberado.'};
+$('bD').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'simbiotica',versao:1,metadados:LOG,aviso:'só metadados; sem texto, sem imagem; traço simulado'})],{type:'application/json'}));a.download='simbiotica-'+Date.now()+'.json';a.click()};
+window.ElxSimb={propor,aprovar,recusar,lerHR,estado:()=>({...PC,parado,rodando,cue:cueAtual,hr:hrAtual}),log:()=>LOG,codDe};
+pinta();requestAnimationFrame(traco);
+</script></body></html>
