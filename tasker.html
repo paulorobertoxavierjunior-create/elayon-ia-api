@@ -1,0 +1,71 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Ponte Tasker · cockpit</title>
+<style>:root{--bg:#0b141a;--p:#0f1d24;--l:#1f3340;--tx:#e6f6fa;--mu:#8fb0bb;--ac:#22d3ee;--ok:#34d399;--er:#f87171;--am:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:10px 10px 110px}
+h1{font-size:17px;margin:0 0 2px}small,.mu{color:var(--mu)}button,input,select{font:inherit;color:var(--tx);background:var(--p);border:1px solid var(--l);border-radius:10px;padding:10px}
+button{font-weight:700;min-height:44px}button:disabled{opacity:.4}.pri{background:var(--ac);color:#04222b;border-color:var(--ac)}
+.row{display:flex;gap:8px;margin:7px 0;flex-wrap:wrap}.row>*{flex:1 1 90px;min-width:0}.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:10px;margin:8px 0}
+#wf{position:relative;width:100%;max-width:460px;margin:6px auto;background:#222;border:2px solid var(--l);border-radius:10px;overflow:hidden;touch-action:manipulation;aspect-ratio:9/19}
+#wf img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.mk{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--am);color:#111;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;pointer-events:none}
+.g{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent calc(33.3% - 1px),#22d3ee88 calc(33.3% - 1px),#22d3ee88 33.3%,transparent 33.3%,transparent calc(66.6% - 1px),#22d3ee88 calc(66.6% - 1px),#22d3ee88 66.6%,transparent 66.6%),linear-gradient(to bottom,transparent calc(33.3% - 1px),#22d3ee88 calc(33.3% - 1px),#22d3ee88 33.3%,transparent 33.3%,transparent calc(66.6% - 1px),#22d3ee88 calc(66.6% - 1px),#22d3ee88 66.6%,transparent 66.6%)}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:#7f1d1dcc;font-weight:800;padding:14px;z-index:3}
+pre{background:#0b1217;border:1px solid var(--l);border-radius:10px;padding:8px;font-size:12px;overflow:auto;max-height:140px;white-space:pre-wrap;word-break:break-all}
+#fab{position:fixed;right:10px;bottom:10px;z-index:99}#fab button{width:64px;height:64px;border-radius:50%;font-size:22px;padding:0;background:#000;border:2px solid var(--er);color:var(--er)}.tag{display:inline-block;background:#3a2a05;color:var(--am);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}</style></head><body>
+<h1>Ponte Tasker · cockpit</h1><small>Vê o print que o <b>Tasker</b> do outro celular envia e manda os comandos. Só age enquanto houver print atual. Onde não pode print, não há print: eu paro.</small>
+
+<div class="card"><b>1 · Sessão</b> <span class="tag">segredos ficam só neste aparelho</span>
+<div class="row"><input id="ses" readonly><button id="bNova">NOVA SESSÃO</button></div>
+<div class="row"><input id="tk" type="password" placeholder="chave do GitHub (escrita no elayon-campo)" data-elx-bloquear autocomplete="off"><button id="tkS">salvar chave</button></div>
+<div id="st" class="mu">sem print ainda</div></div>
+
+<div class="card"><b>2 · Print do outro celular</b> <label class="mu" style="float:right"><input type="checkbox" id="gr" checked style="width:auto"> grade</label>
+<div id="wf"><div id="ov"></div></div><div id="inf" class="mu">toque no print para marcar onde o mouse toca</div>
+<div class="row"><button id="bT" class="pri" disabled>TOQUE</button><button id="bSg" disabled>SEGURA</button><button id="bAr" disabled>ARRASTA</button></div>
+<div class="row"><button id="bUp" disabled>▲ rolar</button><button id="bDn" disabled>▼ rolar</button><button id="bVo" disabled>VOLTAR</button></div>
+<label class="mu" style="display:block"><input type="checkbox" id="lib" style="width:auto"> liberar digitação (fica desligada por padrão)</label>
+<div class="row"><input id="txt" placeholder="texto" autocomplete="off" style="flex:3 1 140px"><button id="bDg" disabled style="flex:1 1 80px">DIGITAR</button></div></div>
+
+<details><summary>Registro (só números)</summary><div class="row"><button id="bD">baixar</button></div><pre id="log">–</pre></details>
+<div id="fab"><button id="fs">■</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="canal.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const REPO='paulorobertoxavierjunior-create/elayon-campo',SEGREDO=/(ghp_|github_pat_|sk-[a-z0-9]|eyj[a-z0-9]|akia[a-z0-9]|senha|password|token|chave)/i;
+let id='',canal=null,tk='',N=0,ultimo=0,semprint=false,mk=null,armaArr=false,LOG=[],tm=[],W=0,Hh=0;
+try{tk=localStorage.getItem('elx_campo_tk')||''}catch(e){}if(tk)$('tk').placeholder='chave salva neste aparelho';
+const IDADE_MAX=30000,st=t=>$('st').textContent=t;
+async function nova(){try{canal&&canal.fechar()}catch(e){}id=ElxCanal.novoId();$('ses').value=id;ultimo=0;semprint=false;mk=null;N=0;$('wf').querySelectorAll('img,.mk,.g').forEach(x=>x.remove());canal=await ElxCanal.abrir(id,recebe);st('sessão nova ('+canal.via()+'). Aguardando o primeiro print do Tasker.');botoes()}
+function recebe(m){if(!m)return;
+ if(m.t==='print'&&typeof m.img==='string'&&/^data:image\/(jpeg|png);base64,/.test(m.img)&&m.img.length<400000){semprint=false;ultimo=Date.now();W=m.w||0;Hh=m.h||0;const wf=$('wf');wf.querySelectorAll('img').forEach(x=>x.remove());const im=new Image();im.src=m.img;wf.insertBefore(im,wf.firstChild);if(W&&Hh)wf.style.aspectRatio=W+'/'+Hh;$('ov').style.display='none';grade();st('print atual recebido');botoes()}
+ else if(m.t==='semprint'){semprint=true;$('wf').querySelectorAll('img').forEach(x=>x.remove());$('ov').style.display='flex';$('ov').textContent='Sem print aqui (tela protegida ou sem permissão). Parei. Nenhum comando será enviado.';st('sem print: parei');botoes();log({tipo:'semprint',ok:false,motivo:'tela protegida ou sem print'})}}
+function grade(){$('wf').querySelectorAll('.g').forEach(x=>x.remove());if($('gr').checked){const g=document.createElement('div');g.className='g';$('wf').appendChild(g)}}
+$('gr').onchange=grade;
+const fresco=()=>ultimo&&Date.now()-ultimo<=IDADE_MAX&&!semprint;
+function botoes(){const on=fresco()&&!!tk;['bT','bSg','bAr','bUp','bDn','bVo'].forEach(b=>$(b).disabled=!on);$('bDg').disabled=!(on&&$('lib').checked)}
+setInterval(()=>{botoes();if(ultimo&&!semprint&&Date.now()-ultimo>IDADE_MAX)st('print velho: sem print atual, não envio comando')},1000);$('lib').onchange=botoes;
+$('wf').addEventListener('pointerdown',ev=>{if(!$('wf').querySelector('img'))return;const r=$('wf').getBoundingClientRect(),p={x:+Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)).toFixed(3),y:+Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height)).toFixed(3)};
+ if(armaArr&&mk){const a={tipo:'arrasta',x:mk.x,y:mk.y,x2:p.x,y2:p.y};armaArr=false;mk=null;marca();enviar(a)}else{mk=p;marca();$('inf').textContent='marcado em '+p.x+', '+p.y}});
+function marca(){$('wf').querySelectorAll('.mk').forEach(x=>x.remove());if(mk){const d=document.createElement('div');d.className='mk';d.textContent='1';d.style.left=mk.x*100+'%';d.style.top=mk.y*100+'%';$('wf').appendChild(d)}}
+function log(o){LOG.push({n:LOG.length+1,...o,ms:Date.now()});$('log').textContent=LOG.map(x=>JSON.stringify(x)).join('\n')}
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+async function enviar(a){
+ if(!tk)return st('salve a chave do GitHub primeiro');if(!fresco()){log({tipo:a.tipo,ok:false,motivo:'sem print atual'});return st('sem print atual: não envio comando')}
+ const n=Date.now();tm=tm.filter(t=>n-t<60000);if(a.tipo!=='parar'&&tm.length>=30){log({tipo:a.tipo,ok:false,motivo:'limite por minuto'});return st('limite de 30 por minuto')}tm.push(n);
+ if(a.tipo==='digitar'){if(!$('lib').checked)return st('digitação desligada');if(typeof a.texto!=='string'||!a.texto||a.texto.length>120||SEGREDO.test(a.texto)){log({tipo:'digitar',ok:false,motivo:'texto recusado'});return st('texto recusado (tamanho ou parece segredo)')}}
+ const obj={n:++N,sessao:id,ts:n,a};const url='https://api.github.com/repos/'+REPO+'/contents/comandos/atual.json',H={'Authorization':'Bearer '+tk,'Accept':'application/vnd.github+json'};
+ try{let sha;const g=await fetch(url,{headers:H});if(g.ok){sha=(await g.json()).sha}
+  const p=await fetch(url,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({message:'cmd '+obj.n,content:b64(JSON.stringify(obj)),...(sha?{sha}:{})})});
+  log({tipo:a.tipo,ok:p.ok,motivo:p.ok?'':'HTTP '+p.status,chars:a.texto?a.texto.length:undefined});st(p.ok?'✔ '+a.tipo+' enviado (comando '+obj.n+')':'não consegui enviar ('+p.status+')')}
+ catch(e){log({tipo:a.tipo,ok:false,motivo:'sem rede'});st('sem rede')}}
+const pos=()=>mk;const usa=f=>()=>{const p=pos();if(!p)return st('marque um ponto no print');const a=f(p);mk=null;marca();enviar(a)};
+$('bT').onclick=usa(p=>({tipo:'toque',x:p.x,y:p.y}));$('bSg').onclick=usa(p=>({tipo:'segura',x:p.x,y:p.y,ms:1500}));
+$('bAr').onclick=()=>{if(!mk)return st('marque o ponto de partida');armaArr=true;st('agora toque onde soltar')};
+$('bUp').onclick=()=>enviar({tipo:'rolar',dir:'cima'});$('bDn').onclick=()=>enviar({tipo:'rolar',dir:'baixo'});$('bVo').onclick=()=>enviar({tipo:'voltar'});
+$('bDg').onclick=()=>{const t=$('txt').value;$('txt').value='';enviar({tipo:'digitar',texto:t})};
+$('tkS').onclick=()=>{const v=$('tk').value.trim();if(!v)return;tk=v;try{localStorage.setItem('elx_campo_tk',v)}catch(e){}$('tk').value='';$('tk').placeholder='chave salva neste aparelho';botoes()};
+$('fs').onclick=async()=>{semprint=true;botoes();$('ov').style.display='flex';$('ov').textContent='■ PARADO. Envie NOVA SESSÃO para recomeçar.';const sv=tk;if(sv){ultimo=Date.now();semprint=false;await enviar({tipo:'parar'});semprint=true}};
+$('bNova').onclick=nova;
+$('bD').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'tasker',versao:1,registro:LOG.map(({n,tipo,ok,motivo,chars})=>({n,tipo,ok,motivo,chars})),aviso:'só números; sem imagem; sem texto'})],{type:'application/json'}));a.download='tasker-'+Date.now()+'.json';a.click()};
+window.ElxTk={recebe,nova,log:()=>LOG,sessao:()=>id,velho:()=>{ultimo=Date.now()-IDADE_MAX-5000;botoes()}};
+nova();
+</script></body></html>

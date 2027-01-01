@@ -1,0 +1,13 @@
+# Fluxo Tasker (plano em marcos; NÃO testado no Tasker real)
+Regra: cada marco só começa depois do anterior passar no aparelho. Tudo que está marcado (conferir) depende do nome exato das ações na sua versão do Tasker/AutoInput.
+
+Papéis: celular B = controlado (Tasker roda nele). Celular A = cockpit (tasker.html). Mesma conta, abas diferentes; backend fora da vista do usuário.
+Mensagens: B -> A: {t:"print",w,h,img:"data:image/jpeg;base64,..."} ou {t:"semprint"}. A -> B: arquivo comandos/atual.json = {n,sessao,ts,a:{tipo,...}} com tipo toque|segura|arrasta|rolar|voltar|digitar|parar; x,y em 0..1.
+
+M0 preparar (sem risco): instalar Tasker e AutoInput no B; conferir a resolução (Configurações > Tela); anotar %W e %H em pixels.
+M1 tocar: tarefa TOQUE_TESTE com AutoInput (clique por coordenadas) num ponto inofensivo da tela inicial; dar a acessibilidade só ao AutoInput. Passa quando o toque acontece.
+M2 print: tarefa PRINT: Take Screenshot (permissão de captura que o Android pede); se der erro, arquivo não existir ou for pequeno demais/escuro (tela protegida) => HTTP POST {t:"semprint"} e FIM; senão reduzir (largura ~360 px, JPEG ~50%), base64, HTTP POST em SUPABASE_URL/realtime/v1/api/broadcast com apikey público da plataforma, corpo {"messages":[{"topic":"elx-SESSAO","event":"m","payload":{"t":"print","w":..,"h":..,"img":"data:image/jpeg;base64,.."},"private":false}]} (conferir o formato do endpoint). Passa quando o tasker.html mostra o print.
+M3 comandos: tarefa LOOP: a cada ~1,5 s GET de api.github.com/repos/paulorobertoxavierjunior-create/elayon-campo/contents/comandos/atual.json (cabeçalhos Authorization com chave SÓ DE LEITURA e Accept application/vnd.github.raw); se n > %ULT e sessao = %SESSAO: executar (toque = clicar em x*%W, y*%H; segura = toque longo; arrasta = deslizar; rolar = deslizar na vertical; voltar = botão voltar; digitar = escrever texto), atualizar %ULT, chamar PRINT; tipo parar = sair do laço.
+M4 travas: perfil que, com app em primeiro plano de banco, senhas ou pagamentos, NÃO executa e manda semprint; limite por minuto; botão/tile local de parar; sessão nova a cada uso; chave só de leitura dentro do Tasker (nunca no chat), com validade curta.
+Limites honestos: onde o Android proíbe captura (telas protegidas), não há print e o cockpit para (tasker.html já faz isso). Toque em outros apps só com a acessibilidade dada pelo dono do aparelho. O repositório guarda só coordenadas (histórico de commits); imagens NÃO vão ao repositório, só pelo canal efêmero. Canal público: quem souber o código da sessão poderia espiar; por isso sessão nova e curta.
+Risco maior: M2 (redução de imagem e envio pelo Tasker). Plano B sem código: compartilhar a tela do B numa chamada de vídeo e usar o Tasker só para executar.
