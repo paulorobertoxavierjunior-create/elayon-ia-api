@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Teste de toque</title>
+<style>
+html,body{margin:0;height:100%;background:#0b141a;color:#e6f6fa;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+#info{position:fixed;left:0;right:0;top:0;padding:8px 10px;background:#000c;z-index:3;line-height:1.35}
+#g{position:fixed;inset:0}
+.m{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid #22d3ee;border-radius:50%;z-index:2;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+button{position:fixed;right:10px;bottom:10px;z-index:4;font:inherit;padding:12px 16px;border-radius:10px;border:1px solid #1f3340;background:#0f1d24;color:#e6f6fa}
+</style></head><body>
+<div id="info">Toque em qualquer lugar. Aqui aparece onde caiu, em pixels do aparelho.</div><canvas id="g"></canvas><button id="z">limpar</button>
+<script>
+const d=devicePixelRatio||1,info=document.getElementById('info'),cv=document.getElementById('g'),cx=cv.getContext('2d');let n=0,L=[];
+function grade(){cv.width=innerWidth*d;cv.height=innerHeight*d;cx.scale(d,d);cx.strokeStyle='#1f3340';cx.fillStyle='#8fb0bb';cx.font='10px sans-serif';
+ for(let x=0;x<innerWidth;x+=100){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,innerHeight);cx.stroke();cx.fillText(Math.round(x*d),x+2,innerHeight-4)}
+ for(let y=0;y<innerHeight;y+=100){cx.beginPath();cx.moveTo(0,y);cx.lineTo(innerWidth,y);cx.stroke();cx.fillText(Math.round(y*d),2,y-2)}}
+function topo(){return Math.round((screen.height-innerHeight)*0)}
+function cab(){info.innerHTML='tela: '+Math.round(screen.width*d)+' × '+Math.round(screen.height*d)+' px · janela: '+Math.round(innerWidth*d)+' × '+Math.round(innerHeight*d)+' px · escala '+d.toFixed(2)+'<br>toques: '+n+(L.length?' · último na janela '+L[L.length-1]:' ')}
+addEventListener('pointerdown',e=>{if(e.target.id==='z')return;n++;const x=Math.round(e.clientX*d),y=Math.round(e.clientY*d),sx=Math.round(e.screenX*d),sy=Math.round(e.screenY*d);
+ const m=document.createElement('div');m.className='m';m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';m.textContent=n;document.body.appendChild(m);
+ L.push(x+','+y+' (tela '+sx+','+sy+')');cab();document.getElementById('info').innerHTML+='<br>'+L.slice(-6).map((t,i)=>'#'+(n-Math.min(L.length,6)+i+1)+' '+t).join('<br>')},{passive:true});
+document.getElementById('z').onclick=()=>{n=0;L=[];document.querySelectorAll('.m').forEach(m=>m.remove());cab()};
+addEventListener('resize',()=>{grade();cab()});grade();cab();
+window.__toques=()=>L;
+</script></body></html>
