@@ -1,0 +1,80 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Celular controlado · Elayon</title>
+<style>:root{--bg:#0b141a;--p:#0f1d24;--l:#1f3340;--tx:#e6f6fa;--mu:#8fb0bb;--ac:#22d3ee;--er:#f87171}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:13px/1.3 system-ui,sans-serif}
+#top{padding:6px 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--p);border-bottom:1px solid var(--l)}
+#top b{color:var(--ac)}button,select,input{font:inherit;color:var(--tx);background:#0b141a;border:1px solid var(--l);border-radius:8px;padding:6px 8px}
+#bPar{border-color:var(--er);color:var(--er);font-weight:800}#st{margin-left:auto;font-weight:700}
+#wrap{position:relative;height:calc(100% - 92px)}#f{width:100%;height:100%;border:0;background:#fff}
+#cur{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:3px solid #e11d48;border-radius:50%;background:#e11d4833;pointer-events:none;z-index:5}
+#ban{position:absolute;left:8px;right:8px;bottom:8px;background:#000d;border:1px solid var(--ac);border-radius:10px;padding:8px;display:none;z-index:6;font-size:15px}
+#par{position:absolute;inset:0;background:#7f1d1dcc;display:none;align-items:center;justify-content:center;text-align:center;z-index:9;font-size:18px;font-weight:800}
+#lk{width:100%;margin:4px 0 0}</style></head><body>
+<div id="top"><span>Sessão: <b id="cod">–</b></span><span>PIN: <b id="pin">–</b></span><select id="pg"></select><button id="bVoz">ativar voz</button><button id="bPar">■ PARAR</button><span id="st">aguardando o cockpit</span>
+<input id="lk" readonly></div>
+<div id="wrap"><iframe id="f"></iframe><div id="cur"></div><div id="ban"></div><div id="par"><div>■ PARADO<br><small>toque aqui, neste aparelho, para liberar</small></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="canal.js"></script>
+<script>
+const $=i=>document.getElementById(i),dorme=ms=>new Promise(r=>setTimeout(r,ms));
+const PAGS=['motor-demo.html','programar.html','simbiotica.html','atuacao-teste.html','ciclo.html'];
+const SEGREDO=/(ghp_|github_pat_|sk-[a-z0-9]|eyj[a-z0-9]|akia[a-z0-9]|senha|password|token|chave)/i,SENS=/(pass|senha|token|\btk\b|chave|secret|key)/i;
+const TECLAS={enter:'Enter',esc:'Escape',tab:'Tab',backspace:'Backspace'};
+let id=(location.hash.match(/s=([a-z0-9]{6,32})/)||[])[1];if(!id){id=ElxCanal.novoId();try{history.replaceState(null,'','#s='+id)}catch(e){}}
+const PIN=String(1000+Math.floor(Math.random()*9000));let canal=null,auth=false,parado=false,cur={x:.5,y:.5},tm=[],ultimoH='',voz=false,N=0;
+$('cod').textContent=id;$('pin').textContent=PIN;$('lk').value=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'cockpit.html#s='+id;
+PAGS.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p.replace('.html','');$('pg').appendChild(o)});
+const F=()=>$('f').contentDocument,FW=()=>$('f').contentWindow;
+const vw=()=>$('f').clientWidth,vh=()=>$('f').clientHeight;
+function pinta(){$('cur').style.left=cur.x*100+'%';$('cur').style.top=cur.y*100+'%'}
+function bloq(el){if(!el)return'nada embaixo';const i=el.closest('input,textarea,select,button,a,label,[data-elx-bloquear]');if(!i)return'';if(i.closest('[data-elx-bloquear]'))return'área bloqueada';
+ const n=((i.id||'')+(i.name||'')+(i.type||'')+(i.placeholder||'')).toLowerCase();if(i.type==='password'||SENS.test(n))return'campo sensível';return''}
+function vis(e){const r=e.getClientRects();if(!r.length)return false;const cs=FW().getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none'}
+function snap(){const d=F(),w=vw(),h=vh();const els=[...d.querySelectorAll('button,a,input,select,textarea,summary,[role=button],[data-elx],label')].filter(vis).map(e=>{const r=e.getBoundingClientRect(),c=/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName),b=bloq(e);
+  return{r:(c||b)?(b?'🔒':'campo'):(e.textContent||'').trim().slice(0,14),x:+((r.left+r.width/2)/w).toFixed(3),y:+((r.top+r.height/2)/h).toFixed(3),w:+(r.width/w).toFixed(3),h:+(r.height/h).toFixed(3),p:b?1:0,n:c&&!b?(e.value||'').length:0,k:(e.checked?1:0)+(e.open?2:0)}}).filter(e=>e.y+e.h/2>=0&&e.y-e.h/2<=1&&e.x+e.w/2>=0&&e.x-e.w/2<=1).slice(0,90);
+ const tx=(d.body&&d.body.innerText)||'';let hh=0;for(let i=0;i<tx.length;i++)hh=(hh*31+tx.charCodeAt(i))|0;
+ return{pag:($('f').getAttribute('src')||'').replace('.html',''),sy:Math.round(FW().scrollY),alt:d.documentElement.scrollHeight,vw:w,vh:h,cur:{x:+cur.x.toFixed(3),y:+cur.y.toFixed(3)},h:hh,parado,el:els}}
+function envia(o){try{canal&&canal.enviar(o)}catch(e){}}
+function ev(el,tipo,X,Y){const d=el.ownerDocument,W=d.defaultView,o={bubbles:true,cancelable:true,clientX:X,clientY:Y,view:W};
+ if(tipo.startsWith('pointer'))el.dispatchEvent(new W.PointerEvent(tipo,{...o,pointerId:1,pointerType:'touch',isPrimary:true}));else el.dispatchEvent(new W.MouseEvent(tipo,o))}
+function limite(){const n=Date.now();tm=tm.filter(t=>n-t<60000);if(tm.length>=30)return true;tm.push(n);return false}
+async function agir(a){
+ const d=F(),W=FW(),w=vw(),h=vh(),num=v=>typeof v==='number'&&v>=0&&v<=1;
+ if(a.tipo==='ir'){if(!PAGS.includes(a.pagina))return{ok:false,motivo:'página fora da lista'};$('pg').value=a.pagina;await abrirPag(a.pagina);return{ok:true}}
+ if(a.tipo==='voltar'){W.history.back();await dorme(400);return{ok:true}}
+ if(a.tipo==='rolar'){if(!['baixo','cima'].includes(a.dir))return{ok:false,motivo:'direção inválida'};W.scrollBy({top:(a.dir==='baixo'?1:-1)*Math.round(h*.8),behavior:'instant'});await dorme(120);return{ok:true}}
+ if(a.tipo==='tecla'){const k=TECLAS[a.combo];if(!k)return{ok:false,motivo:'tecla fora da lista'};const el=d.activeElement||d.body;if(bloq(el)&&el!==d.body)return{ok:false,motivo:bloq(el)};
+  el.dispatchEvent(new W.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));if(k==='Backspace'&&'value' in el)el.value=el.value.slice(0,-1),el.dispatchEvent(new W.Event('input',{bubbles:true}));el.dispatchEvent(new W.KeyboardEvent('keyup',{key:k,bubbles:true}));return{ok:true}}
+ if(a.tipo==='digitar'){const el=d.activeElement;if(!el||!(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|search|url|tel|email|)$/.test(el.type||''))))return{ok:false,motivo:'nenhum campo de texto em foco (toque no campo antes)'};if(bloq(el))return{ok:false,motivo:bloq(el)};
+  if(typeof a.texto!=='string'||!a.texto.length||a.texto.length>120)return{ok:false,motivo:'texto de 1 a 120 caracteres'};if(SEGREDO.test(a.texto))return{ok:false,motivo:'texto parece senha, chave ou token'};
+  el.value+=a.texto;el.dispatchEvent(new W.Event('input',{bubbles:true}));el.dispatchEvent(new W.Event('change',{bubbles:true}));return{ok:true}}
+ if(!['mover','toque','segura','arrasta'].includes(a.tipo))return{ok:false,motivo:'ação fora da lista'};
+ if(a.x!==undefined&&(!num(a.x)||!num(a.y)))return{ok:false,motivo:'coordenada fora de 0 a 1'};if(a.x2!==undefined&&(!num(a.x2)||!num(a.y2)))return{ok:false,motivo:'coordenada fora de 0 a 1'};
+ if(a.x!==undefined){cur={x:a.x,y:a.y};pinta()}if(a.tipo==='mover')return{ok:true};
+ const X=cur.x*w,Y=cur.y*h,el=d.elementFromPoint(X,Y),b=bloq(el);if(b)return{ok:false,motivo:b};
+ if(a.tipo==='toque'){ev(el,'pointerdown',X,Y);ev(el,'mousedown',X,Y);try{el.focus({preventScroll:true})}catch(e){}ev(el,'pointerup',X,Y);ev(el,'mouseup',X,Y);ev(el,'click',X,Y);return{ok:true}}
+ if(a.tipo==='segura'){const ms=Math.min(3000,Math.max(100,+a.ms||1000));ev(el,'pointerdown',X,Y);await dorme(ms);ev(el,'pointerup',X,Y);return{ok:true}}
+ if(a.tipo==='arrasta'){if(!num(a.x2))return{ok:false,motivo:'falta o destino'};const X2=a.x2*w,Y2=a.y2*h;ev(el,'pointerdown',X,Y);ev(el,'mousedown',X,Y);
+  for(let i=1;i<=8;i++){const x=X+(X2-X)*i/8,y=Y+(Y2-Y)*i/8;ev(el,'pointermove',x,y);ev(el,'mousemove',x,y);await dorme(20)}
+  cur={x:a.x2,y:a.y2};pinta();ev(el,'pointerup',X2,Y2);ev(d.elementFromPoint(X2,Y2)||el,'mouseup',X2,Y2);return{ok:true}}
+ return{ok:false,motivo:'?'}}
+async function cmd(m){N++;const n=m.n||N;if(m.pin!==PIN)return envia({t:'estado',n,ok:false,motivo:'PIN errado'});auth=true;
+ if(parado)return envia({t:'estado',n,ok:false,motivo:'parado neste aparelho',snap:snap()});
+ const a=m.a||{};if(a.tipo!=='fala'&&limite())return envia({t:'estado',n,ok:false,motivo:'limite de 30 por minuto',snap:snap()});
+ const antes=snap();let r;try{r=await agir(a)}catch(e){r={ok:false,motivo:'erro: '+(e.message||e).toString().slice(0,60)}}
+ await dorme(120);const dep=snap();const mudou=antes.h!==dep.h||JSON.stringify(antes.el)!==JSON.stringify(dep.el),rolou=antes.sy!==dep.sy;
+ ultimoH=JSON.stringify(dep);envia({t:'estado',n,ok:r.ok,motivo:r.motivo||'',mudou,rolou,snap:dep});$('st').textContent=(r.ok?'✔ ':'✖ ')+a.tipo+(r.motivo?' · '+r.motivo:'')}
+function recebe(m){if(!m)return;
+ if(m.t==='oi'){if(m.pin!==PIN)return;auth=true;envia({t:'estado',n:0,ok:true,snap:snap(),pronto:true});return}
+ if(m.t==='parar'){if(m.pin===PIN)parar();return}
+ if(m.t==='fala'){if(m.pin!==PIN)return;$('ban').style.display='block';$('ban').textContent='▶ '+String(m.texto||'').slice(0,200);if(voz&&window.speechSynthesis)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(m.texto).slice(0,200));u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}setTimeout(()=>{$('ban').style.display='none'},9000);return}
+ if(m.t==='cmd')cmd(m)}
+function parar(){parado=true;$('par').style.display='flex';$('st').textContent='PARADO';if(auth)envia({t:'estado',n:-1,ok:false,motivo:'parado neste aparelho',snap:snap()})}
+$('bPar').onclick=parar;$('par').onclick=()=>{parado=false;$('par').style.display='none';$('st').textContent='liberado neste aparelho'};
+$('bVoz').onclick=()=>{voz=!voz;$('bVoz').textContent=voz?'voz ligada':'ativar voz';if(voz&&window.speechSynthesis)try{const u=new SpeechSynthesisUtterance('voz ligada');u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}};
+async function abrirPag(p){return new Promise(r=>{$('f').onload=()=>{setTimeout(r,250)};$('f').setAttribute('src',p)})}
+$('pg').onchange=()=>abrirPag($('pg').value);
+(async()=>{await abrirPag(PAGS[0]);canal=await ElxCanal.abrir(id,recebe);$('st').textContent='pronto · canal: '+canal.via();pinta();
+ setInterval(()=>{if(!canal||!auth)return;const s=snap(),j=JSON.stringify(s);if(j!==ultimoH){ultimoH=j;envia({t:'estado',n:0,ok:true,snap:s,auto:true})}},1000)})();
+addEventListener('pagehide',()=>envia({t:'fim'}));
+window.ElxCtl={PIN,id,snap,estado:()=>({parado,cur})};
+</script></body></html>
