@@ -14,7 +14,7 @@ pre{background:#0b1217;border:1px solid var(--l);border-radius:10px;padding:8px;
 <h1>Ponte Tasker · cockpit</h1><small>Vê o print que o <b>Tasker</b> do outro celular envia e manda os comandos. Só age enquanto houver print atual. Onde não pode print, não há print: eu paro.</small>
 
 <div class="card"><b>1 · Sessão</b> <span class="tag">segredos ficam só neste aparelho</span>
-<div class="row"><input id="ses" readonly><button id="bNova">NOVA SESSÃO</button></div>
+<div class="row"><input id="ses" readonly><button id="bCop">COPIAR</button><button id="bNova">NOVA SESSÃO</button></div>
 <div class="row"><input id="tk" type="password" placeholder="chave do GitHub (escrita no elayon-campo)" data-elx-bloquear autocomplete="off"><button id="tkS">salvar chave</button></div>
 <div id="st" class="mu">sem print ainda</div></div>
 
@@ -34,7 +34,9 @@ const REPO='paulorobertoxavierjunior-create/elayon-campo',SEGREDO=/(ghp_|github_
 let id='',canal=null,tk='',N=0,ultimo=0,semprint=false,mk=null,armaArr=false,LOG=[],tm=[],W=0,Hh=0;
 try{tk=localStorage.getItem('elx_campo_tk')||''}catch(e){}if(tk)$('tk').placeholder='chave salva neste aparelho';
 const IDADE_MAX=30000,st=t=>$('st').textContent=t;
-async function nova(){try{canal&&canal.fechar()}catch(e){}id=ElxCanal.novoId();$('ses').value=id;ultimo=0;semprint=false;mk=null;N=0;$('wf').querySelectorAll('img,.mk,.g').forEach(x=>x.remove());canal=await ElxCanal.abrir(id,recebe);st('sessão nova ('+canal.via()+'). Aguardando o primeiro print do Tasker.');botoes()}
+const SESK='elx_tasker_ses';
+function guardado(){try{const v=localStorage.getItem(SESK)||'';return /^[a-z0-9]{6,20}$/.test(v)?v:''}catch(e){return ''}}
+async function nova(girar){try{canal&&canal.fechar()}catch(e){}id=(girar===true?'':guardado())||ElxCanal.novoId();try{localStorage.setItem(SESK,id)}catch(e){}$('ses').value=id;ultimo=0;semprint=false;mk=null;N=0;$('wf').querySelectorAll('img,.mk,.g').forEach(x=>x.remove());canal=await ElxCanal.abrir(id,recebe);st((girar===true?'sessão nova':'sessão guardada')+' ('+canal.via()+'). Aguardando o primeiro print do Tasker.');botoes()}
 function recebe(m){if(!m)return;
  if(m.t==='print'&&typeof m.img==='string'&&/^data:image\/(jpeg|png);base64,/.test(m.img)&&m.img.length<400000){semprint=false;ultimo=Date.now();W=m.w||0;Hh=m.h||0;const wf=$('wf');wf.querySelectorAll('img').forEach(x=>x.remove());const im=new Image();im.src=m.img;wf.insertBefore(im,wf.firstChild);if(W&&Hh)wf.style.aspectRatio=W+'/'+Hh;$('ov').style.display='none';grade();st('print atual recebido');botoes()}
  else if(m.t==='semprint'){semprint=true;$('wf').querySelectorAll('img').forEach(x=>x.remove());$('ov').style.display='flex';$('ov').textContent='Sem print aqui (tela protegida ou sem permissão). Parei. Nenhum comando será enviado.';st('sem print: parei');botoes();log({tipo:'semprint',ok:false,motivo:'tela protegida ou sem print'})}}
@@ -64,7 +66,8 @@ $('bUp').onclick=()=>enviar({tipo:'rolar',dir:'cima'});$('bDn').onclick=()=>envi
 $('bDg').onclick=()=>{const t=$('txt').value;$('txt').value='';enviar({tipo:'digitar',texto:t})};
 $('tkS').onclick=()=>{const v=$('tk').value.trim();if(!v)return;tk=v;try{localStorage.setItem('elx_campo_tk',v)}catch(e){}$('tk').value='';$('tk').placeholder='chave salva neste aparelho';botoes()};
 $('fs').onclick=async()=>{semprint=true;botoes();$('ov').style.display='flex';$('ov').textContent='■ PARADO. Envie NOVA SESSÃO para recomeçar.';const sv=tk;if(sv){ultimo=Date.now();semprint=false;await enviar({tipo:'parar'});semprint=true}};
-$('bNova').onclick=nova;
+$('bNova').onclick=()=>nova(true);
+$('bCop').onclick=async()=>{const v=$('ses').value;try{await navigator.clipboard.writeText(v);st('código copiado: cole no Tasker (cabeçalho x-sessao).')}catch(e){$('ses').select();try{document.execCommand('copy');st('código copiado: cole no Tasker (cabeçalho x-sessao).')}catch(e2){st('não consegui copiar: toque e segure o código para copiar.')}}};
 $('bD').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'tasker',versao:1,registro:LOG.map(({n,tipo,ok,motivo,chars})=>({n,tipo,ok,motivo,chars})),aviso:'só números; sem imagem; sem texto'})],{type:'application/json'}));a.download='tasker-'+Date.now()+'.json';a.click()};
 window.ElxTk={recebe,nova,log:()=>LOG,sessao:()=>id,velho:()=>{ultimo=Date.now()-IDADE_MAX-5000;botoes()}};
 nova();
