@@ -72,14 +72,14 @@ $('fs').onclick=async()=>{semprint=true;botoes();$('ov').style.display='flex';$(
 $('bNova').onclick=()=>nova(true);
 let parT=null;
 function parFim(msg){clearInterval(parT);parT=null;$('bPar').disabled=false;if(msg)st(msg)}
-function parOk(){if(parT)parFim('G20 pareado ✔ (código '+id+'). Agora toque Print no G20.')}
-$('bPar').onclick=async()=>{if(parT)return;$('bPar').disabled=true;await nova(true);
+function parOk(){if(parT)parFim('G20 pareado ✔ (sessão '+id+'). Fica fixo: agora é só pedir o print.')}
+$('bPar').onclick=async()=>{if(parT)return;$('bPar').disabled=true;if(!id)await nova();
  try{const r=await fetch('/api/par',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:id})});
   if(r.status===409){parFim('já existe um pareamento aberto: espere até 60 s e toque PAREAR de novo.');return}
   if(!r.ok){parFim('não consegui abrir o pareamento ('+r.status+').');return}}
  catch(e){parFim('sem conexão com a plataforma.');return}
- let n=60;st('pareando: toque Print no G20 (60 s)');
- parT=setInterval(()=>{n--;if(n<=0)parFim('pareamento expirou. Toque PAREAR de novo.');else st('pareando: toque Print no G20 ('+n+' s)')},1000)};
+ let n=60;st('pareando: toque o ícone no G20 (60 s)');
+ parT=setInterval(()=>{n--;if(n<=0)parFim('pareamento expirou. Toque PAREAR de novo.');else st('pareando: toque o ícone no G20 ('+n+' s)')},1000)};
 async function pedir(cmd,msg,ok){const bs=[$('bPed'),$('bDes')];bs.forEach(x=>x.disabled=true);
  try{const r=await fetch('/api/pedido',{method:'POST',headers:{'Content-Type':'application/json','x-sessao':id},body:JSON.stringify({cmd})});
   if(r.status===409)st('há um pedido de parar em espera.');else if(!r.ok)st('não consegui enviar o pedido ('+r.status+').');else st(msg)}
