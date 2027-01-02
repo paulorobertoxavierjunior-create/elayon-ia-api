@@ -2,6 +2,7 @@
 // Caixa de pedidos entre o cockpit (G41) e o celular controlado (G20).
 //  POST  (cockpit)  header x-sessao + {cmd}  -> deixa UM pedido da lista fechada: print | parar
 //  GET   (Tasker)   header x-sessao          -> retira o pedido UMA vez (texto puro) ou 404 se não há
+// Cada pergunta do G20 avisa o cockpit (vivo) e cada retirada avisa (ack): é o "ping-pong" que mostra onde parou.
 // Pedido vale 30 s; depois some. Guarda só o código da sessão, a palavra do pedido e a hora.
 // Nada de print, áudio, texto digitado ou dado pessoal. Chave de serviço só no servidor.
 const ID = /^[a-z0-9]{10,20}$/;
@@ -11,7 +12,16 @@ const VALE_MS = 30 * 1000;
 function cfg() {
   const url = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
   const svc = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  return url && svc ? { url, svc } : null;
+  const anon = (process.env.SUPABASE_ANON_KEY || '').trim();
+  return url && svc ? { url, svc, anon } : null;
+}
+// Avisa o cockpit (melhor esforço, só com a chave pública): { t:'vivo' } a cada pergunta do G20 e { t:'ack', cmd } quando ele retira um pedido.
+async function avisa(c, codigo, payload) {
+  if (!c.anon) return;
+  try {
+    await fetch(c.url + '/realtime/v1/api/broadcast', { method: 'POST', headers: { apikey: c.anon, Authorization: 'Bearer ' + c.anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ topic: 'elx-' + codigo, event: 'm', payload, private: false }] }) });
+  } catch (e) { /* o aviso é conforto; o pedido já seguiu */ }
 }
 const hdr = (c, extra) => Object.assign({ apikey: c.svc, Authorization: 'Bearer ' + c.svc, 'Content-Type': 'application/json' }, extra || {});
 
@@ -48,9 +58,10 @@ module.exports = async function handler(req, res) {
     const r = await fetch(tabela + '?codigo=eq.' + codigo + '&criado=gt.' + encodeURIComponent(limite()), { method: 'DELETE', headers: hdr(c, { Prefer: 'return=representation' }) });
     if (!r.ok) return res.status(502).json({ error: 'Banco indisponível (' + r.status + ').' });
     const linhas = await r.json();
-    if (!linhas.length) return res.status(404).json({ error: 'Sem pedido.' });
+    if (!linhas.length) { await avisa(c, codigo, { t: 'vivo' }); return res.status(404).json({ error: 'Sem pedido.' }); }
     const cmd = String(linhas[0].cmd || '');
     if (!LISTA.includes(cmd)) return res.status(500).json({ error: 'Registro inválido.' });
+    await avisa(c, codigo, { t: 'ack', cmd });
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.status(200).send(cmd);
   } catch (e) {

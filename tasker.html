@@ -18,7 +18,7 @@ pre{background:#0b1217;border:1px solid var(--l);border-radius:10px;padding:8px;
 <div class="row"><button id="bPar" class="pri" style="flex:1 1 100%">PAREAR (um toque)</button></div>
 <div class="row"><button id="bPed" class="pri">PEDIR PRINT</button><button id="bDes">DESATIVAR G20</button></div>
 <div class="row"><input id="tk" type="password" placeholder="chave do GitHub (escrita no elayon-campo)" data-elx-bloquear autocomplete="off"><button id="tkS">salvar chave</button></div>
-<div id="st" class="mu">sem print ainda</div></div>
+<div id="st" class="mu">sem print ainda</div><div id="g20" class="mu">G20: sem sinal</div></div>
 
 <div class="card"><b>2 · Print do outro celular</b> <label class="mu" style="float:right"><input type="checkbox" id="gr" checked style="width:auto"> grade</label>
 <div id="wf"><div id="ov"></div></div><div id="inf" class="mu">toque no print para marcar onde o mouse toca</div>
@@ -35,14 +35,18 @@ const $=i=>document.getElementById(i);
 const REPO='paulorobertoxavierjunior-create/elayon-campo',SEGREDO=/(ghp_|github_pat_|sk-[a-z0-9]|eyj[a-z0-9]|akia[a-z0-9]|senha|password|token|chave)/i;
 let id='',canal=null,tk='',N=0,ultimo=0,semprint=false,mk=null,armaArr=false,LOG=[],tm=[],W=0,Hh=0;
 try{tk=localStorage.getItem('elx_campo_tk')||''}catch(e){}if(tk)$('tk').placeholder='chave salva neste aparelho';
+let vivoT=0,ackT=null,prT=null;const g20=t=>$('g20').textContent='G20: '+t;
+setInterval(()=>{if(!vivoT)return;const d=Math.round((Date.now()-vivoT)/1000);if(d>10)g20('sem sinal há '+d+' s (parado, ou em outra sessão)')},2000);
 const IDADE_MAX=30000,st=t=>$('st').textContent=t;
 const SESK='elx_tasker_ses';
 function guardado(){try{const v=localStorage.getItem(SESK)||'';return /^[a-z0-9]{6,20}$/.test(v)?v:''}catch(e){return ''}}
-async function nova(girar){try{canal&&canal.fechar()}catch(e){}id=(girar===true?'':guardado())||ElxCanal.novoId();try{localStorage.setItem(SESK,id)}catch(e){}$('ses').value=id;ultimo=0;semprint=false;mk=null;N=0;$('wf').querySelectorAll('img,.mk,.g').forEach(x=>x.remove());canal=await ElxCanal.abrir(id,recebe);st((girar===true?'sessão nova':'sessão guardada')+' ('+canal.via()+'). Aguardando o primeiro print do Tasker.');botoes()}
+async function nova(girar){try{canal&&canal.fechar()}catch(e){}id=(girar===true?'':guardado())||ElxCanal.novoId();try{localStorage.setItem(SESK,id)}catch(e){}$('ses').value=id;ultimo=0;semprint=false;mk=null;N=0;vivoT=0;clearTimeout(ackT);clearTimeout(prT);g20('sem sinal (aguardando o G20 nesta sessão)');$('wf').querySelectorAll('img,.mk,.g').forEach(x=>x.remove());canal=await ElxCanal.abrir(id,recebe);st((girar===true?'sessão nova':'sessão guardada')+' ('+canal.via()+'). Aguardando o primeiro print do Tasker.');botoes()}
 function recebe(m){if(!m)return;
- if(m.t==='print'&&typeof m.img==='string'&&/^data:image\/(jpeg|png);base64,/.test(m.img)&&m.img.length<400000){semprint=false;ultimo=Date.now();W=m.w||0;Hh=m.h||0;const wf=$('wf');wf.querySelectorAll('img').forEach(x=>x.remove());const im=new Image();im.src=m.img;wf.insertBefore(im,wf.firstChild);if(W&&Hh)wf.style.aspectRatio=W+'/'+Hh;$('ov').style.display='none';grade();st('print atual recebido');botoes()}
+ if(m.t==='print'&&typeof m.img==='string'&&/^data:image\/(jpeg|png);base64,/.test(m.img)&&m.img.length<400000){clearTimeout(prT);semprint=false;ultimo=Date.now();W=m.w||0;Hh=m.h||0;const wf=$('wf');wf.querySelectorAll('img').forEach(x=>x.remove());const im=new Image();im.src=m.img;wf.insertBefore(im,wf.firstChild);if(W&&Hh)wf.style.aspectRatio=W+'/'+Hh;$('ov').style.display='none';grade();st('print atual recebido');botoes()}
  else if(m.t==='semprint'){semprint=true;$('wf').querySelectorAll('img').forEach(x=>x.remove());$('ov').style.display='flex';$('ov').textContent='Sem print aqui (tela protegida ou sem permissão). Parei. Nenhum comando será enviado.';st('sem print: parei');botoes();log({tipo:'semprint',ok:false,motivo:'tela protegida ou sem print'})}
- else if(m.t==='par'){parOk()}}
+ else if(m.t==='par'){parOk()}
+ else if(m.t==='vivo'){vivoT=Date.now();g20('ativo ✔ (ouvindo esta sessão)')}
+ else if(m.t==='ack'){clearTimeout(ackT);if(m.cmd==='print'){g20('recebeu o pedido de print');st('G20 recebeu o pedido: tirando o print…');clearTimeout(prT);prT=setTimeout(()=>st('o G20 recebeu, mas o print não chegou em 20 s.'),20000)}else if(m.cmd==='parar'){vivoT=0;g20('desativado por você');st('G20 recebeu: desativado.')}}}
 function grade(){$('wf').querySelectorAll('.g').forEach(x=>x.remove());if($('gr').checked){const g=document.createElement('div');g.className='g';$('wf').appendChild(g)}}
 $('gr').onchange=grade;
 const fresco=()=>ultimo&&Date.now()-ultimo<=IDADE_MAX&&!semprint;
@@ -82,7 +86,7 @@ $('bPar').onclick=async()=>{if(parT)return;$('bPar').disabled=true;if(!id)await 
  parT=setInterval(()=>{n--;if(n<=0)parFim('pareamento expirou. Toque PAREAR de novo.');else st('pareando: toque o ícone no G20 ('+n+' s)')},1000)};
 async function pedir(cmd,msg,ok){const bs=[$('bPed'),$('bDes')];bs.forEach(x=>x.disabled=true);
  try{const r=await fetch('/api/pedido',{method:'POST',headers:{'Content-Type':'application/json','x-sessao':id},body:JSON.stringify({cmd})});
-  if(r.status===409)st('há um pedido de parar em espera.');else if(!r.ok)st('não consegui enviar o pedido ('+r.status+').');else st(msg)}
+  if(r.status===409)st('há um pedido de parar em espera.');else if(!r.ok)st('não consegui enviar o pedido ('+r.status+').');else{st(msg);if(cmd==='print'||cmd==='parar'){clearTimeout(ackT);ackT=setTimeout(()=>{g20('sem resposta em 8 s: não está escutando esta sessão. Toque o ícone no G20 (e PAREAR se o código mudou).');st('o G20 não respondeu em 8 s.')},8000)}}}
  catch(e){st('sem conexão com a plataforma.')}
  setTimeout(()=>bs.forEach(x=>x.disabled=false),1500)}
 $('bPed').onclick=()=>pedir('print','pedido enviado: o G20 atende em poucos segundos.');
