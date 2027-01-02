@@ -1,0 +1,9 @@
+{
+  "name": "elayon-ia-api",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Elayon: páginas estáticas + funções em /api (Vercel). Dependência só para api/print.js (reduz o print do Tasker).",
+  "dependencies": {
+    "sharp": "^0.34.0"
+  }
+}
