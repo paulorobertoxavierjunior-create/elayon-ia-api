@@ -16,6 +16,7 @@ pre{background:#0b1217;border:1px solid var(--l);border-radius:10px;padding:8px;
 <div class="card"><b>1 · Sessão</b> <span class="tag">segredos ficam só neste aparelho</span>
 <div class="row"><input id="ses" readonly><button id="bCop">COPIAR</button><button id="bNova">NOVA SESSÃO</button></div>
 <div class="row"><button id="bPar" class="pri" style="flex:1 1 100%">PAREAR (um toque)</button></div>
+<div class="row"><button id="bPed" class="pri">PEDIR PRINT</button><button id="bDes">DESATIVAR G20</button></div>
 <div class="row"><input id="tk" type="password" placeholder="chave do GitHub (escrita no elayon-campo)" data-elx-bloquear autocomplete="off"><button id="tkS">salvar chave</button></div>
 <div id="st" class="mu">sem print ainda</div></div>
 
@@ -79,6 +80,13 @@ $('bPar').onclick=async()=>{if(parT)return;$('bPar').disabled=true;await nova(tr
  catch(e){parFim('sem conexão com a plataforma.');return}
  let n=60;st('pareando: toque Print no G20 (60 s)');
  parT=setInterval(()=>{n--;if(n<=0)parFim('pareamento expirou. Toque PAREAR de novo.');else st('pareando: toque Print no G20 ('+n+' s)')},1000)};
+async function pedir(cmd,msg,ok){const bs=[$('bPed'),$('bDes')];bs.forEach(x=>x.disabled=true);
+ try{const r=await fetch('/api/pedido',{method:'POST',headers:{'Content-Type':'application/json','x-sessao':id},body:JSON.stringify({cmd})});
+  if(r.status===409)st('há um pedido de parar em espera.');else if(!r.ok)st('não consegui enviar o pedido ('+r.status+').');else st(msg)}
+ catch(e){st('sem conexão com a plataforma.')}
+ setTimeout(()=>bs.forEach(x=>x.disabled=false),1500)}
+$('bPed').onclick=()=>pedir('print','pedido enviado: o G20 atende em poucos segundos.');
+$('bDes').onclick=()=>pedir('parar','desativação enviada: o G20 vai parar de escutar.');
 $('bCop').onclick=async()=>{const v=$('ses').value;try{await navigator.clipboard.writeText(v);st('código copiado: cole no Tasker (cabeçalho x-sessao).')}catch(e){$('ses').select();try{document.execCommand('copy');st('código copiado: cole no Tasker (cabeçalho x-sessao).')}catch(e2){st('não consegui copiar: toque e segure o código para copiar.')}}};
 $('bD').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'tasker',versao:1,registro:LOG.map(({n,tipo,ok,motivo,chars})=>({n,tipo,ok,motivo,chars})),aviso:'só números; sem imagem; sem texto'})],{type:'application/json'}));a.download='tasker-'+Date.now()+'.json';a.click()};
 window.ElxTk={recebe,nova,log:()=>LOG,sessao:()=>id,velho:()=>{ultimo=Date.now()-IDADE_MAX-5000;botoes()}};
